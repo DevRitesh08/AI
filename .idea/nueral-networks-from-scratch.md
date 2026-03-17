@@ -78,3 +78,85 @@ Where:
 - $w_i$ are learnable weights
 - $b$ is bias
 - $f$ is the activation function
+
+![alt text](image-6.png)
+
+## Why We Need Activation Functions
+
+### The Linearity Problem
+
+- Layer 1: $y = W_1 x + b_1$
+- Layer 2: $z = W_2 y + b_2$
+
+Combined:
+- $z = W_2 (W_1 x + b_1) + b_2$
+- $z = (W_2 W_1)x + (W_2 b_1 + b_2)$
+
+**Mathematical Collapse:** Stacking linear layers just results in another linear function. 100 layers are equivalent to just one.
+
+### The Non-linear Solution
+
+- **Breaking Linearity:** Activation functions add "bends" to the math, preventing layers from collapsing into each other.
+- **Enabling Depth:** This is the "secret sauce" that allows deep networks to learn complex, multi-layered representations.
+- **Universal Approximation:** Non-linearity allows networks to model any continuous function, no matter how complex.
+
+## XOR Problem: The Need for Non-Linearity
+
+The XOR problem demonstrates that a single straight line cannot separate certain classes (red vs blue). Hidden layers and non-linear activation functions are needed to create non-linear boundaries.
+
+---
+
+## The Activation Function Menu
+
+**Sigmoid**
+- Classic S-curve (0 to 1). Historically the default, ideal for probability outputs.
+
+**Tanh**
+- Zero-centered (-1 to 1). Often provides faster convergence than sigmoid.
+
+**ReLU**
+- The breakthrough: $\max(0, x)$. Simple, efficient, and enabled deep networks.
+
+**Modern Variants**
+- GELU & Swish: Smooth versions of ReLU used in state-of-the-art LLMs.\
+
+## The Loss Function
+
+Loss = A single number measuring how wrong we are.
+
+- Lower loss = better predictions
+- Training goal = minimize loss
+
+**Mean Squared Error (MSE):**
+
+$$L = \frac{1}{n} \sum (\text{prediction} - \text{target})^2$$
+
+- Squares make all errors positive
+- Big errors penalized more than small errors
+- Good for regression tasks
+
+Example:
+- Predicted: $350,000$
+- Actual: $400,000$
+- Error: $50,000$
+- Squared: $2,500,000,000$
+
+
+## Backpropagation: Assigning Blame
+
+### The Chain of Responsibility
+
+- **The Question:** "The prediction was wrong. Which specific weights are responsible for this error?"
+- **The Flow:** Error signals travel backward from the output layer through the hidden layers to the input.
+- **Adjustment:** Each weight is adjusted proportionally to its contribution to the final mistake.
+
+---
+
+
+## Learning Rate
+
+The learning rate controls how much we adjust weights at each step.
+
+- Too low: Slow progress, many updates needed to reach the minimum.
+- Just right: Swiftly reaches the minimum point.
+- Too high: Drastic updates, may diverge or oscillate.
