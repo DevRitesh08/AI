@@ -323,6 +323,8 @@ Early ML delivered genuine value in narrow, well-defined domains: spam filtering
 
 **Bottleneck 2: Compute.** Training deep neural networks requires enormous matrix multiplication — billions of operations per training step. CPUs of the 1990s were far too slow, and the hardware that would change everything (GPUs) hadn't yet been repurposed for ML.
 
+> Notably, NVIDIA's GeForce 256 (released 1999) was marketed as the 'world's first GPU' by bringing fixed-function Transform & Lighting (T&L) acceleration to consumer graphics. While the GeForce 256 itself was designed for real-time rendering rather than general-purpose computation, it helped kickstart the rapid evolution of GPU architectures (programmable shaders and massively parallel pipelines). Those hardware advances — and later software platforms such as CUDA — made GPUs practical for the dense linear algebra that underpins modern neural network training.
+
 **Bottleneck 3: Algorithms.** Backpropagation was known but training deep networks reliably was extremely difficult due to vanishing gradients and poor initialization. Key techniques — ReLU, dropout, batch normalization, residual connections — hadn't been invented yet.
 
 ### The Two AI Winters
