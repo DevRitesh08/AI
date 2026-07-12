@@ -1,0 +1,965 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Transformers: Self-Attention — Part 2</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;700;900&family=Source+Serif+4:ital,wght@0,300;0,400;0,600;1,300&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#0d1117;--surface:#161b22;--surface2:#1c2128;--border:#30363d;
+  --text:#e6edf3;--muted:#7d8590;--amber:#f0a050;--amber-dim:#c07820;
+  --blue:#58a6ff;--green:#3fb950;--red:#f85149;--purple:#bc8cff;
+  --teal:#39d353;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+body{background:var(--bg);color:var(--text);font-family:'Source Serif 4',Georgia,serif;font-size:17px;line-height:1.75;display:flex;min-height:100vh}
+
+nav{width:260px;min-height:100vh;background:var(--surface);border-right:1px solid var(--border);position:sticky;top:0;height:100vh;overflow-y:auto;padding:24px 0;flex-shrink:0}
+nav .logo{padding:0 20px 20px;border-bottom:1px solid var(--border);margin-bottom:16px}
+nav .logo .series{font-family:'JetBrains Mono',monospace;font-size:10px;text-transform:uppercase;letter-spacing:2px;color:var(--purple);margin-bottom:4px}
+nav .logo h2{font-family:'Playfair Display',serif;font-size:15px;color:var(--text);font-weight:700;line-height:1.3}
+nav .part-badge{display:inline-block;background:var(--purple);color:#000;font-family:'JetBrains Mono',monospace;font-size:10px;font-weight:500;padding:2px 8px;border-radius:20px;margin-top:6px}
+nav ul{list-style:none;padding:0 12px}
+nav ul li a{display:block;padding:7px 12px;border-radius:6px;color:var(--muted);text-decoration:none;font-family:'JetBrains Mono',monospace;font-size:11px;line-height:1.4;transition:all .2s;border-left:2px solid transparent}
+nav ul li a:hover{color:var(--text);background:var(--surface2);border-left-color:var(--purple)}
+nav ul li a.active{color:var(--purple);background:rgba(188,140,255,.1);border-left-color:var(--purple)}
+nav ul li.section-header{padding:14px 12px 4px;font-family:'JetBrains Mono',monospace;font-size:9px;text-transform:uppercase;letter-spacing:2px;color:var(--border)}
+
+main{flex:1;max-width:860px;padding:60px 64px;min-width:0}
+@media(max-width:1100px){main{padding:40px 32px}}
+
+.hero{margin-bottom:64px;padding-bottom:40px;border-bottom:1px solid var(--border)}
+.hero .tag{font-family:'JetBrains Mono',monospace;font-size:11px;text-transform:uppercase;letter-spacing:3px;color:var(--purple);margin-bottom:16px}
+.hero h1{font-family:'Playfair Display',serif;font-size:clamp(32px,5vw,52px);font-weight:900;line-height:1.1;color:var(--text);margin-bottom:20px}
+.hero h1 span{color:var(--purple)}
+.hero .subtitle{font-size:19px;color:var(--muted);max-width:600px;line-height:1.6;font-style:italic;font-weight:300}
+.hero .meta{display:flex;gap:20px;margin-top:24px;flex-wrap:wrap}
+.hero .meta .badge{font-family:'JetBrains Mono',monospace;font-size:11px;background:var(--surface2);border:1px solid var(--border);padding:4px 12px;border-radius:20px;color:var(--muted)}
+
+.prereq{background:rgba(88,166,255,.07);border:1px solid rgba(88,166,255,.3);border-radius:12px;padding:20px 24px;margin-bottom:48px}
+.prereq .prereq-label{font-family:'JetBrains Mono',monospace;font-size:10px;text-transform:uppercase;letter-spacing:2px;color:var(--blue);margin-bottom:10px}
+.prereq p{font-size:14px;color:var(--muted);margin-bottom:0}
+
+section{margin-bottom:72px}
+.section-tag{font-family:'JetBrains Mono',monospace;font-size:10px;text-transform:uppercase;letter-spacing:3px;color:var(--purple);margin-bottom:8px}
+h2{font-family:'Playfair Display',serif;font-size:clamp(24px,4vw,36px);font-weight:700;color:var(--text);margin-bottom:16px;line-height:1.2}
+h3{font-family:'Playfair Display',serif;font-size:22px;font-weight:700;color:var(--text);margin:36px 0 12px;line-height:1.3}
+h4{font-family:'JetBrains Mono',monospace;font-size:13px;font-weight:500;color:var(--purple);margin:24px 0 8px;text-transform:uppercase;letter-spacing:1px}
+p{color:var(--text);margin-bottom:16px;max-width:680px}
+
+.callout{border-radius:10px;padding:20px 24px;margin:28px 0;border-left:3px solid}
+.callout.key{background:rgba(240,160,80,.07);border-color:var(--amber)}
+.callout.note{background:rgba(88,166,255,.07);border-color:var(--blue)}
+.callout.purple{background:rgba(188,140,255,.07);border-color:var(--purple)}
+.callout.warn{background:rgba(248,81,73,.07);border-color:var(--red)}
+.callout .callout-label{font-family:'JetBrains Mono',monospace;font-size:10px;text-transform:uppercase;letter-spacing:2px;margin-bottom:8px}
+.callout.key .callout-label{color:var(--amber)}
+.callout.note .callout-label{color:var(--blue)}
+.callout.purple .callout-label{color:var(--purple)}
+.callout.warn .callout-label{color:var(--red)}
+.callout p{max-width:100%;margin-bottom:0}
+
+.diagram{background:#0a0c10;border:1px solid var(--border);border-radius:10px;padding:24px 28px;margin:24px 0;font-family:'JetBrains Mono',monospace;font-size:13px;line-height:1.7;overflow-x:auto;white-space:pre}
+.diagram .c-amber{color:var(--amber)}
+.diagram .c-blue{color:var(--blue)}
+.diagram .c-green{color:var(--green)}
+.diagram .c-muted{color:var(--muted)}
+.diagram .c-red{color:var(--red)}
+.diagram .c-purple{color:var(--purple)}
+.diagram .c-teal{color:var(--teal)}
+
+.table-wrap{overflow-x:auto;margin:24px 0}
+table{width:100%;border-collapse:collapse;font-size:14px}
+th{background:var(--surface2);border:1px solid var(--border);padding:10px 14px;text-align:left;font-family:'JetBrains Mono',monospace;font-size:11px;text-transform:uppercase;letter-spacing:1px;color:var(--purple);font-weight:500}
+td{border:1px solid var(--border);padding:10px 14px;color:var(--text);vertical-align:top;line-height:1.5}
+tr:nth-child(even) td{background:rgba(255,255,255,.02)}
+td strong{color:var(--purple)}
+
+/* QKV Role Cards */
+.role-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin:28px 0}
+@media(max-width:700px){.role-grid{grid-template-columns:1fr}}
+.role-card{border-radius:12px;padding:20px;border:1px solid}
+.role-card.q{background:rgba(248,81,73,.06);border-color:rgba(248,81,73,.3)}
+.role-card.k{background:rgba(88,166,255,.06);border-color:rgba(88,166,255,.3)}
+.role-card.v{background:rgba(63,185,80,.06);border-color:rgba(63,185,80,.3)}
+.role-card .role-letter{font-family:'Playfair Display',serif;font-size:36px;font-weight:900;margin-bottom:4px}
+.role-card.q .role-letter{color:var(--red)}
+.role-card.k .role-letter{color:var(--blue)}
+.role-card.v .role-letter{color:var(--green)}
+.role-card .role-name{font-family:'JetBrains Mono',monospace;font-size:11px;text-transform:uppercase;letter-spacing:2px;color:var(--muted);margin-bottom:10px}
+.role-card .role-question{font-size:15px;font-style:italic;font-weight:600;margin-bottom:10px}
+.role-card.q .role-question{color:var(--red)}
+.role-card.k .role-question{color:var(--blue)}
+.role-card.v .role-question{color:var(--green)}
+.role-card p{font-size:13px;color:var(--muted);margin-bottom:0}
+
+/* Formula Steps */
+.formula-steps{margin:28px 0}
+.formula-step{display:flex;gap:16px;margin-bottom:24px;align-items:flex-start}
+.formula-step .step-badge{width:40px;height:40px;border-radius:8px;display:flex;align-items:center;justify-content:center;font-family:'JetBrains Mono',monospace;font-size:13px;font-weight:500;flex-shrink:0;background:rgba(188,140,255,.15);border:1px solid rgba(188,140,255,.4);color:var(--purple)}
+.formula-step .step-body h5{font-family:'JetBrains Mono',monospace;font-size:13px;color:var(--purple);margin-bottom:6px;font-weight:500}
+.formula-step .step-body p{font-size:14px;color:var(--muted);margin-bottom:0;max-width:100%}
+
+/* Walkthrough Timeline */
+.walkthrough{margin:28px 0}
+.wt-step{border-left:2px solid var(--border);padding:0 0 24px 24px;position:relative;margin-left:16px}
+.wt-step:last-child{padding-bottom:0}
+.wt-step::before{content:'';position:absolute;left:-7px;top:4px;width:12px;height:12px;background:var(--purple);border-radius:50%}
+.wt-step h5{font-family:'JetBrains Mono',monospace;font-size:12px;text-transform:uppercase;letter-spacing:1px;color:var(--purple);margin-bottom:8px}
+.wt-step p{font-size:14px;color:var(--muted);margin-bottom:8px;max-width:100%}
+
+/* Head cards */
+.head-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:12px;margin:20px 0}
+@media(max-width:700px){.head-grid{grid-template-columns:1fr}}
+.head-card{background:var(--surface);border:1px solid var(--border);border-radius:10px;padding:14px 16px}
+.head-card .head-num{font-family:'JetBrains Mono',monospace;font-size:10px;color:var(--purple);margin-bottom:4px}
+.head-card .head-title{font-size:14px;font-weight:600;color:var(--text);margin-bottom:4px}
+.head-card p{font-size:13px;color:var(--muted);margin-bottom:0}
+
+/* KV Cache diagram */
+.cache-step{display:flex;align-items:flex-start;gap:12px;margin-bottom:12px;padding:12px 16px;background:var(--surface);border-radius:8px;border:1px solid var(--border)}
+.cache-step .token-name{font-family:'JetBrains Mono',monospace;font-size:13px;color:var(--amber);min-width:50px;font-weight:500}
+.cache-step .cache-content{font-size:13px;color:var(--muted);flex:1}
+.cache-step .cache-content .new{color:var(--green)}
+.cache-step .cache-content .cached{color:var(--blue)}
+
+/* Summary */
+.summary-box{background:var(--surface);border:1px solid var(--purple);border-radius:12px;padding:28px 32px;margin:40px 0}
+.summary-box h3{font-size:18px;margin:0 0 16px;color:var(--purple)}
+.summary-row{display:flex;gap:12px;align-items:flex-start;margin-bottom:12px}
+.summary-row .label{font-family:'JetBrains Mono',monospace;font-size:11px;color:var(--purple);white-space:nowrap;padding-top:2px;min-width:110px}
+.summary-row p{font-size:14px;margin-bottom:0;max-width:100%}
+
+/* Interview */
+.interview-section{margin:40px 0}
+.interview-section h3{font-family:'Playfair Display',serif;font-size:22px;color:var(--text);margin-bottom:4px}
+.interview-section .tier-label{font-family:'JetBrains Mono',monospace;font-size:10px;text-transform:uppercase;letter-spacing:2px;margin-bottom:16px}
+.qa-item{border:1px solid var(--border);border-radius:10px;margin-bottom:10px;overflow:hidden}
+.qa-q{display:flex;align-items:center;gap:12px;padding:14px 18px;cursor:pointer;background:var(--surface);transition:background .2s;user-select:none}
+.qa-q:hover{background:var(--surface2)}
+.qa-q .q-num{font-family:'JetBrains Mono',monospace;font-size:11px;color:var(--purple);min-width:24px}
+.qa-q .q-text{flex:1;font-size:15px;color:var(--text)}
+.qa-q .chevron{color:var(--muted);transition:transform .3s;font-size:12px}
+.qa-q.open .chevron{transform:rotate(180deg)}
+.qa-a{display:none;padding:16px 20px 18px;background:rgba(188,140,255,.04);border-top:1px solid var(--border)}
+.qa-a.open{display:block}
+.qa-a p{font-size:14px;color:var(--muted);margin-bottom:0;max-width:100%}
+.qa-a .answer-label{font-family:'JetBrains Mono',monospace;font-size:10px;text-transform:uppercase;letter-spacing:2px;color:var(--green);margin-bottom:8px}
+
+.misc-item{border-bottom:1px solid var(--border);padding:16px 0;display:grid;grid-template-columns:1fr 1fr;gap:16px}
+@media(max-width:700px){.misc-item{grid-template-columns:1fr}}
+.misc-item:last-child{border-bottom:none}
+.misc-wrong{display:flex;gap:10px;align-items:flex-start}
+.misc-right{display:flex;gap:10px;align-items:flex-start}
+.misc-icon{font-size:16px;flex-shrink:0;margin-top:2px}
+.misc-item p{font-size:14px;margin:0}
+.misc-wrong p{color:var(--red);text-decoration:line-through;opacity:.7}
+.misc-right p{color:var(--text)}
+
+.progress-bar{position:fixed;top:0;left:0;height:3px;background:var(--purple);z-index:999;transition:width .2s}
+@keyframes fadeUp{from{opacity:0;transform:translateY(20px)}to{opacity:1;transform:translateY(0)}}
+.hero{animation:fadeUp .6s ease both}
+section{animation:fadeUp .6s ease both;animation-delay:.1s}
+</style>
+</head>
+<body>
+<div class="progress-bar" id="progress"></div>
+
+<nav>
+  <div class="logo">
+    <div class="series">Transformers Series</div>
+    <h2>Self-Attention</h2>
+    <span class="part-badge">Part 2 of 2</span>
+  </div>
+  <ul>
+    <li class="section-header">Part 1 — Intuition</li>
+    <li><a href="#what">What Attention Does</a></li>
+    <li><a href="#two-things">Selective Focus</a></li>
+    <li><a href="#database">The Database Analogy</a></li>
+    <li class="section-header">Part 2 — Q, K, V</li>
+    <li><a href="#three-roles">Three Roles Per Token</a></li>
+    <li><a href="#computing">Computing Q, K, V</a></li>
+    <li class="section-header">Part 3 — The Formula</li>
+    <li><a href="#formula">The Attention Formula</a></li>
+    <li><a href="#walkthrough">Concrete Walkthrough</a></li>
+    <li><a href="#context-aware">Context-Aware Meaning</a></li>
+    <li class="section-header">Part 4 — Multi-Head</li>
+    <li><a href="#multi-head">Why Multiple Heads</a></li>
+    <li><a href="#how-multi">How It Works</a></li>
+    <li><a href="#tradeoff">Head Count Trade-off</a></li>
+    <li class="section-header">Part 5 — KV Cache</li>
+    <li><a href="#generation">Generation Flow</a></li>
+    <li><a href="#waste">The Waste Problem</a></li>
+    <li><a href="#kv-cache">The KV Cache</a></li>
+    <li><a href="#first-token">First Token Slow?</a></li>
+    <li class="section-header">Reference</li>
+    <li><a href="#misconceptions">Misconceptions</a></li>
+    <li><a href="#interview">Interview Q&amp;A</a></li>
+    <li><a href="#summary">Summary</a></li>
+  </ul>
+</nav>
+
+<main>
+
+<div class="hero">
+  <div class="tag">Transformers Series · Part 2</div>
+  <h1>Self-<span>Attention</span></h1>
+  <p class="subtitle">The engine of context. How transformers resolve ambiguity, track references, and build meaning that depends on surrounding words — not just the word itself.</p>
+  <div class="meta">
+    <span class="badge">Q, K, V</span>
+    <span class="badge">Attention Formula</span>
+    <span class="badge">Multi-Head Attention</span>
+    <span class="badge">KV Cache</span>
+    <span class="badge">Interview Ready</span>
+  </div>
+</div>
+
+<div class="prereq">
+  <div class="prereq-label">📖 Picks Up From Part 1</div>
+  <p>In Part 1: tokenization converted text to IDs. Embeddings gave those IDs meaning as vectors. Positional encoding injected word order. Each token now knows <em>what</em> it means and <em>where</em> it sits. Self-attention is what happens next — and what all of that preparation was for.</p>
+</div>
+
+<!-- What Attention Does -->
+<section id="what">
+  <div class="section-tag">Part 1 — The Intuition</div>
+  <h2>What Attention Actually Does</h2>
+  <p>The short answer: attention lets every token look at every other token and ask, <em>"How much should you influence my final meaning?"</em></p>
+  <p>When you read "The animal didn't cross the street because <strong>it</strong> was too tired," your brain instantly knows "it" refers to "animal" — not "street." Because animals get tired; streets don't. You attended to the semantically coherent option.</p>
+  <p>The attention mechanism does exactly this. Each token broadcasts a question into the sequence, reads every other token's response, and updates its own representation based on the most relevant answers. The result is a new, <em>context-dependent</em> representation — one that captures what the word means in this specific sentence, not just in isolation.</p>
+
+  <div class="callout purple">
+    <div class="callout-label">The Core Problem Being Solved</div>
+    <p>Embeddings give every token the same vector regardless of context. "Bank" gets one fixed vector whether it's near "money" or "river." Self-attention builds <em>new</em> representations by blending in information from relevant neighbors — so "bank" near "deposit" becomes financial, and "bank" near "flood" becomes geographical.</p>
+  </div>
+</section>
+
+<section id="two-things">
+  <h3>Two Things Attention Accomplishes</h3>
+
+  <h4>1. Selective Focus — Filtering What Matters</h4>
+  <p>Not every word in a sentence is equally relevant to understanding any given word. Attention assigns a unique importance score to every pair of tokens. The model figures out, through training, which relationships matter for which patterns.</p>
+
+  <div class="diagram"><span class="c-muted">Processing "tired" in: "The animal didn't cross the street because it was too tired"</span>
+
+High attention:  <span class="c-green">animal (0.62)</span>, <span class="c-green">it (0.18)</span>, cross (0.08)
+Low attention:   <span class="c-muted">the (0.02), street (0.04), because (0.03), was (0.02)</span>
+
+<span class="c-amber">"tired" now has a context-aware representation:</span>
+<span class="c-muted">mostly colored by "animal", somewhat by "it", traces of everything else</span></div>
+
+  <h4>2. Reference Resolution — Solving Ambiguity</h4>
+  <div class="diagram">"The bank was closed because <span class="c-amber">it</span> was a holiday"
+           ↑                    ↑
+           │                    └── <span class="c-amber">"it"</span> attends strongly to "bank"
+           │                        (institutions close for holidays)
+           └── <span class="c-amber">bank</span>
+
+<span class="c-muted">vs.</span>
+
+"The river bank was flooded because <span class="c-amber">it</span> rained"
+             ↑                          ↑
+             │                          └── <span class="c-amber">"it"</span> is impersonal (weather)
+             └── <span class="c-amber">bank</span>
+
+<span class="c-muted">Same word "it". Completely different final representation.
+That's what attention makes possible.</span></div>
+</section>
+
+<section id="database">
+  <h3>The Database Analogy</h3>
+  <p>A traditional database query is a <em>hard</em> lookup: the query either matches a key or it doesn't. Attention is a <em>soft</em> version:</p>
+
+  <div class="diagram"><span class="c-muted">Hard lookup (traditional database):</span>
+Query: "genre = jazz"
+Result: <span class="c-green">exact matches returned</span>    <span class="c-muted">← binary: match or no match</span>
+
+<span class="c-muted">Soft lookup (attention):</span>
+Query: "what noun am I referring to?"
+Results: <span class="c-amber">weighted blend of ALL tokens</span>
+  "animal": <span class="c-green">0.71</span>  <span class="c-muted">← contributes most</span>
+  "street":  <span class="c-muted">0.06</span>  <span class="c-muted">← contributes a little</span>
+  "the":     <span class="c-muted">0.01</span>  <span class="c-muted">← contributes barely anything</span>
+
+<span class="c-muted">Nothing is completely ignored.
+Everything contributes proportionally to how relevant it is.
+The most relevant tokens just contribute the most.</span></div>
+</section>
+
+<!-- Q K V -->
+<section id="three-roles">
+  <div class="section-tag">Part 2 — Q, K, V</div>
+  <h2>Three Roles Every Token Plays</h2>
+  <p>When a token participates in attention, it plays three distinct roles simultaneously. Every token generates three separate vectors — one for each role.</p>
+
+  <div class="role-grid">
+    <div class="role-card q">
+      <div class="role-letter">Q</div>
+      <div class="role-name">Query — The Searcher</div>
+      <div class="role-question">"What am I looking for?"</div>
+      <p>The token's outward-looking self. Used to search for relevant information in other tokens. Only the <em>current</em> token's Q matters at each generation step.</p>
+    </div>
+    <div class="role-card k">
+      <div class="role-letter">K</div>
+      <div class="role-name">Key — The Label</div>
+      <div class="role-question">"What do I contain?"</div>
+      <p>The token's advertisement — what it announces to others searching the sequence. When Q searches, it compares against every token's K to compute relevance scores.</p>
+    </div>
+    <div class="role-card v">
+      <div class="role-letter">V</div>
+      <div class="role-name">Value — The Content</div>
+      <div class="role-question">"What do I contribute?"</div>
+      <p>The actual information that flows into another token's representation when selected. V is what gets blended into the output — weighted by the attention scores from Q·K.</p>
+    </div>
+  </div>
+
+  <div class="diagram"><span class="c-muted">Every token simultaneously:</span>
+  ← <span class="c-red">QUERIES</span> the sequence ("What am I looking for?")
+  ← <span class="c-blue">KEYS</span> itself for others ("What do I contain?")
+  ← <span class="c-green">VALUES</span> its contribution ("What do I give if selected?")
+
+<span class="c-muted">Q, K, V are three different "projections" of the same embedding —
+three different perspectives on the same word.</span></div>
+</section>
+
+<section id="computing">
+  <h3>Computing Q, K, V — The Projection Matrices</h3>
+  <p>Each token's embedding is multiplied by three separate learned weight matrices to produce Q, K, and V:</p>
+
+  <div class="diagram">Token embedding X: <span class="c-muted">[0.82, -0.14, 0.33, ...]</span>  (768 numbers)
+
+          × W_Q (768 × 96 matrix, <span class="c-amber">learned during training</span>)
+          ↓
+<span class="c-red">Query Q</span>:  [0.21, -0.07, 0.44, ...]  (96 numbers)
+
+          × W_K (768 × 96 matrix, <span class="c-amber">learned</span>)
+          ↓
+<span class="c-blue">Key K</span>:    [0.15,  0.33, -0.12, ...]  (96 numbers)
+
+          × W_V (768 × 96 matrix, <span class="c-amber">learned</span>)
+          ↓
+<span class="c-green">Value V</span>:  [0.55, -0.22,  0.77, ...]  (96 numbers)</div>
+
+  <div class="callout note">
+    <div class="callout-label">Why Three Matrices? Why Not Just Use the Embedding?</div>
+    <p>The embedding tries to be everything at once — it's the word's general meaning. The projection matrices <em>specialize</em> it. W_Q learns to extract "what this token is searching for." W_K learns to extract "what this token advertises." W_V learns to extract "what this token contributes." These are genuinely different views of the same information. And all three are learned — the model adjusts them to make attention as useful as possible for the training objective.</p>
+  </div>
+</section>
+
+<!-- Formula -->
+<section id="formula">
+  <div class="section-tag">Part 3 — The Formula</div>
+  <h2>The Attention Formula</h2>
+
+  <div class="diagram" style="font-size:18px;text-align:center;padding:28px">
+<span class="c-purple">Attention(Q, K, V)</span> = <span class="c-amber">Softmax</span>(<span class="c-blue">QKᵀ</span> / <span class="c-green">√d_k</span>) × <span class="c-red">V</span></div>
+
+  <p>Four distinct operations — each solving a specific problem. Let's go through them.</p>
+
+  <div class="formula-steps">
+    <div class="formula-step">
+      <div class="step-badge">QKᵀ</div>
+      <div class="step-body">
+        <h5>Step 1: Dot Product — Measure Similarity</h5>
+        <p>Multiply the Query matrix by the transpose of the Key matrix. The result is a <strong>(seq_len × seq_len) similarity matrix</strong> — every pair of tokens gets a raw score indicating how much they match. High score = "my Query matches your Key well" = you're relevant to me.</p>
+      </div>
+    </div>
+    <div class="formula-step">
+      <div class="step-badge">÷√dk</div>
+      <div class="step-body">
+        <h5>Step 2: Scale — Prevent Numerical Instability</h5>
+        <p>Divide every score by the square root of the key dimension. When d_k is large (e.g. 96), dot products can become very large → extreme softmax outputs → gradients vanish → training breaks. √96 ≈ 9.8 brings scores into a sensible range. Pure engineering, nothing conceptual.</p>
+      </div>
+    </div>
+    <div class="formula-step">
+      <div class="step-badge">σ</div>
+      <div class="step-body">
+        <h5>Step 3: Softmax — Convert to Probabilities</h5>
+        <p>Apply softmax to each row. Every token now has a non-negative weight, and all weights sum to 1. These are the <strong>attention weights</strong> — how much each other token influences the output. The token with the highest relevance gets the most weight.</p>
+      </div>
+    </div>
+    <div class="formula-step">
+      <div class="step-badge">×V</div>
+      <div class="step-body">
+        <h5>Step 4: Weighted Sum — Blend the Content</h5>
+        <p>Multiply the attention weights by the Value matrix. Each token's output is a <strong>weighted blend</strong> of all other tokens' content, proportional to relevance. "it" becomes mostly "animal" with traces of everything else — its reference is now embedded in its representation.</p>
+      </div>
+    </div>
+  </div>
+
+  <h4>The Similarity Matrix — Visualized</h4>
+  <div class="diagram"><span class="c-muted">QKᵀ result for: "The animal didn't cross the street it tired"
+(attention scores before softmax — higher = more relevant)</span>
+
+              The  animal  didn't  cross  street   it  tired
+The       [ <span class="c-amber">0.8</span>,  <span class="c-muted">0.2</span>,    <span class="c-muted">0.1</span>,    <span class="c-muted">0.3</span>,   <span class="c-muted">0.1</span>,   <span class="c-muted">0.2</span>,  <span class="c-muted">0.1</span> ]
+animal    [ <span class="c-muted">0.2</span>,  <span class="c-amber">0.9</span>,    <span class="c-muted">0.3</span>,    <span class="c-muted">0.4</span>,   <span class="c-muted">0.2</span>,   <span class="c-green">0.7</span>,  <span class="c-green">0.5</span> ]
+it        [ <span class="c-muted">0.1</span>,  <span class="c-green">0.71</span>,   <span class="c-muted">0.05</span>,   <span class="c-muted">0.08</span>,  <span class="c-muted">0.06</span>,  <span class="c-amber">0.07</span>, <span class="c-muted">0.3</span> ]
+tired     [ <span class="c-muted">0.1</span>,  <span class="c-green">0.62</span>,   <span class="c-muted">0.08</span>,   <span class="c-muted">0.15</span>,  <span class="c-muted">0.05</span>,  <span class="c-muted">0.18</span>, <span class="c-amber">0.9</span> ]
+
+<span class="c-muted">Row = what this token is looking at.
+Column = how much attention this token receives from others.
+After softmax, each row sums to 1.</span></div>
+</section>
+
+<section id="walkthrough">
+  <h3>Concrete Walkthrough: Tracking "it"</h3>
+  <p>Let's trace the word "it" through every step in: <em>"The animal didn't cross the street because it was too tired."</em></p>
+
+  <div class="walkthrough">
+    <div class="wt-step">
+      <h5>Starting Point</h5>
+      <p>"it" has a static embedding — its context-free meaning. It could refer to anything. The model doesn't know yet which noun it points to.</p>
+    </div>
+    <div class="wt-step">
+      <h5>Step 1: The Query</h5>
+      <p>"it" generates a Query vector encoding: <em>"What noun am I referring to? What is my antecedent?"</em> This Q is multiplied against every other token's K.</p>
+    </div>
+    <div class="wt-step">
+      <h5>Step 2: The Match (QKᵀ + Softmax)</h5>
+      <div class="diagram" style="margin-bottom:0">animal: <span class="c-green">0.71</span>  <span class="c-muted">← animate noun, strong match for pronoun antecedent</span>
+street: <span class="c-muted">0.06</span>  <span class="c-muted">← inanimate, weaker match</span>
+tired:  <span class="c-muted">0.08</span>  <span class="c-muted">← adjective, not a noun</span>
+the:    <span class="c-muted">0.01</span>  <span class="c-muted">← article, minimal relevance</span>
+
+<span class="c-amber">→ "animal" gets the highest weight by far.</span></div>
+    </div>
+    <div class="wt-step">
+      <h5>Step 3: The Update (weighted sum of Values)</h5>
+      <p>71% of "animal's" content flows into "it's" new representation. Plus smaller contributions from everything else. "it" is now mostly "animal."</p>
+    </div>
+    <div class="wt-step">
+      <h5>The Result</h5>
+      <p>"it" now carries most of "animal's" semantic features. When downstream layers ask "what does 'it' refer to?", the answer is embedded in the representation itself.</p>
+    </div>
+  </div>
+
+  <h4>Change the Sentence, Change the Result</h4>
+  <div class="diagram"><span class="c-muted">Original: "The animal didn't cross the street because it was too</span> <span class="c-amber">tired</span>."
+animal: <span class="c-green">0.71</span>  street: <span class="c-muted">0.06</span>   <span class="c-muted">← "animal" dominates</span>
+
+<span class="c-muted">Modified: "The animal didn't cross the street because it was too</span> <span class="c-amber">wide</span>."
+animal: <span class="c-muted">0.14</span>  street: <span class="c-green">0.63</span>   <span class="c-muted">← "street" now dominates</span>
+
+<span class="c-amber">Same word "it". Same starting embedding. Completely different final representation.</span>
+<span class="c-muted">This is what static embeddings could never do — and why attention exists.</span></div>
+</section>
+
+<section id="context-aware">
+  <h3>Context-Aware Meaning: The "bank" Problem Solved</h3>
+
+  <div class="diagram">"I went to the <span class="c-amber">bank</span> to deposit money"
+
+Attention weights for "bank":
+  <span class="c-green">deposit: 0.41</span>  <span class="c-muted">← strongly signals financial context</span>
+  <span class="c-green">money:   0.38</span>  <span class="c-muted">← confirms financial context</span>
+  went:    0.08  <span class="c-muted">← weak</span>
+
+<span class="c-amber">"bank" pulls in features from "deposit" and "money".</span>
+<span class="c-muted">Its final representation is strongly financial.</span>
+
+─────────────────────────────────────────────────
+
+"The river <span class="c-amber">bank</span> was covered in mud"
+
+  <span class="c-green">river:   0.54</span>  <span class="c-muted">← strongly signals geographic context</span>
+  <span class="c-green">mud:     0.29</span>  <span class="c-muted">← confirms physical/geographic context</span>
+  covered: 0.09  <span class="c-muted">← weak</span>
+
+<span class="c-amber">"bank" pulls in features from "river" and "mud".</span>
+<span class="c-muted">Its final representation is geographical.</span>
+
+<span class="c-purple">Starting vector: identical.  Ending vector: completely different.
+Attention converts context-free embeddings into context-aware representations.</span></div>
+</section>
+
+<!-- Multi-Head -->
+<section id="multi-head">
+  <div class="section-tag">Part 4 — Multi-Head Attention</div>
+  <h2>Why One Head Isn't Enough</h2>
+  <p>A single attention head can learn one type of relationship at a time. But language has multiple simultaneous relationship types — and they're genuinely different:</p>
+
+  <div class="head-grid">
+    <div class="head-card">
+      <div class="head-num">Head 1 (maybe)</div>
+      <div class="head-title">Syntax</div>
+      <p>Subject ↔ verb agreement. "cats are" not "cats is".</p>
+    </div>
+    <div class="head-card">
+      <div class="head-num">Head 2 (maybe)</div>
+      <div class="head-title">Coreference</div>
+      <p>"it" → "animal". Pronoun antecedent resolution.</p>
+    </div>
+    <div class="head-card">
+      <div class="head-num">Head 3 (maybe)</div>
+      <div class="head-title">Local Context</div>
+      <p>Nearby words. Immediate modifiers and dependencies.</p>
+    </div>
+    <div class="head-card">
+      <div class="head-num">Head 4 (maybe)</div>
+      <div class="head-title">Topic Relationships</div>
+      <p>Domain-level associations across long distances.</p>
+    </div>
+    <div class="head-card">
+      <div class="head-num">Head 5 (maybe)</div>
+      <div class="head-title">Negation Scope</div>
+      <p>"not" → which words does it negate in this sentence?</p>
+    </div>
+    <div class="head-card">
+      <div class="head-num">Head 6–8 (maybe)</div>
+      <div class="head-title">Other learned patterns</div>
+      <p>The roles emerge from training — they're discovered, not assigned.</p>
+    </div>
+  </div>
+
+  <p>Each head has its <strong>own W_Q, W_K, W_V matrices</strong>. Each sees different patterns. None of this is programmed — all of it emerges from training on text.</p>
+</section>
+
+<section id="how-multi">
+  <h3>How Multi-Head Attention Works</h3>
+
+  <div class="diagram"><span class="c-muted">Instead of: one attention with 768-dim Q, K, V</span>
+  d_model = 768
+  One head  → 768-dim queries, keys, values
+  One perspective on the sequence
+
+<span class="c-amber">We do: 8 heads, each with 96-dim Q, K, V  (768 ÷ 8 = 96)</span>
+
+Each head i computes:
+  <span class="c-red">Q_i</span> = X @ W_Q_i    <span class="c-muted">(produces 96-dim queries)</span>
+  <span class="c-blue">K_i</span> = X @ W_K_i    <span class="c-muted">(produces 96-dim keys)</span>
+  <span class="c-green">V_i</span> = X @ W_V_i    <span class="c-muted">(produces 96-dim values)</span>
+  output_i = Attention(<span class="c-red">Q_i</span>, <span class="c-blue">K_i</span>, <span class="c-green">V_i</span>)
+
+Final step:
+  <span class="c-muted">Concatenate all 8 outputs:</span> [output_1 | output_2 | ... | output_8]
+  <span class="c-amber">Project back to 768 via W_O</span>
+  Result: 768-dim context-aware representation, enriched by 8 perspectives</div>
+
+  <h4>Architecture Diagram</h4>
+  <div class="diagram">         Input (token embeddings)
+              │
+     ┌────────┼────────┐
+     │        │        │
+  Linear   Linear   Linear
+  (<span class="c-red">W_Q</span>)   (<span class="c-blue">W_K</span>)    (<span class="c-green">W_V</span>)
+     │        │        │
+     └────────┼────────┘
+              │
+  ┌───────────────────────────────────────┐
+  │  Multi-Head Attention                 │
+  │                                       │
+  │  Head 1: Attention(<span class="c-red">Q₁</span>, <span class="c-blue">K₁</span>, <span class="c-green">V₁</span>)  →  h₁ │
+  │  Head 2: Attention(<span class="c-red">Q₂</span>, <span class="c-blue">K₂</span>, <span class="c-green">V₂</span>)  →  h₂ │
+  │  Head 3: Attention(<span class="c-red">Q₃</span>, <span class="c-blue">K₃</span>, <span class="c-green">V₃</span>)  →  h₃ │
+  │  ...                                  │
+  │  Head 8: Attention(<span class="c-red">Q₈</span>, <span class="c-blue">K₈</span>, <span class="c-green">V₈</span>)  →  h₈ │
+  └───────────────────────────────────────┘
+              │
+     Concat: [h₁ | h₂ | ... | h₈]  (768-dim)
+              │
+          Linear (<span class="c-amber">W_O</span>)   ← project back to d_model
+              │
+           Output  (768-dim, now context-aware from 8 perspectives)</div>
+</section>
+
+<section id="tradeoff">
+  <h3>The Head Count Trade-off</h3>
+
+  <div class="diagram"><span class="c-muted">The dimension math:</span>
+8 heads  × 96 dims  = <span class="c-amber">768</span> total
+16 heads × 48 dims  = <span class="c-amber">768</span> total
+32 heads × 24 dims  = <span class="c-amber">768</span> total
+
+<span class="c-muted">Same total capacity. Different granularity.</span>
+
+<span class="c-red">Too many heads</span> → each head's space (e.g. 24-dim) is too small
+                   to capture meaningful relationships.
+                   The heads become redundant or noisy.
+
+<span class="c-red">Too few heads</span>  → missing important relationship types entirely.
+                   One head can't be syntax-aware AND coreference-aware.
+
+<span class="c-green">Sweet spot: 8–32 heads in practice</span>
+<span class="c-muted">Original Transformer: 8 heads × 64 dims
+GPT-3: 96 heads × 128 dims  (larger model, more capacity per head)</span></div>
+</section>
+
+<!-- KV Cache -->
+<section id="generation">
+  <div class="section-tag">Part 5 — The KV Cache</div>
+  <h2>The Generation Flow</h2>
+  <p>When generating text, the model works one token at a time. Each new token requires running attention over the entire context so far.</p>
+
+  <div class="diagram">Generating "The cat sat on the mat" one word at a time:
+
+Step 1: Context = ["The"]
+        → compute Q, K, V → attention → predict next: <span class="c-green">"cat"</span>
+
+Step 2: Context = ["The", "cat"]
+        → compute Q, K, V → attention → predict next: <span class="c-green">"sat"</span>
+
+Step 3: Context = ["The", "cat", "sat"]
+        → compute Q, K, V <span class="c-amber">for ALL 3 tokens</span> → predict: <span class="c-green">"on"</span>
+
+Step 4: Context = ["The", "cat", "sat", "on"]
+        → compute Q, K, V <span class="c-amber">for ALL 4 tokens</span> → predict: <span class="c-green">"the"</span>
+
+<span class="c-muted">Each step, attention runs over the ENTIRE sequence.
+What's actually being recomputed each time?</span></div>
+</section>
+
+<section id="waste">
+  <h3>The Waste: Recomputing the Same Thing</h3>
+
+  <div class="diagram"><span class="c-muted">When generating "sat":</span>
+<span class="c-amber">Q_The, K_The, V_The</span>  ← needed
+<span class="c-amber">Q_cat, K_cat, V_cat</span>  ← needed
+<span class="c-green">Q_sat, K_sat, V_sat</span>  ← needed (new token)
+
+<span class="c-muted">When generating "on":</span>
+<span class="c-red">Q_The, K_The, V_The</span>  ← <span class="c-red">SAME AS BEFORE! Nothing changed.</span>
+<span class="c-red">Q_cat, K_cat, V_cat</span>  ← <span class="c-red">SAME AS BEFORE! Nothing changed.</span>
+<span class="c-red">Q_sat, K_sat, V_sat</span>  ← <span class="c-red">SAME AS BEFORE! Nothing changed.</span>
+<span class="c-green">Q_on,  K_on,  V_on</span>   ← needed (new token)
+
+<span class="c-amber">We're recomputing K_The and V_The from scratch every step.
+"The" will always be the same token with the same weights.
+This is wasted work.</span>
+
+Key insight: <span class="c-purple">We only need Q for the NEW token.</span>
+Q for "The" isn't needed when generating "on" — "on" asks the questions,
+old tokens answer. Only the current token queries the sequence.</div>
+</section>
+
+<section id="kv-cache">
+  <h3>The KV Cache: Store Instead of Recompute</h3>
+  <p>The solution is simple: <strong>compute K and V once for each token, then cache them.</strong></p>
+
+  <div class="cache-step">
+    <div class="token-name">"The"</div>
+    <div class="cache-content">
+      Compute <span class="new">K_The, V_The</span> → CACHE them.<br>
+      Fresh Q for "The" → attention → predict "cat"
+    </div>
+  </div>
+  <div class="cache-step">
+    <div class="token-name">"cat"</div>
+    <div class="cache-content">
+      <span class="cached">K_The, V_The: already cached ← reuse!</span><br>
+      Compute <span class="new">K_cat, V_cat</span> → CACHE them.<br>
+      Fresh Q for "cat" → attention → predict "sat"
+    </div>
+  </div>
+  <div class="cache-step">
+    <div class="token-name">"sat"</div>
+    <div class="cache-content">
+      <span class="cached">K_The, V_The: cached ← reuse!</span><br>
+      <span class="cached">K_cat, V_cat: cached ← reuse!</span><br>
+      Compute <span class="new">K_sat, V_sat</span> → CACHE them.<br>
+      Fresh Q for "sat" → attention → predict "on"
+    </div>
+  </div>
+  <div class="cache-step">
+    <div class="token-name">"on"</div>
+    <div class="cache-content">
+      <span class="cached">K_The, K_cat, K_sat: all cached ← reuse all!</span><br>
+      <span class="cached">V_The, V_cat, V_sat: all cached ← reuse all!</span><br>
+      Compute <span class="new">K_on, V_on</span> → CACHE.<br>
+      Fresh Q for "on" → attention → predict "the"
+    </div>
+  </div>
+
+  <div class="callout key">
+    <div class="callout-label">What Gets Cached vs Recomputed</div>
+    <p><strong>Q is always fresh</strong> — it depends on the new token's identity ("what am I looking for?"). <strong>K and V for old tokens are always cached</strong> — they never change. Each generation step only requires computing Q, K, V for the ONE new token.</p>
+  </div>
+</section>
+
+<section id="first-token">
+  <h3>Why the First Token Is Slow — and the Rest Are Fast</h3>
+  <p>This directly explains something you've noticed using ChatGPT: a noticeable pause before the first word, then rapid streaming.</p>
+
+  <div class="diagram"><span class="c-red">FIRST TOKEN (slow — "prefill" phase):</span>
+→ Process your ENTIRE prompt (could be 1,000+ tokens)
+→ Compute K, V for EVERY token in the prompt
+→ Fill the KV cache from scratch
+→ Generate first response token
+
+<span class="c-muted">If your prompt is "Summarize this 10-page document..." →
+every sentence, every word needs Q, K, V computed.
+All of that fills the cache. This is expensive. It takes time.</span>
+
+<span class="c-green">SUBSEQUENT TOKENS (fast — "decode" phase):</span>
+→ K, V for the entire prompt: already in cache
+→ K, V for response tokens so far: already in cache
+→ Only compute Q, K, V for the ONE new response token
+→ Much less work per token
+
+<span class="c-amber">This is why you see the pause, then streaming text.</span></div>
+
+  <div class="table-wrap">
+    <table>
+      <tr><th>Metric</th><th>What It Measures</th><th>Dominated By</th></tr>
+      <tr><td><strong>TTFT (Time to First Token)</strong></td><td>How long until the first word appears</td><td>Prompt length — all tokens must be prefilled</td></tr>
+      <tr><td><strong>TPS (Tokens Per Second)</strong></td><td>How fast subsequent words stream</td><td>Cache efficiency — only one new token per step</td></tr>
+    </table>
+  </div>
+
+  <h4>The Memory Problem: KV Cache Grows With Context</h4>
+  <div class="table-wrap">
+    <table>
+      <tr><th>Context Length</th><th>Cache Size</th><th>Practical Impact</th></tr>
+      <tr><td>100 tokens</td><td>Small</td><td>Fast, minimal memory</td></tr>
+      <tr><td>10,000 tokens</td><td>Large</td><td>Noticeably slower TTFT</td></tr>
+      <tr><td>100,000 tokens</td><td>Huge</td><td>Memory pressure, expensive</td></tr>
+      <tr><td>128K tokens (GPT-4 max)</td><td>Enormous</td><td>Why long context costs more to run</td></tr>
+    </table>
+  </div>
+
+  <p>Each layer of the model stores K and V for every token. GPT-4 has ~120 layers. 128K tokens × 120 layers × K and V vectors = enormous memory requirement. This is why long-context generation is expensive — not because attention is slow, but because the cache is huge.</p>
+</section>
+
+<!-- Misconceptions -->
+<section id="misconceptions">
+  <div class="section-tag">Reference</div>
+  <h2>Common Misconceptions</h2>
+  <div class="misc-item">
+    <div class="misc-wrong"><span class="misc-icon">❌</span><p>"Attention means the model focuses like a human"</p></div>
+    <div class="misc-right"><span class="misc-icon">✅</span><p>Attention is a mathematical weighting operation — learned, not conscious. It attends to everything simultaneously with different weights, not selectively the way human attention works.</p></div>
+  </div>
+  <div class="misc-item">
+    <div class="misc-wrong"><span class="misc-icon">❌</span><p>"High attention weight = important word"</p></div>
+    <div class="misc-right"><span class="misc-icon">✅</span><p>Attention weights reflect relevance <em>for a specific computation</em>. A word can have low attention for one task and high for another. There's no global "importance."</p></div>
+  </div>
+  <div class="misc-item">
+    <div class="misc-wrong"><span class="misc-icon">❌</span><p>"Each head has a predefined role (syntax, coreference...)"</p></div>
+    <div class="misc-right"><span class="misc-icon">✅</span><p>Roles emerge from training — nobody assigned them. Interpretability research finds these patterns post-hoc, but the model discovered them autonomously.</p></div>
+  </div>
+  <div class="misc-item">
+    <div class="misc-wrong"><span class="misc-icon">❌</span><p>"Attention replaces embeddings"</p></div>
+    <div class="misc-right"><span class="misc-icon">✅</span><p>Attention refines embeddings — it builds context-aware representations ON TOP of the static embeddings. Both are necessary.</p></div>
+  </div>
+  <div class="misc-item">
+    <div class="misc-wrong"><span class="misc-icon">❌</span><p>"The KV Cache is just an optimization"</p></div>
+    <div class="misc-right"><span class="misc-icon">✅</span><p>It's essential. Without caching, generation time would scale quadratically with context length, making long conversations practically unusable.</p></div>
+  </div>
+  <div class="misc-item">
+    <div class="misc-wrong"><span class="misc-icon">❌</span><p>"More attention heads = always better"</p></div>
+    <div class="misc-right"><span class="misc-icon">✅</span><p>Too many heads means each one has too few dimensions to capture meaningful patterns. There's a real trade-off between number of heads and per-head capacity.</p></div>
+  </div>
+</section>
+
+<!-- Interview -->
+<section id="interview">
+  <h2>Interview Q&amp;A</h2>
+
+  <div class="interview-section">
+    <h3>Attention Intuition</h3>
+    <div class="tier-label" style="color:var(--green)">Tier 1 — Core</div>
+
+    <div class="qa-item">
+      <div class="qa-q" onclick="toggle(this)">
+        <span class="q-num">Q1</span>
+        <span class="q-text">Why do transformers need attention if they already have embeddings?</span>
+        <span class="chevron">▼</span>
+      </div>
+      <div class="qa-a">
+        <div class="answer-label">Answer</div>
+        <p>Embeddings represent words in isolation — the same vector regardless of context. "Bank" gets identical embeddings whether it's near "money" or "river." Attention builds a new, context-dependent representation by letting each token blend in information from relevant neighbors. Without attention, "bank" can't distinguish its two meanings. With attention, its final representation reflects the surrounding context that disambiguates it.</p>
+      </div>
+    </div>
+
+    <div class="qa-item">
+      <div class="qa-q" onclick="toggle(this)">
+        <span class="q-num">Q2</span>
+        <span class="q-text">Explain attention in plain language without the technical jargon.</span>
+        <span class="chevron">▼</span>
+      </div>
+      <div class="qa-a">
+        <div class="answer-label">Answer</div>
+        <p>Every word in a sentence asks: "Which other words help explain what I mean here?" It scores every other word by relevance, then blends in information from the most relevant ones — more from very relevant words, less from unimportant ones. The result is a new representation for each word that captures its meaning in this specific sentence, not just in isolation. "It" in "the animal was tired, so it stopped" becomes mostly "animal" after attending to the most relevant nearby noun.</p>
+      </div>
+    </div>
+  </div>
+
+  <div class="interview-section">
+    <h3>Q, K, V Mechanics</h3>
+    <div class="tier-label" style="color:var(--amber)">Tier 1–2</div>
+
+    <div class="qa-item">
+      <div class="qa-q" onclick="toggle(this)">
+        <span class="q-num">Q3</span>
+        <span class="q-text">Explain Q, K, and V without using the words "query," "key," or "value."</span>
+        <span class="chevron">▼</span>
+      </div>
+      <div class="qa-a">
+        <div class="answer-label">Answer</div>
+        <p>Every token plays three simultaneous roles. First, the Searcher: a specialized version of the token used to look for relevant information in other tokens — it encodes "what am I trying to find?" Second, the Label: a specialized version that broadcasts what the token contains to others who might be searching — it encodes "what do I advertise?" Third, the Content: what the token actually contributes when another token attends to it — the semantic payload that flows into other tokens' representations.</p>
+      </div>
+    </div>
+
+    <div class="qa-item">
+      <div class="qa-q" onclick="toggle(this)">
+        <span class="q-num">Q4</span>
+        <span class="q-text">Why is Q always freshly computed during generation, while K and V can be cached?</span>
+        <span class="chevron">▼</span>
+      </div>
+      <div class="qa-a">
+        <div class="answer-label">Answer</div>
+        <p>Q represents "what am I looking for?" — and that depends on who <em>you</em> are, the new token being generated. Each new token asks its own question. But K ("what do I contain?") and V ("what do I contribute?") for old tokens never change — "The" at position 1 will always have the same K and V because it's always the same token in the same context. So K and V for all previous tokens can be computed once and stored, while Q must be computed fresh for each new token.</p>
+      </div>
+    </div>
+  </div>
+
+  <div class="interview-section">
+    <h3>The Attention Formula</h3>
+    <div class="tier-label" style="color:var(--amber)">Tier 2</div>
+
+    <div class="qa-item">
+      <div class="qa-q" onclick="toggle(this)">
+        <span class="q-num">Q5</span>
+        <span class="q-text">Walk through Attention(Q,K,V) = Softmax(QKᵀ/√d_k)V step by step.</span>
+        <span class="chevron">▼</span>
+      </div>
+      <div class="qa-a">
+        <div class="answer-label">Answer</div>
+        <p>QKᵀ computes raw similarity scores between every Query-Key pair — the result is a (seq_len × seq_len) matrix where each entry represents how relevant one token is to another. Dividing by √d_k scales the scores down to prevent numerical instability — without it, large dot products cause softmax to produce near-zero gradients. Softmax converts each row into a probability distribution (all positive, summing to 1) — these are the attention weights. Finally, multiplying by V takes a weighted sum of all Value vectors: the output for each token is a blend of everyone's content, weighted by relevance.</p>
+      </div>
+    </div>
+
+    <div class="qa-item">
+      <div class="qa-q" onclick="toggle(this)">
+        <span class="q-num">Q6</span>
+        <span class="q-text">Why do we divide by √d_k? What goes wrong without it?</span>
+        <span class="chevron">▼</span>
+      </div>
+      <div class="qa-a">
+        <div class="answer-label">Answer</div>
+        <p>When d_k is large (e.g. 96 dimensions), the dot products QKᵀ tend to have large magnitudes — the sum of 96 multiplied terms grows with dimensionality. Large inputs to softmax push the output into regions where the gradient is extremely small (near 0 or 1), making backpropagation ineffective — gradients vanish and training stalls. Dividing by √d_k (approximately 9.8 for d_k=96) brings the scores back into a sensible range where softmax gradients remain healthy.</p>
+      </div>
+    </div>
+  </div>
+
+  <div class="interview-section">
+    <h3>Multi-Head Attention</h3>
+    <div class="tier-label" style="color:var(--blue)">Tier 2</div>
+
+    <div class="qa-item">
+      <div class="qa-q" onclick="toggle(this)">
+        <span class="q-num">Q7</span>
+        <span class="q-text">Why use multiple attention heads instead of one large one?</span>
+        <span class="chevron">▼</span>
+      </div>
+      <div class="qa-a">
+        <div class="answer-label">Answer</div>
+        <p>Language has multiple simultaneous relationship types — syntax, coreference, local context, topic relationships — and they require looking at different features of tokens in different ways. A single attention head can only learn one particular way of asking "what's relevant?" Multiple heads run in parallel, each with its own learned W_Q, W_K, W_V matrices, each discovering a different pattern. Their outputs are concatenated and projected, giving each token a multi-perspective representation that a single head could never provide.</p>
+      </div>
+    </div>
+
+    <div class="qa-item">
+      <div class="qa-q" onclick="toggle(this)">
+        <span class="q-num">Q8</span>
+        <span class="q-text">What happens if you use too many heads? Too few?</span>
+        <span class="chevron">▼</span>
+      </div>
+      <div class="qa-a">
+        <div class="answer-label">Answer</div>
+        <p>With fixed d_model (e.g. 768), more heads means each head gets fewer dimensions (768/h). Too many heads — say 64 heads × 12 dims — leaves each head with too small a space to capture meaningful relationships; heads become redundant or noisy. Too few heads — say 2 heads × 384 dims — gives each head more capacity but misses important relationship types that only emerge from having many parallel perspectives. The typical range is 8–32 heads, chosen empirically to balance perspective count against per-head capacity.</p>
+      </div>
+    </div>
+  </div>
+
+  <div class="interview-section">
+    <h3>KV Cache</h3>
+    <div class="tier-label" style="color:var(--blue)">Tier 2–3</div>
+
+    <div class="qa-item">
+      <div class="qa-q" onclick="toggle(this)">
+        <span class="q-num">Q9</span>
+        <span class="q-text">Why is there a pause before the first token when using ChatGPT?</span>
+        <span class="chevron">▼</span>
+      </div>
+      <div class="qa-a">
+        <div class="answer-label">Answer</div>
+        <p>The pause is the "prefill" phase — processing your entire prompt. For every token in the prompt, the model must compute Q, K, V and run the full attention computation to fill the KV cache. A 1,000-token prompt means 1,000 tokens' worth of K and V computed across all layers. Only after the cache is filled can the first response token be generated. Subsequent tokens are fast because the cache eliminates recomputation — only the single new token's K and V need to be computed each step.</p>
+      </div>
+    </div>
+
+    <div class="qa-item">
+      <div class="qa-q" onclick="toggle(this)">
+        <span class="q-num">Q10</span>
+        <span class="q-text">Why does long-context generation require so much memory?</span>
+        <span class="chevron">▼</span>
+      </div>
+      <div class="qa-a">
+        <div class="answer-label">Answer</div>
+        <p>The KV cache stores K and V vectors for every token, in every attention layer, across every attention head. For GPT-4 (~120 layers, 96 heads), a 128K token context requires storing K and V for 128,000 tokens × 120 layers × 96 heads — an enormous amount of memory that must be held in GPU RAM throughout the generation. This is why long-context models cost significantly more to serve and why techniques like quantization (fewer bytes per value) and grouped query attention (sharing K/V across heads) were developed to reduce cache size.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- Summary -->
+<section id="summary">
+  <h2>One-Page Summary</h2>
+  <div class="summary-box">
+    <h3>Part 2: Self-Attention</h3>
+    <div class="summary-row">
+      <span class="label">What it does</span>
+      <p>Converts context-free embeddings into context-aware representations. "bank" near "money" → financial. "bank" near "river" → geographical. Each token updates itself by blending in relevant neighbors.</p>
+    </div>
+    <div class="summary-row">
+      <span class="label">Q, K, V</span>
+      <p>Q ("what am I looking for?"), K ("what do I contain?"), V ("what do I contribute?"). Created by multiplying the embedding by three separate learned matrices. Q is always fresh; K and V can be cached.</p>
+    </div>
+    <div class="summary-row">
+      <span class="label">Formula</span>
+      <p>Attention(Q,K,V) = Softmax(QKᵀ/√d_k) × V. QKᵀ = similarity. ÷√d_k = stability. Softmax = probabilities. ×V = weighted blend.</p>
+    </div>
+    <div class="summary-row">
+      <span class="label">Multi-Head</span>
+      <p>h parallel heads, each with own W_Q, W_K, W_V. Each learns a different relationship type. d_head = d_model/h. Concatenate outputs → project back. Typical: 8–32 heads.</p>
+    </div>
+    <div class="summary-row">
+      <span class="label">KV Cache</span>
+      <p>K and V for old tokens don't change → store them. Only compute for the new token each step. First token slow (prefill all prompt K, V). Subsequent tokens fast. Long context = huge cache = expensive.</p>
+    </div>
+  </div>
+
+  <div style="text-align:center;margin-top:40px;padding:24px;border:1px solid var(--border);border-radius:12px;background:var(--surface)">
+    <div style="font-family:'JetBrains Mono',monospace;font-size:11px;color:var(--muted);margin-bottom:8px">SERIES COMPLETE</div>
+    <div style="font-family:'Playfair Display',serif;font-size:22px;color:var(--purple);font-weight:700">You now understand the full preprocessing pipeline</div>
+    <div style="font-size:14px;color:var(--muted);margin-top:8px">Tokenization → Embeddings → Positional Encoding → Self-Attention → Multi-Head → KV Cache</div>
+  </div>
+</section>
+
+</main>
+
+<script>
+function toggle(el){
+  el.classList.toggle('open');
+  const ans=el.nextElementSibling;
+  ans.classList.toggle('open');
+}
+window.addEventListener('scroll',()=>{
+  const doc=document.documentElement;
+  const pct=(doc.scrollTop)/(doc.scrollHeight-doc.clientHeight)*100;
+  document.getElementById('progress').style.width=pct+'%';
+});
+const sections=document.querySelectorAll('section[id]');
+const links=document.querySelectorAll('nav a');
+const obs=new IntersectionObserver(entries=>{
+  entries.forEach(e=>{
+    if(e.isIntersecting){
+      links.forEach(l=>l.classList.remove('active'));
+      const active=document.querySelector(`nav a[href="#${e.target.id}"]`);
+      if(active)active.classList.add('active');
+    }
+  });
+},{rootMargin:'-30% 0px -60% 0px'});
+sections.forEach(s=>obs.observe(s));
+</script>
+</body>
+</html>
