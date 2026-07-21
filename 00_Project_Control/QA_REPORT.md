@@ -1,0 +1,179 @@
+# Phase 1 QA Report
+
+## Executive result
+
+The repository has valuable foundations for AI history, tensors/PyTorch, neural networks, attention, Transformers, modern attention variants, and small-model training. It is not yet a coherent or reproducibly runnable 20-module curriculum. Phase 1 found two high-priority notebook problem areas, multiple legacy technical inaccuracies, unverified execution across all notebooks, weak visual provenance, and major gaps from Hugging Face onward.
+
+No original teaching artifact was modified during this audit.
+
+## Audit boundary
+
+- Audit type: recursive, read-only content and structure assessment.
+- Files in scope: 34 non-Git files.
+- Teaching prose: all 15 Markdown files, approximately 53,998 words.
+- Code: all six notebooks, inspected as notebook JSON and Python source where applicable.
+- Assets: all six local PNGs and the visuals referenced from teaching Markdown.
+- Runtime execution: not performed; the current environment lacks the needed dependency set and the repository has no reproducible environment specification.
+
+## QA status by area
+
+| Area | Result | Severity | Resolution status |
+|---|---|---:|---|
+| Repository safety | Originals unchanged; dedicated audit branch active | Pass | Complete for Phase 1 |
+| File inventory | 34 files and two empty directories classified | Pass | Complete for Phase 1 |
+| Curriculum mapping | Orientation + 20 numbered modules + four projects mapped | Pass with inference | Awaiting structure approval |
+| Relative Markdown links | Every syntactically valid relative link resolved | Pass with one markup defect | Malformed legacy image remains pending |
+| External URL reachability | 55 HTTP 200; one rate limit; 20 arXiv TLS-inconclusive | Limited | Recheck per module/source |
+| Notebook syntax | One notebook has three syntax errors | Critical | Pending Module 04 repair |
+| Notebook correctness | Neural notebook has math/backprop logic defects | Critical | Pending Module 01 repair |
+| Notebook reproducibility | No environment manifest or acceptable clean-run evidence | High | Pending Phase 2/Module work |
+| Visual integrity | Six unique local PNGs; provenance absent and quality mixed | High | Recreate/attribute during relevant modules |
+| Content canonicality | Canonical candidates identified; legacy duplicates remain | Medium–high | Pending approved reconciliation |
+| Syllabus completeness | Strong early foundations; most later modules/projects absent | High | Pending phased authoring |
+| House style | Strong examples exist but application is inconsistent | Medium | Style contract now defined |
+
+## Critical and high-priority notebook findings
+
+### `from_text_to_attention.ipynb` — critical
+
+- Cell 5 has invalid nested quoting.
+- Cells 7 and 10 have unexpected indentation.
+- The only retained executed error is `NameError: word_vectors not defined`, indicating out-of-order or incomplete state.
+- Despite its title, the notebook stops at tokenization, GloVe/PCA, and sinusoidal positions rather than implementing attention.
+- It runs an unpinned package installation and downloads a Gensim embedding artifact from the network.
+- It labels GloVe vectors as Word2Vec.
+- It allocates two 50,000 × 768 float64 arrays—about 293 MiB each before downstream copies—and does not robustly align the table with the tokenizer vocabulary.
+- Its explanation of sinusoidal frequency direction is reversed.
+- It has no fixed seed and includes slide-process wording.
+
+Disposition: do not patch superficially. Compare its useful learning sequence with Module 04 needs, then rebuild or merge under a canonical scope.
+
+### `neural_networks_from_scratch.ipynb` — critical/high
+
+- The displayed MSE derivative omits the factor of two for the stated loss definition.
+- Output weights are updated before they are used to calculate the hidden-layer gradient, producing a stale/incorrect backprop sequence.
+- It incorrectly claims that two sigmoid hidden units lack capacity for XOR.
+- It suggests sigmoid-plus-MSE loss can explode even though the stated per-example setup is bounded.
+- A “modern converges faster” comparison changes several variables at once and therefore does not isolate the claimed cause.
+- A BCE-with-logits training path would be a clearer and more numerically stable binary-classification baseline.
+- Global weights and execution-order assumptions make partial reruns unsafe.
+
+Disposition: preserve the teaching goal but correct equations, update order, experimental controls, state management, and tests before execution.
+
+### Other notebook findings
+
+| Notebook | Strengths | Required work |
+|---|---|---|
+| Tensor/PyTorch foundations | Strong static fundamentals; no network dependency | Add reshape/view, dtype/device, detach/inference, assertions, cell IDs, meaningful outputs, and clean-run evidence. |
+| Self-attention from scratch | Good small canonical base; static syntax clean | Add batch dimension, causal/padding masks, mask-before-softmax failure case, residual/norm context, PyTorch parity, accurate head-count/scaling claims, outputs, and cell IDs. |
+| Modern Transformer upgrades | Strongest component lab; static syntax clean | Add MHA/MQA/GQA comparison, real KV cache, MLA/DSA after clarification, optimized SDPA, pre/post norm, device-safe code, memory-aware repeat behavior, and execution proof. |
+| Small modern LLM training | Useful end-to-end educational model | Add fast/standard/long opt-in profiles; pin/checksum data; avoid uncontrolled cwd writes; preserve train/eval RNG/mode; make generation device-safe; validate input/top-k; use sensible weight decay groups, schedule/warmup, resume, optional AMP, and KV cache. |
+
+Notebook-format observation: five of six notebooks use nbformat 4.5 but lack cell IDs. Five have no saved execution counts or outputs. None can be credited as cleanly executed.
+
+## Prose accuracy and canonicality findings
+
+### AI fundamentals
+
+- The notes are broad and useful, but section ordering jumps from Part 4 to Section 6, then Section 5, then Section 6.
+- Some history claims need better qualification and primary sourcing.
+- The repeated What/Why/How/Where template is mechanically applied.
+- Notes and interview guide need reciprocal links and the newer house style.
+
+### Neural networks
+
+- The canonical pair is strong but visually sparse and weakly cross-linked.
+- The misspelled legacy file substantially duplicates it and contains unsupported or overconfident claims, including proprietary-model details, categorical activation/loss advice, gradient statements, and simplistic deployment guidance.
+- The legacy file ends with source-process language that should never reach canonical learner notes.
+
+### Transformers
+
+- `HTML/transformers-end-to-end-*` is the strongest and most complete canonical candidate, but the folder name is misleading and the notes need notebook links, char/byte precision, GQA/code alignment, and MLA/DSA coverage.
+- The older root Transformer notes contain several unreliable absolutes about tokenization, positional encoding, attention invariance, masking, head counts, KV caching, throughput, and proprietary GPT-4 details.
+- One illustrative softmax row in the older self-attention note does not sum to one, and a decoder example leaks a future token.
+- The end-to-end interview guide has an analogy that incorrectly frames quadratic attention scaling in terms of batch size; the relevant dimension is sequence length/pairwise token comparisons.
+- The modern-upgrades pair should remain a complementary deep dive, not be flattened into the end-to-end narrative.
+
+### Training material
+
+- The small-model notes and Q&A are strong style references.
+- The training notebook repeats several components already present in the modern-upgrades notebook; retain standalone pedagogy where useful but avoid contradictory implementations.
+
+## Link and reference findings
+
+### Local links
+
+- All syntactically valid relative links found by the audit resolve to current files.
+- `nueral-networks-from-scratch.md` contains a malformed image construct near line 266: it begins an image alt text but never supplies a valid closing target.
+- `image-4.png` is not validly referenced anywhere and is probably the intended target of that malformed construct.
+- Directory moves will invalidate some currently valid paths unless links are updated and rechecked in the same change.
+
+### External URLs
+
+- 76 substantive URLs were extracted, excluding one intentional `example.com` demo URL.
+- 55 returned HTTP 200 in the basic check.
+- One DataInterview URL returned 429 and should be retried politely or replaced with a primary source.
+- Twenty arXiv links could not be verified because of local TLS certificate validation. They are not considered dead based on this result.
+- No confirmed broken externally hosted source was established by the Phase 1 check.
+
+## Asset QA
+
+All six local PNGs are unique and readable as image files, but none has a documented creator, source URL, license, or reliable provenance record in the repository.
+
+| File | Teaching value | Problem | Priority |
+|---|---|---|---:|
+| `image-2.png` | Neuron concept | Integral-like activation notation and omitted bias can teach the wrong equation | Critical replacement |
+| `image-4.png` | Linear layers collapse without nonlinearity | Blurry orphaned slide crop with cursor | High replacement |
+| `image-1.png` | Training flow | Busy and potentially misleading gradient route | High replacement |
+| `image-5.png` | Biased neuron | Cluttered/generative artifacts and unknown provenance | High replacement |
+| `image-6.png` | Backpropagation | Oversimplified and unknown provenance | Medium replacement |
+| `image.png` | Network/neuron overview | Generic, overlaps other visuals, unknown provenance | Medium replacement |
+
+There are conceptual duplicate groups for neuron diagrams and training/backprop diagrams. Canonical modules should use fewer, purpose-built originals with semantic filenames.
+
+The repository contains 26 Mermaid blocks across five notes, but the canonical neural-network notes have no integrated visuals. Existing remote visuals must have their source and license reverified; two need stronger creator attribution.
+
+## Syllabus-gap finding
+
+The repository is front-loaded. It has strong material through neural networks and Transformer foundations, partial modern-attention/training material, and only fragments for several other topics. The following are substantively absent as complete modules:
+
+- Hugging Face end to end;
+- LLM observability and tracing;
+- vector databases and RAG;
+- context engineering, summarization, and data collection;
+- agent frameworks and agent memory;
+- MCP;
+- hands-on computer-use and multimodal agents;
+- a fine-tuning practicum and RL fine-tuning implementation;
+- agent evaluations and testing;
+- voice, image, and video labs;
+- all four projects.
+
+RNN/LSTM and CNN content is also too brief for the optional modules shown in the syllabus.
+
+## Unresolved decisions
+
+| Decision | Why it matters | Current treatment |
+|---|---|---|
+| Are numbered items modules or calendar weeks? | Affects pacing and navigation labels | Use “module” and keep orientation separate until confirmed. |
+| What does DSA mean here? | Several AI meanings exist; content could diverge materially | Do not author it until confirmed; likely DeepSeek Sparse Attention is only a hypothesis. |
+| How deep should optional RNN/CNN modules go? | Determines whether full labs/interview guides are warranted | Reserve full module slots; wait for approval on depth. |
+| What belongs in Advanced Topics? | The label is open-ended | Map existing systems fragments but do not invent a final syllabus. |
+| What is the Devin project success criterion? | Product-parity framing would be unsafe and unrealistic | Propose a scoped educational coding agent with explicit sandbox and evals. |
+
+## QA gates for the next checkpoint
+
+Phase 2 must not begin until the user approves the proposed structure. Module 01 must not be called complete until:
+
+- canonical files are selected without losing unique legacy content;
+- critical neural notebook defects are corrected;
+- tensor and neural notebooks run cleanly from fresh kernels in a documented environment;
+- equations and numerical examples are independently checked;
+- local images are replaced or properly licensed and all links resolve;
+- notes, notebook, and interview guide cross-link correctly;
+- the desi intuition remains accurate, selective, and secondary to the technical mechanism;
+- control files record the exact changes and evidence.
+
+## Phase 1 conclusion
+
+Audit and design are complete. Structural migration, content rewriting, notebook repair, image removal, and syllabus expansion remain intentionally pending approval.
