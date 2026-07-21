@@ -21,6 +21,24 @@ The user approved work only through the existing `Training first model` material
 
 Everything after that semantic boundary is **audit-only backlog**. No later module, project, or empty folder will be created without explicit future authorization. Optional RNN/CNN material also remains backlog rather than being auto-authored in this pass.
 
+## Orientation re-audit before writing
+
+| Orientation concept | Existing coverage | Required improvement | Planned evidence / check | Status |
+|---|---|---|---|---|
+| Scope and navigation | Broad 694-line survey with broken numbering and a second H1 | Reframed as a concise prerequisite map for Weeks 01–07; added reciprocal navigation and an explicit no-notebook decision | One H1; four Markdown artifacts; zero broken local links | Complete |
+| AI taxonomy | AI/ML/DL/LLM hierarchy appeared several times | Defined AI as the umbrella; distinguished symbolic, statistical, neural, and hybrid traditions; separated generative, foundation, task-specific, and system labels | Original paradigm map plus interview recall checks | Complete |
+| Historical narrative | Started abruptly in the 1990s and implied a replacement ladder | Built a sourced, multi-lane history from Turing/Dartmouth through attention and broadly reusable pretrained models; qualified regional funding contractions | Primary/institutional sources and rendered original timeline | Complete |
+| Rules, learned parameters, and hybrids | Useful comparison mixed with categorical interpretability and capability claims | Explained when explicit rules, classical ML, deep learning, and hybrids fit without a universal winner | UPI fraud hybrid example and decision table | Complete |
+| Training, inference, model, and system | Concepts were scattered and post-training appeared as one universal recipe | Separated parameter-changing stages, held-out evaluation, fixed-parameter inference, and the deployed socio-technical system | Rendered lifecycle diagram with a governed revision/retraining loop | Complete |
+| Learning paradigms | Supervised, unsupervised, self-supervised, and RL were treated as disjoint and uniformly error-correcting | Defined each by its learning signal; noted taxonomy overlap and immediate or delayed rewards | Compact comparison table and scenario checks | Complete |
+| Generalization and evaluation | Train/validation/test coverage repeated and overstated static random splits | Connected objectives, deployment-relevant splits, leakage, metrics, thresholds, baselines, and failure costs | Exam-paper leakage analogy, UPI framing, and interview checks | Complete |
+| Representation-learning bridge | Detailed n-gram, embedding, RNN, attention, and Transformer mechanics duplicated later weeks | Kept only the problem/limitation/dependency bridge; deferred equations and architecture mechanics to Weeks 03–05 | Week roadmap links; strict scope scan found zero detailed later-topic terms | Complete |
+| Modern AI engineering | Prose focused on models and later agent topics | Added problem framing, data, representation, objective, evaluation, deployment constraints, monitoring, and human controls | Lifecycle visual and offline-to-production interview diagnosis | Complete |
+| Reliability and limits | Hallucination, safety, and alignment coverage was broad but reductive | Treated fluent output as unverified until evaluated; covered shift, privacy, security, bias, misuse, abstention, and oversight at orientation depth | NIST AI RMF source and risk checklist | Complete |
+| Visual anchors | Six Mermaid diagrams mixed taxonomies, implied replacement, or duplicated later modules | Replaced them with four original accessible SVGs: paradigm map, dependency timeline, lifecycle, and Week 00–07 roadmap | Four XML/accessibility passes; native-size renders visually inspected; visual manifest complete | Complete |
+| Interview preparation | 25 questions became a mini-Transformer guide and omitted recurring ML workflow judgment | Rebuilt around 20 recurring foundation, framing, split/leakage, metric, baseline, production, and reliability questions | 20/20 short, technical, layman, trap, and follow-up layers; 14 implementation checks; seven selective desi hooks | Complete |
+| Notebook decision | No Orientation notebook existed | Kept Orientation reading-first; hands-on work begins in Week 01 because code here would add ceremony rather than a testable concept | README records rationale; no placeholder notebook | Complete |
+
 ## Week 01 re-audit before writing
 
 | Week 01 concept | Existing coverage | Required improvement | Planned evidence / check | Status |
@@ -58,8 +76,8 @@ Everything after that semantic boundary is **audit-only backlog**. No later modu
 
 | Topic | Module | Existing material | Missing or weak coverage | Quality now | Code state | Visual state | Status |
 |---|---:|---|---|---|---|---|---|
-| What AI is; symbolic AI → ML → DL → Transformers | Orientation | Current canonical orientation pair | Repair ordering; nuance the historical narrative; distinguish important branches and present-day AI engineering | Medium–high | Small conceptual snippets only | Some Mermaid, but consistency/source pass needed | Strong existing; QA pending |
-| Backpropagation and NLP history | Orientation | Fundamentals plus neural/Transformer materials | Coherent timeline; precise bridge from statistical NLP and representation learning to attention | Medium | Scattered demonstrations | Scattered visuals | Partial |
+| What AI is; symbolic, statistical, neural, and hybrid traditions | Orientation | Rebuilt canonical notes, interview guide, README, and visual manifest | No active-scope gap | Technically and historically reviewed | Notebook deliberately unnecessary | Four original accessible SVGs, native-size rendered | Complete |
+| Backpropagation and NLP history | Orientation | Sourced multi-lane timeline plus Week 02–05 roadmap links | No orientation-depth gap; mechanics remain in their owning weeks | Qualified survey complete | Demonstrations remain in owning weeks | Original dependency timeline | Complete at survey depth |
 | Tensors, shapes, broadcasting, autograd, PyTorch basics | 01 | Canonical tensor notes/Q&A/notebook and visual manifest | No active-scope gap | Technically reviewed | Clean-executed; 14 code cells; final checks pass | Original Mermaid/notebook visuals plus checksum-verified CC BY 4.0 SVG | Complete |
 | Neuron, layers, activations, forward pass | 02 | Canonical neural notes/Q&A/notebook and original visual set | No active-scope gap | Technically reviewed | Deterministic NumPy and PyTorch implementations pass | Six original accessible SVGs | Complete |
 | Loss, gradient descent, backpropagation | 02 | Canonical neural and tensor materials | No active-scope gap | Technically reviewed | Gradient check and exact framework parity pass | Original computation graph and training loop | Complete |
@@ -119,4 +137,4 @@ Everything after that semantic boundary is **audit-only backlog**. No later modu
 
 ## Completion accounting
 
-For the approved build scope, **2 of 8 active teaching units** are marked complete. All later rows remain an audit record rather than an active completion obligation. Orientation is still pending its own editorial/source QA; Weeks 01 and 02 have passed every completion gate.
+For the approved build scope, **3 of 8 active teaching units (37.5%)** are marked complete. All later rows remain an audit record rather than an active completion obligation. Orientation and Weeks 01–02 have passed their unit-level completion gates.

@@ -1,0 +1,143 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="1440" height="900" viewBox="0 0 1440 900" role="img" aria-labelledby="timeline-title timeline-desc">
+  <title id="timeline-title">Selected AI milestones and the dependencies that connected them</title>
+  <desc id="timeline-desc">A four-era, multi-lane timeline traces symbolic and knowledge-based systems, statistical and neural learning, and language representation milestones. It includes Turing in 1950, the 1955 Dartmouth proposal and 1956 project, the 1958 perceptron, expert systems and funding contractions, 1986 backpropagation, statistical machine learning, AlexNet in 2012, Word2Vec in 2013, neural attention in 2014, the Transformer in 2017, and broadly pretrained reusable language models through 2022. Arrows show influence or enabling dependencies, not replacement or inevitability.</desc>
+  <defs>
+    <marker id="timeline-arrow" markerWidth="10" markerHeight="10" refX="8" refY="5" orient="auto" markerUnits="strokeWidth">
+      <path d="M0,0 L10,5 L0,10 Z" fill="#64748b"/>
+    </marker>
+    <style>
+      .h1 { font: 700 32px Arial, "Segoe UI", sans-serif; fill: #17233d; }
+      .subtitle { font: 400 17px Arial, "Segoe UI", sans-serif; fill: #52627a; }
+      .era { font: 700 18px Arial, "Segoe UI", sans-serif; fill: #17233d; }
+      .lane { font: 700 16px Arial, "Segoe UI", sans-serif; fill: #334155; }
+      .cardTitle { font: 700 16px Arial, "Segoe UI", sans-serif; fill: #17233d; }
+      .cardBody { font: 400 13px Arial, "Segoe UI", sans-serif; fill: #334155; }
+      .year { font: 700 14px Arial, "Segoe UI", sans-serif; fill: #0f172a; }
+      .small { font: 500 13px Arial, "Segoe UI", sans-serif; fill: #52627a; }
+      .influence { fill: none; stroke: #64748b; stroke-width: 2.3; marker-end: url(#timeline-arrow); }
+      .softInfluence { fill: none; stroke: #94a3b8; stroke-width: 2; stroke-dasharray: 6 5; marker-end: url(#timeline-arrow); }
+    </style>
+  </defs>
+
+  <rect width="1440" height="900" fill="#ffffff"/>
+  <text x="42" y="48" class="h1">Modern AI emerged from several interacting branches</text>
+  <text x="42" y="78" class="subtitle">Selected dates mark publications, projects, or adoption inflections. Read dates within each lane; spacing is not proportional or column-aligned.</text>
+
+  <rect x="40" y="108" width="1360" height="54" rx="14" fill="#e2e8f0"/>
+  <text x="82" y="142" class="era">ERA GUIDE:</text>
+  <text x="210" y="142" class="era">1950s framing</text>
+  <text x="350" y="142" class="era">→</text>
+  <text x="400" y="142" class="era">1960s–1990s competing branches</text>
+  <text x="720" y="142" class="era">→</text>
+  <text x="770" y="142" class="era">2000s–2014 scale + representation</text>
+  <text x="1110" y="142" class="era">→</text>
+  <text x="1160" y="142" class="era">2014–2022 reuse</text>
+
+  <rect x="40" y="182" width="1360" height="180" rx="18" fill="#fff7ed" stroke="#fdba74" stroke-width="1.5"/>
+  <text x="60" y="209" class="lane">SYMBOLIC / KNOWLEDGE-BASED</text>
+  <rect x="75" y="228" width="125" height="94" rx="12" fill="#ffffff" stroke="#c2410c" stroke-width="2"/>
+  <text x="91" y="250" class="year">1950</text>
+  <text x="91" y="274" class="cardTitle">Turing</text>
+  <text x="91" y="295" class="cardBody">machine intelligence</text>
+  <text x="91" y="312" class="cardBody">as a testable question</text>
+
+  <rect x="215" y="228" width="135" height="94" rx="12" fill="#ffffff" stroke="#c2410c" stroke-width="2"/>
+  <text x="231" y="250" class="year">1955 / 1956</text>
+  <text x="231" y="274" class="cardTitle">Dartmouth</text>
+  <text x="231" y="295" class="cardBody">proposal and project</text>
+  <text x="231" y="312" class="cardBody">name the field</text>
+
+  <rect x="425" y="228" width="240" height="94" rx="12" fill="#ffffff" stroke="#c2410c" stroke-width="2"/>
+  <text x="441" y="250" class="year">1960s–1980s</text>
+  <text x="441" y="274" class="cardTitle">Search and expert systems</text>
+  <text x="441" y="295" class="cardBody">explicit rules and domain knowledge;</text>
+  <text x="441" y="312" class="cardBody">valuable but costly to maintain</text>
+
+  <rect x="740" y="228" width="270" height="94" rx="12" fill="#fff1f2" stroke="#be123c" stroke-width="2" stroke-dasharray="6 4"/>
+  <text x="756" y="250" class="year">1970s and late 1980s–early 1990s</text>
+  <text x="756" y="274" class="cardTitle">Funding / expectation contractions</text>
+  <text x="756" y="295" class="cardBody">regional and uneven; research continued</text>
+  <text x="756" y="312" class="cardBody">despite the “AI winter” shorthand</text>
+
+  <rect x="40" y="382" width="1360" height="180" rx="18" fill="#eff6ff" stroke="#93c5fd" stroke-width="1.5"/>
+  <text x="60" y="409" class="lane">STATISTICAL / NEURAL LEARNING</text>
+  <rect x="215" y="428" width="135" height="94" rx="12" fill="#ffffff" stroke="#2563eb" stroke-width="2"/>
+  <text x="231" y="450" class="year">1958</text>
+  <text x="231" y="474" class="cardTitle">Perceptron</text>
+  <text x="231" y="495" class="cardBody">learned linear</text>
+  <text x="231" y="512" class="cardBody">decision boundary</text>
+
+  <rect x="425" y="428" width="130" height="94" rx="12" fill="#ffffff" stroke="#2563eb" stroke-width="2"/>
+  <text x="441" y="450" class="year">1986</text>
+  <text x="441" y="474" class="cardTitle">Backprop</text>
+  <text x="441" y="495" class="cardBody">multilayer learned</text>
+  <text x="441" y="512" class="cardBody">representations</text>
+
+  <rect x="570" y="428" width="135" height="94" rx="12" fill="#ffffff" stroke="#2563eb" stroke-width="2"/>
+  <text x="586" y="450" class="year">1990s–2000s</text>
+  <text x="586" y="474" class="cardTitle">Statistical ML</text>
+  <text x="586" y="495" class="cardBody">data-driven models</text>
+  <text x="586" y="512" class="cardBody">become practical</text>
+
+  <rect x="755" y="428" width="270" height="94" rx="12" fill="#ecfeff" stroke="#0891b2" stroke-width="2"/>
+  <text x="771" y="450" class="year">ENABLER CONVERGENCE</text>
+  <text x="771" y="474" class="cardTitle">Data + accelerators + algorithms</text>
+  <text x="771" y="495" class="cardBody">software and optimization also determine</text>
+  <text x="771" y="512" class="cardBody">whether ideas work at useful scale</text>
+
+  <rect x="1075" y="428" width="135" height="94" rx="12" fill="#ffffff" stroke="#2563eb" stroke-width="2"/>
+  <text x="1091" y="450" class="year">2012</text>
+  <text x="1091" y="474" class="cardTitle">AlexNet</text>
+  <text x="1091" y="495" class="cardBody">vision adoption</text>
+  <text x="1091" y="512" class="cardBody">inflection point</text>
+
+  <rect x="40" y="582" width="1360" height="180" rx="18" fill="#f5f3ff" stroke="#c4b5fd" stroke-width="1.5"/>
+  <text x="60" y="609" class="lane">LANGUAGE / SEQUENCE REPRESENTATIONS</text>
+  <rect x="425" y="628" width="280" height="94" rx="12" fill="#ffffff" stroke="#7c3aed" stroke-width="2"/>
+  <text x="441" y="650" class="year">1990s–2000s</text>
+  <text x="441" y="674" class="cardTitle">Statistical NLP and recurrent models</text>
+  <text x="441" y="695" class="cardBody">local statistics and sequential context</text>
+  <text x="441" y="712" class="cardBody">solve different parts of language modeling</text>
+
+  <rect x="755" y="628" width="125" height="94" rx="12" fill="#ffffff" stroke="#7c3aed" stroke-width="2"/>
+  <text x="771" y="650" class="year">2013</text>
+  <text x="771" y="674" class="cardTitle">Word2Vec</text>
+  <text x="771" y="695" class="cardBody">dense static</text>
+  <text x="771" y="712" class="cardBody">word vectors</text>
+
+  <rect x="895" y="628" width="130" height="94" rx="12" fill="#ffffff" stroke="#7c3aed" stroke-width="2"/>
+  <text x="911" y="650" class="year">2014</text>
+  <text x="911" y="674" class="cardTitle">Attention</text>
+  <text x="911" y="695" class="cardBody">learned alignment</text>
+  <text x="911" y="712" class="cardBody">before Transformers</text>
+
+  <rect x="1075" y="628" width="130" height="94" rx="12" fill="#ffffff" stroke="#7c3aed" stroke-width="2"/>
+  <text x="1091" y="650" class="year">2017</text>
+  <text x="1091" y="674" class="cardTitle">Transformer</text>
+  <text x="1091" y="695" class="cardBody">attention-based,</text>
+  <text x="1091" y="712" class="cardBody">parallel training</text>
+
+  <rect x="1220" y="628" width="155" height="94" rx="12" fill="#ffffff" stroke="#7c3aed" stroke-width="2"/>
+  <text x="1236" y="650" class="year">2018–2022</text>
+  <text x="1236" y="674" class="cardTitle">Context + reuse</text>
+  <text x="1236" y="695" class="cardBody">broad pretraining,</text>
+  <text x="1236" y="712" class="cardBody">reusable models</text>
+
+  <path d="M200 275 H205" class="influence"/>
+  <path d="M350 275 H415" class="influence"/>
+  <path d="M350 475 H415" class="influence"/>
+  <path d="M555 475 H560" class="influence"/>
+  <path d="M705 475 H745" class="influence"/>
+  <path d="M1025 475 H1065" class="influence"/>
+  <path d="M705 675 H745" class="influence"/>
+  <path d="M880 675 H885" class="influence"/>
+  <path d="M1025 675 H1065" class="influence"/>
+  <path d="M1205 675 H1210" class="influence"/>
+  <path d="M890 522 C890 555 1142 555 1142 618" class="softInfluence"/>
+  <path d="M890 522 C890 565 960 565 960 618" class="softInfluence"/>
+
+  <rect x="140" y="797" width="1160" height="62" rx="16" fill="#f8fafc" stroke="#64748b" stroke-width="1.5"/>
+  <text x="720" y="823" text-anchor="middle" class="small">Solid arrows indicate selected influence within a branch; dashed arrows indicate enabling conditions.</text>
+  <text x="720" y="844" text-anchor="middle" class="small">They do not claim that one method caused the next, replaced every predecessor, or made progress inevitable.</text>
+</svg>

@@ -2,6 +2,34 @@
 
 This file records repository-changing work performed by the curriculum rebuild. Read-only audit observations belong in `QA_REPORT.md`; future content changes should name exact files and validation performed.
 
+## 2026-07-21 22:56:24 +05:30 — Orientation completion
+
+### Added
+
+- Added `00-orientation-ai-history/VISUAL_RESOURCES.md` with purpose, provenance, source basis, accessibility policy, and explicit no-separate-license status.
+- Added four original accessible SVGs: AI paradigm map, multi-lane history/dependency timeline, training-versus-inference lifecycle, and the Orientation–Week 07 learning roadmap.
+
+### Changed
+
+- Rebuilt `ai-history-and-foundations-notes.md` into a sourced, non-teleological history and engineering foundation covering taxonomy, parallel traditions, rules versus learned parameters, training/inference/evaluation, model versus system, learning signals, generalization, leakage, metrics, baselines, lifecycle, reliability, and the exact Week 01–07 bridge.
+- Rebuilt `ai-history-and-foundations-interview-qna.md` into 20 non-duplicate recurring foundation/workflow questions with short, technical, layman's, trap, and follow-up layers, 14 implementation checks, and seven selective desi hooks.
+- Expanded the Orientation README with purpose, prerequisites, learning objectives, unit boundary, no-notebook rationale, completion checks, visual roadmap, deliverables, and reciprocal navigation.
+- Updated the root roadmap and persistent coverage, source, progress, and QA records with Orientation evidence.
+
+### Scope decisions
+
+- Removed detailed RNN equations, attention derivations, Transformer-block mechanics, decoding controls, scaling-law discussion, preference post-training, agents, retrieval, and other post-Week-07 teaching from Orientation.
+- Kept only the historical and dependency-level bridge needed to understand Weeks 03–07.
+- Created no virtual environment and no Orientation notebook; the shared `F:\CODES\AI_Complete\ai-env` remains the only project environment.
+
+### Validation
+
+- Verified 20/20 question structures, 14 implementation checks, seven selective desi hooks, one notes H1, zero broken local links, and zero forbidden detailed later-topic terms.
+- Parsed all four SVGs as XML and verified dimensions, viewBox, title, description, ARIA linkage, unique IDs, and absence of scripts or remote assets.
+- Rendered and visually inspected all four SVGs at native size; corrected timeline-era ambiguity, lifecycle retraining logic, terminology, scope, and label clipping.
+- Completed two independent read-only technical/editorial reviews and addressed every actionable finding.
+- `git diff --check` passed apart from informational Windows line-ending notices.
+
 ## 2026-07-21 22:06:13 +05:30 — Week 02 neural networks completion
 
 ### Added

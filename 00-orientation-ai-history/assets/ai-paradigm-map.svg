@@ -1,0 +1,75 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="1280" height="760" viewBox="0 0 1280 760" role="img" aria-labelledby="paradigm-title paradigm-desc">
+  <title id="paradigm-title">AI paradigms and cross-cutting system categories</title>
+  <desc id="paradigm-desc">Artificial intelligence is shown as an umbrella containing explicit knowledge methods, machine learning, and hybrid systems. Machine learning contains classical machine learning and deep learning; language models are shown as one family of deep neural models. Generative, foundation, and task-specific describe different capabilities or reuse patterns rather than strict nested subclasses.</desc>
+  <defs>
+    <style>
+      .h1 { font: 700 32px Arial, "Segoe UI", sans-serif; fill: #17233d; }
+      .subtitle { font: 400 18px Arial, "Segoe UI", sans-serif; fill: #52627a; }
+      .section { font: 700 23px Arial, "Segoe UI", sans-serif; fill: #17233d; }
+      .label { font: 650 19px Arial, "Segoe UI", sans-serif; fill: #17233d; }
+      .body { font: 400 16px Arial, "Segoe UI", sans-serif; fill: #334155; }
+      .small { font: 500 14px Arial, "Segoe UI", sans-serif; fill: #52627a; }
+      .capsule { font: 650 16px Arial, "Segoe UI", sans-serif; fill: #17233d; }
+    </style>
+  </defs>
+
+  <rect width="1280" height="760" fill="#ffffff"/>
+  <text x="50" y="52" class="h1">AI is an umbrella, not one linear ladder</text>
+  <text x="50" y="84" class="subtitle">Scope relationships are shown by nesting. Adjacent branches can coexist and combine.</text>
+
+  <rect x="40" y="112" width="1200" height="590" rx="26" fill="#f8fafc" stroke="#334155" stroke-width="2.5"/>
+  <rect x="40" y="112" width="1200" height="62" rx="26" fill="#e2e8f0"/>
+  <path d="M40 148 V174 H1240 V148" fill="#e2e8f0"/>
+  <text x="70" y="151" class="section">Artificial intelligence</text>
+  <text x="300" y="151" class="body">systems engineered to perform tasks associated with intelligent behavior</text>
+
+  <rect x="75" y="200" width="320" height="345" rx="20" fill="#fff7ed" stroke="#c2410c" stroke-width="2.5"/>
+  <text x="235" y="241" text-anchor="middle" class="section">Explicit knowledge</text>
+  <text x="235" y="270" text-anchor="middle" class="small">Behavior is specified primarily by people.</text>
+  <rect x="105" y="300" width="260" height="58" rx="12" fill="#ffffff" stroke="#fdba74" stroke-width="2"/>
+  <text x="235" y="335" text-anchor="middle" class="label">Rules and constraints</text>
+  <rect x="105" y="376" width="260" height="58" rx="12" fill="#ffffff" stroke="#fdba74" stroke-width="2"/>
+  <text x="235" y="411" text-anchor="middle" class="label">Search and planning</text>
+  <rect x="105" y="452" width="260" height="58" rx="12" fill="#ffffff" stroke="#fdba74" stroke-width="2"/>
+  <text x="235" y="478" text-anchor="middle" class="label">Knowledge representation</text>
+  <text x="235" y="500" text-anchor="middle" class="small">facts, logic, structured relations</text>
+
+  <rect x="430" y="200" width="420" height="345" rx="20" fill="#eff6ff" stroke="#2563eb" stroke-width="2.5"/>
+  <text x="640" y="241" text-anchor="middle" class="section">Machine learning</text>
+  <text x="640" y="270" text-anchor="middle" class="small">Behavior is fitted from data, feedback, or interaction.</text>
+
+  <rect x="465" y="298" width="350" height="82" rx="14" fill="#ffffff" stroke="#60a5fa" stroke-width="2"/>
+  <text x="640" y="330" text-anchor="middle" class="label">Classical machine learning</text>
+  <text x="640" y="356" text-anchor="middle" class="small">linear models · trees · SVMs · probabilistic models</text>
+
+  <rect x="465" y="400" width="350" height="120" rx="14" fill="#f5f3ff" stroke="#7c3aed" stroke-width="2.5"/>
+  <text x="640" y="431" text-anchor="middle" class="label">Deep learning</text>
+  <text x="640" y="456" text-anchor="middle" class="small">multilayer neural networks learn representations</text>
+  <rect x="490" y="474" width="135" height="32" rx="16" fill="#ede9fe" stroke="#7c3aed"/>
+  <text x="558" y="495" text-anchor="middle" class="small">vision / audio</text>
+  <rect x="637" y="474" width="153" height="32" rx="16" fill="#ede9fe" stroke="#7c3aed"/>
+  <text x="714" y="495" text-anchor="middle" class="small">neural language models</text>
+
+  <rect x="885" y="200" width="320" height="345" rx="20" fill="#f0fdf4" stroke="#15803d" stroke-width="2.5"/>
+  <text x="1045" y="241" text-anchor="middle" class="section">Hybrid systems</text>
+  <text x="1045" y="270" text-anchor="middle" class="small">Engineering combines branches when useful.</text>
+  <rect x="915" y="300" width="260" height="58" rx="12" fill="#ffffff" stroke="#86efac" stroke-width="2"/>
+  <text x="1045" y="335" text-anchor="middle" class="label">Learned model + rules</text>
+  <rect x="915" y="376" width="260" height="58" rx="12" fill="#ffffff" stroke="#86efac" stroke-width="2"/>
+  <text x="1045" y="411" text-anchor="middle" class="label">Models + search/planning</text>
+  <rect x="915" y="452" width="260" height="58" rx="12" fill="#ffffff" stroke="#86efac" stroke-width="2"/>
+  <text x="1045" y="478" text-anchor="middle" class="label">Validation + constraints</text>
+  <text x="1045" y="500" text-anchor="middle" class="small">system behavior is more than model weights</text>
+
+  <rect x="75" y="570" width="1130" height="105" rx="18" fill="#ffffff" stroke="#94a3b8" stroke-width="2" stroke-dasharray="7 5"/>
+  <text x="100" y="601" class="label">Cross-cutting descriptors — capability or deployment pattern, not a strict subclass</text>
+  <rect x="105" y="620" width="315" height="38" rx="19" fill="#fef3c7" stroke="#a16207"/>
+  <text x="263" y="645" text-anchor="middle" class="capsule">Generative — produces new content</text>
+  <rect x="475" y="620" width="315" height="38" rx="19" fill="#e0f2fe" stroke="#0369a1"/>
+  <text x="633" y="645" text-anchor="middle" class="capsule">Foundation — broad reusable base</text>
+  <rect x="845" y="620" width="315" height="38" rx="19" fill="#ede9fe" stroke="#6d28d9"/>
+  <text x="1003" y="645" text-anchor="middle" class="capsule">Task-specific — narrow objective + domain</text>
+
+  <text x="640" y="735" text-anchor="middle" class="small">Generative, foundation, and task-specific describe different properties—not one linear ladder.</text>
+</svg>

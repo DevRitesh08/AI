@@ -1,694 +1,352 @@
-# AI Fundamentals: Learning, Machine Learning, Transformers, and LLMs
+# AI History and Foundations: Branches, Milestones, and the Engineering Roadmap
 
-These notes build one continuous mental model:
+[Module guide](README.md) · [Interview Q&A](ai-history-and-foundations-interview-qna.md) · [Curriculum home](../README.md) · [Next: Week 01](../01-tensors-and-pytorch/README.md)
 
-```mermaid
-flowchart TD
-    A["Intelligence: achieve goals and adapt"] --> B["Artificial intelligence"]
-    B --> C["Hand-written rules, search, and planning"]
-    B --> D["Machine learning: learn from data"]
-    D --> E["Classical machine learning"]
-    D --> F["Deep learning"]
-    F --> G["Language representations"]
-    G --> H["RNNs and sequence models"]
-    H --> I["Transformers and attention"]
-    I --> J["Large language models"]
-    J --> K["Instruction tuning and preference alignment"]
-    K --> L["Multimodal systems and agents"]
-```
+## Scope
 
-The central theme is not that each newer method makes the older one useless. Each method handles a different kind of uncertainty, scale, and structure.
+Artificial intelligence did not advance through one clean sequence in which rules became machine learning, machine learning became deep learning, and deep learning became Transformers. Several research traditions developed in parallel, borrowed from one another, lost funding at different times, and survived under less fashionable names.
 
----
+This orientation builds a map of that history and the engineering vocabulary needed for Weeks 01–07. It explains what is being built, what can be learned, how evidence is evaluated, and why a model is only one part of a working AI system.
 
-## 1. Learning, knowledge, and intelligence
+It intentionally does **not** derive neural-network training, recurrent networks, attention, Transformer blocks, or any later-system topic. Those mechanisms either appear in later active weeks or remain outside this approved build.
 
-### What it is
+### Learning objectives
 
-**Learning** is a change in a system caused by experience that improves its performance on a task. Tom Mitchell's operational definition separates three pieces:
+By the end, you should be able to:
 
-- **Task, (T):** what the system must do.
-- **Performance measure, (P):** how success is measured.
-- **Experience, (E):** the data or interactions from which it learns.
+- distinguish AI, machine learning, deep learning, generative AI, and foundation models without treating them as synonyms;
+- describe symbolic, statistical, neural, and hybrid approaches as overlapping traditions;
+- give a cautious timeline from early AI research to foundation models;
+- separate rules from learned parameters, training from inference, and a model from a deployed system;
+- explain learning signals, generalization, leakage, metrics, and baselines;
+- identify the data, objective, evaluation, and operational choices surrounding a model;
+- state what each module from Week 01 through Week 07 will add.
 
-A spam filter learns if experience with email examples improves its performance on previously unseen email. `Better recall on the training examples alone is not enough` the system must generalize to new data, not just memorize the training set.
+### Prerequisites
 
-**Knowledge** is information or skill that can guide action. It may be explicit, such as a tax rule, or tacit, such as recognizing a familiar face. Explicit knowledge can often be written as symbols. Tacit knowledge is usually easier to demonstrate than to enumerate.
-
-**Intelligence** is the capacity to select and adapt actions that achieve goals across situations. It is not one capability. Perception, memory, reasoning, learning, planning, and transfer can all contribute.
-
-“Narrow AI” describes systems built or trained for bounded task families. **Artificial general intelligence (AGI)** usually means much broader, human-comparable competence and transfer, but no single technical definition or accepted test exists. Modern general-purpose models can perform many tasks without thereby settling whether they are general intelligence.
-
-### Why it exists
-
-These distinctions stop three common mistakes:
-
-1. Storing examples is not automatically learning.
-2. Producing one correct output is not evidence of broad intelligence.
-3. A system can behave intelligently on a narrow task without possessing general intelligence.
-
-AI needs learning because much useful knowledge cannot be captured as a complete rulebook. A person can recognize thousands of chairs without being able to write rules that cover every angle, material, lighting condition, and unusual design.
-
-### How it actually works
-
-Most learning systems implement some version of an error-correction loop:
-
-```mermaid
-flowchart LR
-    X["Input or state"] --> M["Current model or policy"]
-    M --> Y["Prediction or action"]
-    Y --> E["Error, feedback, or reward"]
-    E --> U["Update"]
-    U --> M
-```
-
-For supervised learning, a parameterized model $f_w(x)$ predicts $\hat y$ from input $x$. A loss function compares $\hat y$ with target $y$, and an optimizer changes parameters $w$ to reduce average loss:
-
-$$w \leftarrow w - \alpha \nabla_w \mathcal{L}(w)$$
-
-Here, α is the learning rate. The important outcome is **generalization**: useful performance on data that did not participate in parameter updates. Google defines generalization as correct prediction on new, previously unseen data and contrasts it with overfitting ([Google ML glossary](https://developers.google.com/machine-learning/glossary/fundamentals)).
-
-Transfer is one useful sign of breadth: can a capability learned in one setting help in a different setting? It is evidence about generality, not a complete intelligence test.
-
-> **In plain English:** Memorization is keeping an answer key. Learning is discovering a method that still works when the exam questions change.
-
-### Where it is used in practice
-
-- Classification systems learn mappings from features to labels.
-- Recommendation systems learn preferences from interactions.
-- Language models learn distributions over token sequences.
-- Reinforcement-learning agents adapt actions from rewards and penalties.
+No programming or calculus is required. Familiarity with basic software systems, datasets, and probability language is enough.
 
 ---
 
-## 2. Artificial intelligence, rule-based systems, and machine learning
+## 1. What counts as AI?
 
-### What it is
+There is no universal test for whether a system is “intelligent.” Engineering work instead asks what it does, how its behavior is produced, and where it was evaluated. A practical definition is:
 
-**Artificial intelligence** is the broader science and engineering of constructing systems that perform tasks associated with intelligent behavior. AI includes learning and non-learning methods .
+> **Artificial intelligence is the field of building machine-based systems that produce predictions, content, recommendations, decisions, or actions for explicit or implicit objectives.**
 
-**Rule-based AI** represents knowledge explicitly, often as `IF condition THEN conclusion/action` rules. An inference engine matches facts against rules to derive conclusions.
+This practical wording adapts the [OECD's updated AI-system definition](https://www.oecd.org/en/publications/explanatory-memorandum-on-the-updated-oecd-definition-of-an-ai-system_623da898-en.html). The system-oriented risk lens is consistent with [NIST's AI Risk Management Framework](https://www.nist.gov/publications/artificial-intelligence-risk-management-framework-ai-rmf-10); neither is a settled philosophical definition of intelligence.
 
-**Machine learning** is a a family of methods in which a model's behavior is fitted from data or interaction rather than exhaustively specified for every input. so the model can generalize to new inputs. 
-interactions in ml mean that the system can learn from feedback, rewards, or other signals that indicate how well it is performing.
+### A qualified taxonomy
 
-The terms form a hierarchy of scope:
+- **AI** is the broad field, including search, planning, rules, optimization, learning, perception, and language.
+- **ML** fits behavior from data or interaction instead of specifying every case.
+- **DL** is ML using multilayer neural networks to learn internal representations.
+- **Generative AI** describes systems that produce content; it is a capability label, not a separate mathematical branch.
+- **Foundation model** describes a broadly trained model reusable across tasks.
+- **LLM** means a large neural language model. Many use Transformers, but the term does not require one architecture or objective.
+- **AI system** means the operational whole around models: processing, rules, interfaces, permissions, evaluation, monitoring, and people.
 
-```text
-Artificial intelligence
-├── Rule-based systems, search, and planning
-└── Machine learning
-    ├── Classical ML: linear models, trees, SVMs, k-NN, Naive Bayes
-    └── Deep learning: multilayer neural networks
-        └── Large language models: large neural language models, usually Transformers
-```
+The labels overlap. One system can use an LLM, search, deterministic validation, and human approval.
 
-### Why it exists
+The following map answers: **which ideas are nested, and which are complementary?**
 
-Rule-based systems are a good match when rules are stable, complete, and auditable. They break down when the domain contains ambiguity, continuous variation, or too many interacting exceptions. This is the **knowledge-acquisition bottleneck**: experts must state and maintain every relevant rule.
+![Map of AI showing symbolic search and planning, statistical machine learning, neural deep learning, generative and foundation-model descriptors, and hybrid systems as overlapping rather than one replacement ladder](assets/ai-paradigm-map.svg)
 
-Machine learning addresses that bottleneck by fitting statistical regularities from examples. It does not remove the need for human engineering. Humans still define the objective, collect data, choose representations and model families, evaluate failures, and decide whether the result is safe to deploy.
+*Figure: ML sits inside the broader AI field, deep learning sits inside ML, while symbolic and hybrid methods remain active. Generative and foundation-model labels describe capability and reuse rather than a complete historical hierarchy.*
 
-### How it actually works
+### Intelligence, learning, and knowledge
 
-A rule-based system separates a **knowledge base** from an **inference procedure**:
+- **Intelligence** can be framed as producing actions or outputs that help achieve goals across relevant situations.
+- **Learning** is change through experience. Mitchell's operational framing uses task \(T\), performance measure \(P\), and experience \(E\): measured task performance improves with experience ([text](https://www.cs.cmu.edu/~tom/files/MachineLearningTomMitchell.pdf)).
+- **Knowledge** is information or skill that guides inference or action, whether explicit in rules or distributed across learned parameters.
 
-This means that the system can reason about new situations without having seen them before, as long as the rules cover the relevant conditions. The inference procedure applies logical reasoning to derive conclusions from the known facts and rules.
-
-```text
-Facts + rules -> matching/inference -> conclusion or action
-```
-
-An ML system instead estimates parameters:
-
-Here in ML, the model is a function with parameters(ex. weights and biases) that are adjusted based on training data. The optimization process minimizes a loss function that measures how well the model's predictions match the training data. Once trained, the model can make predictions on new inputs.
-
-```text
-Training data + objective + optimization -> fitted model
-Fitted model + new input -> prediction
-```
-
-This difference changes the failure mode. A faulty rule can often be traced directly. A learned model spreads behavior across many parameters, so failures are usually diagnosed statistically using data slices, metrics, and error analysis.
-
-MYCIN is a historical expert-system example: it used explicit rules to reason about bacterial infections and treatments. Its narrow-domain performance showed the value of encoded expertise, while deployment and maintenance concerns illustrated why a strong demonstration does not automatically become a robust operational system.
-
-Classical ML algorithms use different assumptions rather than forming a simple best-to-worst ranking:
-
-| Algorithm | Core idea | Common fit |
-|---|---|---|
-| Logistic regression | Linear score converted to class probability | Interpretable classification baseline |
-| Decision tree | Recursive feature splits | Nonlinear, rule-like tabular decisions |
-| Random forest | Average many decorrelated trees | Strong general tabular baseline |
-| Support vector machine | Find a high-margin decision boundary | Medium-sized, engineered feature spaces |
-| Naive Bayes | Apply Bayes' rule with conditional-independence assumptions | Fast text and count-feature baselines |
-| k-nearest neighbors | Predict from nearby examples | Small datasets with meaningful distance |
-
-> **In plain English:** Rule-based AI receives a handbook. Machine learning receives worked examples and infers a strategy. The handbook is easier to audit; examples handle situations too varied to write down one by one.
-
-### Where it is used in practice
-
-- Rule engines: eligibility checks, configuration validation, compliance workflows.
-- Classical ML: credit risk, churn prediction, tabular forecasting, spam detection.
-- Deep learning: vision, speech, raw text, and multimodal inputs.
-- Hybrid systems: learned perception followed by deterministic business rules.
+A fixed search program may act intelligently without learning. A learner may improve narrowly without broad intelligence. Memorization is learned behavior, but training fit does not demonstrate generalization. “Narrow AI” describes bounded competence; AGI refers to broader competence and transfer, without one accepted test.
 
 ---
 
-## 3. Learning paradigms and generalization
+## 2. Four traditions that developed together
 
-### What it is
+AI history is easier to understand as interacting traditions than as generations that replaced one another.
 
-| Paradigm | Learning signal | Typical task |
-|---|---|---|
-| Supervised learning | Labeled input-output pairs | Classification or regression |
-| Unsupervised learning | No target labels | Clustering or structure discovery |
-| Self-supervised learning | Targets constructed from the data itself | Masked-token or next-token prediction |
-| Reinforcement learning | Delayed scalar rewards from interaction | Sequential decision-making |
+### Symbolic reasoning, search, and planning
 
-Self-supervised learning is not simply another name for unsupervised learning. It creates a supervised-style prediction task without manual labels. In next-token prediction, earlier tokens are the input and the next observed token is the target.
+Symbolic systems represent states, facts, goals, and rules explicitly. Search explores actions, planning connects a state to a goal, and rule engines apply conditions. They express exact constraints and can expose intermediate steps, but knowledge must be encoded and maintained. Large rule bases interact, while ambiguity and continuous variation resist complete enumeration.
 
-### Why it exists
+### Statistical and probabilistic learning
 
-Different problems expose different feedback. Medical diagnosis may provide labels. Customer exploration may have no agreed labels. Web text contains huge amounts of structure but little manual annotation. Robotics produces consequences over time rather than a correct label for every action.
+Statistical ML estimates patterns or uncertainty from observations. Linear and probabilistic models, support-vector machines, nearest-neighbor methods, and tree ensembles are examples. They can be efficient, measurable baselines, especially for structured data. Results still depend on features, sampling, labels, and distribution; correlation can encode shortcuts, and averages can hide slice failures.
 
-Generalization is the shared goal because real systems operate on future data. Optimizing only training performance can produce **overfitting**, where the model learns noise or dataset-specific shortcuts. Too little capacity or optimization can produce **underfitting**.
+### Neural and representation learning
 
-### How it actually works
+Neural networks fit many connected parameters and learn intermediate features useful for an objective. They jointly learn representations and predictions and scale well for many high-dimensional inputs. Training can require substantial data and compute; behavior is distributed across parameters and reflects the data and objective, so evaluation and controls remain necessary.
 
-Data is usually split by role:
+### Hybrid systems
 
-- **Training set:** updates parameters.
-- **Validation set:** selects hyperparameters, thresholds, and stopping points.
-- **Test set:** estimates performance after choices are fixed.
+Real products combine traditions: a learned model estimates, rules enforce policy, search plans, and people approve high-impact outcomes.
 
-Leakage occurs when information from validation, test, or the future influences training. A random split can itself be wrong for time series, users with repeated records, or duplicated documents.
+> **Desi intuition — UPI fraud screening:** hard rules can reject an impossible transaction, a learned model can score unusual behavior, and an operational policy can route uncertain cases for review. The model is not the whole fraud system, and replacing every rule with one score would remove useful guarantees.
 
-A useful diagnosis compares training and validation behavior:
-
-| Pattern | Likely diagnosis | Typical response |
-|---|---|---|
-| Both losses high | Underfitting | Better features/model, longer training, fix optimization |
-| Training loss low, validation loss high | Overfitting | More representative data, regularization, simpler model |
-| Offline good, production poor | Distribution shift or leakage | Revisit split, features, monitoring, and sampling |
-
-> **In plain English:** Practice and final exams must contain different questions. If the answer sheet leaks into practice, the score measures access to the sheet, not understanding.
-
-### Where it is used in practice
-
-Every deployed ML model needs a split strategy and a metric tied to the actual cost of errors. Accuracy alone is weak for imbalanced tasks; spam filtering, fraud detection, and medical screening often need precision, recall, or cost-sensitive evaluation.
+The engineering question is not “Which tradition won?” but which combination meets task, evidence, cost, latency, safety, and audit requirements.
 
 ---
 
-# PART 4: THE ROAD TO MODERN AI
+## 3. A non-teleological timeline
 
----
+A milestone is not proof that all earlier approaches became obsolete. Dates mark published work or visible shifts; research, funding, and adoption differed across countries and subfields.
 
-## 6. Early ML: Wins, Limits, and the Two AI Winters
-
-### What Early ML Got Right (1990s–2000s)
-
-Early ML delivered genuine value in narrow, well-defined domains: spam filtering via Naive Bayes, product recommendations via collaborative filtering, handwriting recognition (USPS was using ML for ZIP code reading in the 1990s), credit card fraud detection, basic speech recognition.
-
-### What Still Didn't Work
-
-| Hard Problem | Why ML Struggled |
-|---|---|
-| Open-ended conversation | Requires world knowledge, topic tracking, and contextual reasoning |
-| Paragraph-level comprehension | Meaning is compositional and depends on long-range context |
-| Robust object recognition | Millions of variables in lighting, angle, occlusion, and deformation |
-| Commonsense reasoning | "Can you cut a car in half with scissors?" — trivial for humans, opaque for machines |
-
-### The Three Bottlenecks
-
-**Bottleneck 1: Data.** Most powerful ML methods are data-hungry. The internet existed but was a fraction of its eventual scale. High-quality labeled datasets were small and expensive to produce.
-
-**Bottleneck 2: Compute.** Training deep neural networks requires enormous matrix multiplication — billions of operations per training step. CPUs of the 1990s were far too slow, and the hardware that would change everything (GPUs) hadn't yet been repurposed for ML.
-
-**Bottleneck 3: Algorithms.** Backpropagation was known but training deep networks reliably was extremely difficult due to vanishing gradients and poor initialization. Key techniques — ReLU, dropout, batch normalization, residual connections — hadn't been invented yet.
-
-### How it actually works
-
-Forward propagation computes a prediction. A loss measures error. Backpropagation applies the chain rule from the loss to every parameter. Repeated updates make internal representations useful for the objective.
-
-AlexNet was an important demonstration, not the birth of deep learning. Its convolutional network trained on GPUs achieved a large improvement in the ImageNet classification challenge and helped convince the vision community that large learned representations could outperform hand-engineered pipelines ([AlexNet paper](https://papers.nips.cc/paper_files/paper/2012/hash/c399862d3b9d6b76c8436e924a68c45b-Abstract.html)).
-
-The two historical AI winters are best understood as expectation-and-funding contractions, not periods when research stopped. Narrow demonstrations were mistaken for near-term general solutions; technical and economic limits then became visible.
-
-| Period | Main disappointment |
-|---|---|
-| Roughly mid-1970s | Early symbolic systems did not meet broad promises; compute and data were limited |
-| Roughly late 1980s to early 1990s | Expert-system cost, brittleness, and market contraction weakened investment |
-
-> **In plain English:** Neural-network ideas existed for years, but the recipe lacked enough ingredients. Large datasets, suitable hardware, and trainable architectures finally arrived in the same kitchen.
-
-### Where it is used in practice
-
-Deep learning dominates many high-dimensional perception and generation tasks: image recognition, speech recognition, translation, language modeling, and multimodal systems. Classical models remain strong baselines for smaller tabular datasets because they can be cheaper, easier to inspect, and less data-hungry.
-
----
-
-## 5. Why language is difficult for machines
-
-### What it is
-
-Natural language processing converts human language into representations and operations a computer can use. Language is discrete at the surface but depends on syntax, semantics, discourse, pragmatics, and world knowledge.
-
-### Why it exists
-
-A lookup table cannot resolve meaning by word identity alone:
-
-- **Lexical ambiguity:** `bank` may refer to finance or a river edge.
-- **Structural ambiguity:** “I saw the person with the telescope” has two parses.
-- **Long-range dependency:** a subject and its verb may be separated by a clause.
-- **Pragmatics:** intended meaning can differ from literal wording.
-
-Each generation of NLP representation addressed one limitation and revealed another.
-
-```mermaid
-flowchart LR
-    A["Rules and dictionaries"] -->|"coverage and ambiguity"| B["N-grams"]
-    B -->|"fixed short context and sparsity"| C["Static embeddings"]
-    C -->|"one vector per word type"| D["RNNs and contextual sequences"]
-    D -->|"long gradient paths and sequential training"| E["Transformers"]
-```
-
-### How it actually works
-
-#### Dictionary and rule-based representations
-
-Handwritten lexicons and grammars attach explicit meanings and rules to symbols. They are interpretable but struggle with coverage, ambiguity, and language change.
-
-#### N-gram language models
-
-An n-gram model estimates the next word using only the previous (n-1) words:
-
-\[
-P(w_t \mid w_{t-n+1},\ldots,w_{t-1})
-\]
-
-Counts are easy to estimate, but the context is fixed and sparse. Longer n-grams create many sequences never observed during training.
-
-#### Static word embeddings
-
-An embedding maps a token to a dense vector:
-
-\[
-e: \text{token} \rightarrow \mathbb{R}^{d}
-\]
-
-Word2Vec learns vectors from local context. Its continuous bag-of-words and skip-gram objectives make words appearing in similar contexts acquire similar representations ([Mikolov et al., 2013](https://arxiv.org/abs/1301.3781)). Some relationships appear as approximately consistent vector offsets, but the famous analogy arithmetic is neither exact nor universal.
-
-Static embeddings assign one vector to each word type, so both meanings of `bank` share a vector. Contextual models instead compute a different representation for each occurrence.
-
-> **In plain English:** A dictionary gives every word a card. A static embedding gives each word a coordinate on a meaning map. A contextual model redraws that coordinate after reading the surrounding sentence.
-
-### Where it is used in practice
-
-- N-grams still appear in lightweight language identification and smoothing components.
-- Static embeddings remain useful when compute and data are limited.
-- Contextual embeddings support search, classification, extraction, translation, and modern language generation.
-
----
-
-## 6. Recurrent neural networks and their limits
-
-### What it is
-
-A recurrent neural network processes a sequence one element at a time while carrying a hidden state:
-
-\[
-h_t = \tanh(W_hh_{t-1}+W_xx_t+b)
-\]
-
-The same weights are reused across positions. LSTMs and GRUs add gates that regulate what information is written, retained, and exposed.
-
-### Why it exists
-
-Bag-of-words and static embeddings do not encode order. “Dog bites person” and “Person bites dog” contain the same words but describe different events. Recurrence provides a state that depends on sequence order and supports variable-length inputs.
-
-### How it actually works
-
-Training unfolds the RNN across time and backpropagates through the resulting computation graph. Repeated multiplication by derivatives can make gradients shrink or grow exponentially. Vanishing gradients make early information hard to learn; exploding gradients make optimization unstable.
-
-LSTM gates create paths along which information and gradients can persist more reliably. They improve long-range learning but do not remove the second bottleneck: position (t) still depends on position (t-1), so sequence positions cannot all be computed simultaneously during training.
-
-> **In plain English:** An RNN reads a sentence while repeatedly rewriting one notebook page. An LSTM adds better erase and keep controls, but it still has to read from left to right.
-
-### Where it is used in practice
-
-RNNs remain useful for compact streaming and time-series systems. Transformers replaced them in much large-scale NLP because parallel training and direct token-to-token interactions fit modern accelerator hardware better.
-
----
-
-## 7. Transformers and self-attention
-
-### What it is
-
-A Transformer is a neural sequence architecture built from attention, position information, feed-forward networks, residual connections, and normalization. The original encoder-decoder architecture removed recurrence from machine translation and was more parallelizable than recurrent alternatives ([Vaswani et al., 2017](https://arxiv.org/abs/1706.03762)).
-
-**Self-attention** lets every token construct a context-dependent representation by taking a learned weighted combination of token value vectors.
-
-### Why it exists
-
-RNNs create two practical problems:
-
-1. Information and gradients must traverse many sequential steps to connect distant tokens.
-2. Training cannot parallelize across sequence positions.
-
-Self-attention shortens the path between positions and computes all pairwise interactions with matrix operations. It does not make context unlimited or free. Standard attention has quadratic score-memory and compute growth in sequence length.
-
-### How it actually works
-
-Given input matrix $X \in \mathbb{R}^{n \times d_{model}}$, learned projections create queries, keys, and values:
-
-\[
-Q=XW_Q, \qquad K=XW_K, \qquad V=XW_V
-\]
-
-Scaled dot-product attention is:
-
-\[
-\operatorname{Attention}(Q,K,V)=
-\operatorname{softmax}\left(\frac{QK^\top}{\sqrt{d_k}}+M\right)V
-\]
-
-- $QK^\top$ contains pairwise compatibility scores.
-- Dividing by $\sqrt{d_k}$ keeps score variance controlled as the key dimension grows. Without it, softmax tends to become very sharp and gradients small.
-- $M$ is an optional mask. A causal mask assigns $-\infty$ to future positions so a decoder cannot train by looking ahead.
-- Softmax converts each row to non-negative weights that sum to one.
-- Multiplying by (V) forms a weighted mixture of information.
-
-For batch size (B), sequence length (n), model width (d), (h) heads, and head width (d_k=d/h), common tensor shapes are:
-
-```text
-X:                 [B, n, d]
-Q, K, V:           [B, h, n, d_k]
-attention scores:  [B, h, n, n]
-head outputs:      [B, h, n, d_k]
-concatenated:      [B, n, d]
-```
-
-**Multi-head attention** performs several attention operations in learned subspaces, concatenates their outputs, and projects the result. Heads are not guaranteed to correspond cleanly to human labels such as “syntax head”; specialization is learned and often distributed.
-
-A Transformer block also needs:
-
-- **Position information:** because attention alone does not encode order.
-- **Feed-forward network:** applies the same nonlinear transformation independently at each position.
-- **Residual connections:** preserve an identity path for information and gradients.
-- **Layer normalization:** stabilizes activation scale.
-
-```mermaid
-flowchart TD
-    T["Token IDs"] --> E["Token embeddings + position information"]
-    E --> A["Multi-head self-attention"]
-    A --> R1["Residual connection + normalization"]
-    R1 --> F["Position-wise feed-forward network"]
-    F --> R2["Residual connection + normalization"]
-    R2 --> N["Repeat for N blocks"]
-    N --> O["Task or vocabulary output head"]
-```
-
-> **In plain English:** Each token writes a search request (query), advertises what it can match (key), and carries content to share (value). Attention matches requests to advertisements and mixes the corresponding content.
-
-### Where it is used in practice
-
-Transformers support translation, text classification, retrieval representations, autoregressive generation, vision, audio, and multimodal models. Their parallel training is a major advantage, while long-sequence cost remains an engineering constraint.
-
----
-
-## 8. BERT-style encoders and GPT-style decoders
-
-### What it is
-
-| Architecture | Attention access | Training style | Typical strengths |
+| Period | Milestone | Why it matters | Necessary caution |
 |---|---|---|---|
-| BERT-style encoder | Bidirectional within the input | Masked-token representation learning | Classification, extraction, contextual representations |
-| GPT-style decoder | Causal: current and earlier tokens | Next-token prediction | Completion and open-ended generation |
+| 1950 | Alan Turing reframed “Can machines think?” through the imitation game in [*Computing Machinery and Intelligence*](https://academic.oup.com/mind/article/LIX/236/433/986238). | Shifted attention toward observable machine behavior and objections that could be examined. | The imitation game is not a complete definition of intelligence. |
+| 1955–1956 | The [Dartmouth proposal](https://www-formal.stanford.edu/jmc/history/dartmouth/dartmouth.html) used the term “artificial intelligence” for a 1956 research project. | Named and organized an ambitious research agenda covering language, abstraction, learning, and problem solving. | It named a field; it did not create every underlying idea or solve the agenda. |
+| 1958–1959 | Rosenblatt published the [perceptron](https://doi.org/10.1037/h0042519), while Arthur Samuel reported a [checkers program that improved through experience](https://doi.org/10.1147/rd.33.0210). | Established early trainable neural and machine-learning examples alongside symbolic research. | A perceptron is a limited linear classifier, not a modern deep network. |
+| 1966–1970s | The [ALPAC report](https://www.nationalacademies.org/publications/20813) criticized the practical progress and economics of machine translation; the 1973 Lighthill review criticized areas of UK AI research ([UK Parliament history](https://publications.parliament.uk/pa/ld201719/ldselect/ldai/100/10005.htm)). | Expectations, evaluation, and funding became inseparable from technical progress. | These events affected regions and subfields differently; research did not stop everywhere. |
+| 1970s–1980s | Knowledge-based expert systems encoded specialist rules. MYCIN, for example, produced antimicrobial recommendations that specialists evaluated in controlled cases ([1979 evaluation](https://doi.org/10.1016/0010-468X%2879%2990022-9)). | Showed that concentrated domain knowledge could produce impressive narrow performance. | A controlled evaluation was not deployment evidence; maintenance, workflow, responsibility, and coverage still mattered. |
+| Mid-1970s and late 1980s–early 1990s | Periods later called “AI winters” saw reduced enthusiasm or funding after expectations exceeded results; the [Stanford AI100 history](https://ai100.stanford.edu/2016-report/appendix-i-short-history-ai) provides one retrospective account. | Made evaluation discipline and realistic claims central historical lessons. | There were multiple contractions, not one universal global shutdown with exact boundaries. |
+| 1986 | Rumelhart, Hinton, and Williams demonstrated learning internal representations with [backpropagation](https://www.nature.com/articles/323533a0). | Helped popularize effective multilayer neural-network training. | Backpropagation has earlier mathematical and computational roots; 1986 should not be presented as its sole invention. |
+| 1990s–2000s | Statistical learning expanded, while gradient-trained convolutional networks achieved practical document recognition; see [LeCun et al. (1998)](https://leon.bottou.org/papers/lecun-98h). | Data-driven methods became useful in speech, language, vision, ranking, and structured prediction. | Symbolic systems and neural research continued; “AI” branding sometimes receded while the techniques advanced. |
+| 2009–2012 | [ImageNet](https://doi.org/10.1109/CVPR.2009.5206848) provided a large labeled visual benchmark; [AlexNet](https://papers.nips.cc/paper_files/paper/2012/hash/c399862d3b9d6b76c8436e924a68c45b-Abstract.html) achieved a major 2012 result with a GPU-trained convolutional network. | Large data, accelerator compute, model design, optimization, and benchmarks became mutually reinforcing. | AlexNet was a catalyst, not the birth of neural networks or deep learning. |
+| 2013–2014 | Dense word representations such as [word2vec](https://arxiv.org/abs/1301.3781) and neural sequence models with learned [attention](https://arxiv.org/abs/1409.0473) improved representation and context handling. | Helped move NLP from sparse identifiers toward learned, reusable features and context-dependent processing. | These methods coexisted with statistical and rule-based NLP. |
+| 2017–2019 | The [Transformer](https://papers.nips.cc/paper_files/paper/2017/hash/3f5ee243547dee91fbd053c1c4a845aa-Abstract.html) removed recurrence from its sequence architecture; systems such as [BERT](https://aclanthology.org/N19-1423/) showed the value of broadly pretrained contextual representations. | Parallelizable training and reusable pretrained models reshaped language engineering. | Attention existed earlier, and Transformers did not make recurrent or classical methods universally irrelevant. |
+| 2020s | Scale, self-supervised pretraining, and adaptation made broadly reusable models central to many products. The 2021 [foundation-model report](https://crfm.stanford.edu/report.html) named and analyzed this reuse pattern and its inherited risks. | One base model could support many downstream tasks, increasing both leverage and shared failure exposure. | A foundation model remains one component of an AI system; scale does not guarantee truth, safety, or task fitness. |
 
-### Why it exists
+The timeline visual answers: **what depended on what, without implying inevitable replacement?**
 
-Understanding an existing sequence and generating future tokens require different information access. A classifier can benefit from both left and right context. An autoregressive generator must not see the token it is supposed to predict.
+![Parallel-lane AI history timeline showing symbolic, statistical, and neural traditions, cross-links between them, and modern foundation-model systems without a single progress arrow](assets/ai-history-dependency-timeline.svg)
 
-### How it actually works
+*Figure: developments in data, hardware, optimization, representations, benchmarks, and software reinforced one another. The lanes continue into the present instead of terminating when a newer milestone appears.*
 
-A BERT-style encoder uses bidirectional self-attention to produce contextual input representations. BERT pretrained deep bidirectional representations and then adapted them to tasks with a small task-specific output layer ([BERT paper](https://arxiv.org/abs/1810.04805)). Its masked-language-model objective hides selected tokens and predicts them using visible context on both sides.
+### What the “AI winters” actually teach
 
-A GPT-style decoder uses a triangular causal mask. During training, all positions can still be processed in parallel because the full sequence is known, but each position's attention is restricted. During inference, generation is sequential because each new token becomes input to the next step.
-
-> **In plain English:** BERT reads the surrounding page to fill a blank. GPT writes from left to right with future words covered.
-
-### Where it is used in practice
-
-- BERT-style encoders: sentiment analysis, named-entity recognition, and document classification.
-- GPT-style decoders: chat, code completion, and free-form generation.
+Funding and attention contracted when ambitious claims met technical, evaluation, or economic limits, but causes differed across subfields and regions. The durable lesson: demonstrations are not deployments, benchmarks have boundaries, and progress rarely has one cause.
 
 ---
 
-## 9. From a base language model to a chat assistant
+## 4. Rules, learned parameters, and hybrid decisions
 
-### What it is
+The difference is where behavior comes from and how it changes.
 
-A large language model is a high-capacity neural model trained to assign probabilities to token sequences. A chat assistant is a full system built around a model and post-training process. Exact commercial training recipes are not public, so the correct interview answer is a general pipeline rather than a claim about every product.
+| Property | Rule-based system | Learned model | Hybrid system |
+|---|---|---|---|
+| Main behavior source | Human-authored logic and constraints | Parameters estimated from data or interaction | Learned estimates plus explicit logic and process |
+| Change mechanism | Edit rules or knowledge base | Retrain or otherwise update parameters | Change model, rules, thresholds, or workflow |
+| Evidence needed | Logical coverage and rule tests | Representative data and held-out evaluation | Component tests plus end-to-end evaluation |
+| Typical strength | Exact constraints and traceable policy | Pattern recognition under variation | Balances statistical flexibility and guarantees |
+| Typical failure | Missing cases or rule interactions | Shift, shortcuts, miscalibration, biased data | Interface mismatch or conflicting components |
+| Audit question | Which rule fired and why? | On what data and slices was this measured? | Which component made the final decision? |
 
-```mermaid
-flowchart LR
-    A["Text and other training data"] --> B["Tokenization"]
-    B --> C["Pretraining"]
-    C --> D["Base language model"]
-    D --> E["Supervised instruction tuning"]
-    E --> F["Preference and safety post-training"]
-    F --> G["Assistant model"]
-    G --> H["Autoregressive decoding"]
-```
+Rule systems can derive unlisted conclusions when their facts and inference rules apply; that is not learning. Learned systems generalize only as supported by data, objective, inductive bias, and deployment conditions. Interpretability is a spectrum: a huge rule base can be opaque, while a simple learned model can be inspectable.
 
-### Why it exists
+---
 
-Pretraining teaches broad sequence patterns but does not directly teach the model to answer requests helpfully. A base model may continue a prompt rather than follow it. Instruction and preference post-training reshape behavior toward demonstrations and human judgments.
+## 5. Training, inference, and evaluation are different operations
 
-### How it actually works
+### Three operations
 
-#### Tokenization
+- **Training** chooses parameters using a representation, model family, learning signal, update procedure, and budget.
+- **Inference** applies fixed parameters to new inputs. Serving must also meet latency, memory, throughput, and cost constraints.
+- **Evaluation** measures behavior on representative cases without directly updating from them.
 
-A tokenizer maps text to token IDs from a fixed vocabulary. Subword and byte-level schemes balance vocabulary size with the ability to represent uncommon strings. Token boundaries affect context use, multilingual efficiency, spelling tasks, and cost. Not all modern models use exactly the same BPE implementation or vocabulary, so avoid memorizing one vocabulary size as universal.
+Repeatedly choosing designs from validation or test results still consumes information from those sets. Once a benchmark drives development, a fresh final evaluation may be needed.
 
-#### Pretraining
+The lifecycle visual answers: **where do data and feedback flow during training, evaluation, and serving?**
 
-A causal language model minimizes negative log-likelihood:
+![Model lifecycle separating training data and parameter updates from held-out evaluation and production inference, with monitoring feeding future development rather than silently changing the live model](assets/model-lifecycle-training-inference.svg)
+
+*Figure: training writes parameters; inference reads them. Evaluation measures behavior. Production monitoring may motivate a later governed training cycle, but it does not automatically make every live prediction a training update.*
+
+### A model is not a system
+
+A model is a parameterized computational component. A deployed system also includes some combination of input validation, processing, rules, thresholds, fallbacks, interfaces, permissions, logging, privacy controls, human review, and monitoring.
+
+Model quality is necessary but insufficient. A strong model can be embedded in a poor workflow, and a modest model can be useful inside a carefully bounded system.
+
+---
+
+## 6. Learning signals
+
+Different tasks expose different forms of evidence.
+
+| Paradigm | Learning signal | Example objective | Main evaluation question |
+|---|---|---|---|
+| Supervised learning | Human- or process-provided input–target pairs | Predict a class or numeric value | Does it generalize to representative unseen examples? |
+| Unsupervised learning | Structure in inputs without a designated target label | Find clusters or compact representations | Is the discovered structure stable and useful? |
+| Self-supervised learning | Targets constructed from the observed data | Predict hidden or future parts of an input | Do learned representations transfer to useful tasks? |
+| Reinforcement learning | Rewards associated with actions and trajectories | Improve expected cumulative reward | Does the policy succeed safely under interaction? |
+
+These categories are not perfectly disjoint. Self-supervised learning is often treated as a form of unsupervised representation learning because it avoids manual target labels, even though its constructed task looks supervised. Reinforcement rewards may be immediate or delayed.
+
+The learning signal defines what is directly optimized—not everything users care about. A next-item objective does not directly guarantee factuality; a click objective does not directly guarantee satisfaction; an average accuracy objective does not directly guarantee equal behavior across groups.
+
+---
+
+## 7. Generalization, splits, leakage, metrics, and baselines
+
+### Generalization
+
+Generalization is useful performance on relevant cases that did not participate in parameter fitting. It depends on how closely evaluation conditions represent intended use.
+
+A common data-role separation is:
+
+- **training set:** fits parameters;
+- **validation set:** selects hyperparameters, thresholds, checkpoints, or design choices;
+- **test set:** estimates final performance after choices are fixed.
+
+These are roles, not a requirement for one random split. Time-dependent systems may need chronological splits; repeated entities need group-based splits; duplicates must stay within one partition. Online systems may use rolling evaluation or controlled experiments.
+
+### Leakage
+
+Leakage occurs when information unavailable at prediction time influences development or evaluation. Common routes are full-dataset preprocessing, future-derived features, correlated records or duplicates across splits, answer-bearing metadata, and repeated test-set tuning.
+
+> **Desi intuition — exam-paper leakage:** high marks are not evidence of learning if the final paper or answer key entered the practice material. The same principle applies when future or test information reaches model development.
+
+### Metrics
+
+A metric must reflect the decision cost.
+
+- **Classification:** accuracy assumes its errors are comparably important; precision and recall expose false-positive and false-negative trade-offs.
+- **Probability and regression:** calibration checks whether predicted probabilities match observed frequencies; MAE and RMSE weight large numeric errors differently.
+- **Ranking and generation:** measure what users inspect and whether outputs are correct, supported, and safe—not only surface similarity.
+
+Always inspect slices and error examples. One average can hide rare but severe failures, language variation, regional differences, or changing conditions.
+
+### Baselines
+
+A baseline prevents complexity from being mistaken for progress. Use the relevant majority/random behavior, business rule, simple learned model, previous system, or operational reference.
+
+The baseline, candidate, data split, metric, and resource budget must be compared fairly. A larger model evaluated on easier data is not evidence that architecture alone caused improvement.
+
+---
+
+## 8. Why learned representations changed perception and language
+
+Raw inputs are poor task descriptions. An image is an array of pixel values, not an explicit list of objects. Text is a sequence of symbols, not a ready-made representation of meaning, intent, or context.
+
+Earlier systems often relied heavily on human-designed features and lexicons. Representation learning lets a model discover intermediate features useful for an objective:
 
 \[
-\mathcal{L}_{LM}=-\sum_{t=1}^{T}\log P_\theta(x_t\mid x_{<t})
+\text{raw input} \rightarrow \text{learned representation} \rightarrow \text{task output}.
 \]
 
-The objective directly teaches conditional token prediction. Useful grammatical, factual, and task representations can arise because they help prediction, but this does not guarantee truth, reasoning faithfulness, or a human-like world model.
+This is the bridge—not the full mechanism—to later modules.
 
-#### Supervised fine-tuning
+### Vision at survey depth
 
-The model trains on prompt-response demonstrations using the same token-prediction machinery, usually applying loss to the desired response. This teaches instruction format and behavior represented in the demonstrations.
+Convolutional networks incorporated spatial structure and learned hierarchical visual features. Their success did not come from an isolated algorithmic invention. Larger labeled datasets, accelerator compute, training methods, software, and shared benchmarks made scaling and comparison practical. ImageNet and AlexNet are useful milestones because they show this convergence.
 
-#### Preference alignment and RLHF
+### Language at survey depth
 
-A classic RLHF pipeline collects rankings between candidate responses, trains a reward model to predict preferences, and optimizes the policy against that learned reward while penalizing excessive drift from a reference model. InstructGPT is a documented example of this approach ([Ouyang et al., 2022](https://arxiv.org/abs/2203.02155)).
+Language adds ambiguity, order, long-range context, and changing usage. The word “bank” changes meaning with its neighbors. A fixed lookup representation cannot fully express that difference.
 
-One simplified objective is:
+The broad progression was:
 
-\[
-\mathbb{E}_{y\sim\pi_\theta(\cdot|x)}[r_\phi(x,y)]
--\beta D_{KL}(\pi_\theta\|\pi_{ref})
-\]
+1. rules, lexicons, and count-based language models;
+2. dense word representations learned from context;
+3. neural sequence models that carried contextual state;
+4. learned attention that selected relevant context;
+5. Transformer-based contextual pretraining at much larger scale.
 
-The reward model is only a proxy for a sampled group of raters and guidelines. Optimizing it can amplify its blind spots. RLHF improves preference alignment; it does not prove factuality or solve alignment completely.
+These are overlapping tools, not a law of replacement. Detailed tokenization, positions, attention scores, masks, heads, and Transformer blocks begin in Weeks 03–05.
 
-#### Autoregressive generation
+> **Desi intuition — Hindi–English code-switching:** “Kal meeting prep kar lena” mixes languages while preserving one intent. A useful system needs coverage of the symbols and enough context to represent how they work together. Treating each token as a context-free dictionary card loses important information.
 
-At inference, the model produces logits for the next token, a decoding rule selects a token, and the token is appended to the context. The loop repeats until a stop condition.
+---
 
-| Method | Main effect | Main tradeoff |
+## 9. The AI engineering lifecycle
+
+An AI engineer connects learning algorithms to evidence and operations:
+
+1. **Frame the decision:** define users, outputs, environment, error costs, and unacceptable outcomes.
+2. **Establish a baseline:** measure the simplest credible rule or model with the same protocol.
+3. **Build the data contract:** record provenance, consent, labels, units, time boundaries, missingness, coverage, and allowed uses.
+4. **Choose representation, model, and objective:** each choice exposes information or rewards particular behavior.
+5. **Train reproducibly:** record code, configuration, seeds, data version, dependencies, hardware, runtime, and artifacts.
+6. **Evaluate beyond one aggregate:** inspect held-out slices, stress cases, uncertainty, latency, memory, cost, and actual errors.
+7. **Integrate the system:** add validation, permissions, policies, fallbacks, review, and user communication.
+8. **Monitor and govern change:** track drift, performance, incidents, feedback, and cost; treat retraining as a controlled event.
+
+This lifecycle also explains why a benchmark-leading model may be the wrong engineering choice. A smaller or simpler system can win when it meets the requirement with lower latency, clearer behavior, less sensitive data, or easier operations.
+
+---
+
+## 10. Reliability and risk
+
+AI output is an estimate conditioned on a model, data, objective, and input. It is not automatically verified truth or a justified action.
+
+Useful failure categories include:
+
+| Failure source | Example | Engineering response |
 |---|---|---|
-| Greedy decoding | Picks maximum-probability token | Stable but can be repetitive |
-| Temperature | Rescales logits before softmax | Higher values increase randomness |
-| Top-k sampling | Samples from the $k$ highest-probability tokens | Fixed candidate count |
-| Top-p sampling | Samples from the smallest set above cumulative mass $p$ | Candidate count adapts to uncertainty |
-| Beam search | Tracks several high-scoring sequences | More compute; often better for constrained sequence tasks than chat |
+| Problem specification | Objective rewards the wrong proxy | Reframe success criteria and test consequences |
+| Data | Missing groups, noisy labels, duplicates | Audit provenance, coverage, and label process |
+| Distribution shift | Production differs from development data | Monitor slices and time; define fallback conditions |
+| Model behavior | Poor calibration or unsupported output | Calibrate, constrain use, require evidence or abstention |
+| System integration | Wrong preprocessing or threshold | Test interfaces and end-to-end paths |
+| Human factors | Users over-trust uncertain output | Communicate limits and preserve meaningful review |
+| Security and privacy | Sensitive data exposure or adversarial inputs | Minimize access, test abuse cases, apply controls |
+| Operations | Latency, cost, or outages break workflow | Budget resources and design graceful degradation |
 
-> **In plain English:** Pretraining teaches the model to continue text. Instruction tuning shows it examples of useful responses. Preference training supplies comparisons between responses. Decoding is the moment-by-moment process of choosing what comes next.
+Risk is contextual. A movie recommendation and a medical treatment suggestion can have similar model accuracy but radically different consequences. Evaluation must match use, affected people, and reversibility.
 
-### Where it is used in practice
-
-This pipeline underlies general-purpose assistants, code models, and domain-adapted language systems. Product behavior also depends on prompts, tools, retrieval, filters, and application logic outside the model weights.
-
----
-
-## 10. Hallucination and reliability
-
-### What it is
-
-A hallucination is generated content that is unsupported, false, or inconsistent with available evidence while being presented as if it were valid. Fluency and factual correctness are separate properties.
-
-### Why it exists
-
-The language-model objective rewards likely continuation, not verified truth. Training data can be incorrect or contradictory, rare facts may be weakly represented, prompts can be underspecified, and decoding must still choose tokens even when the model is uncertain.
-
-### How it actually works
-
-Model weights encode distributed statistical regularities, not a database with explicit source records. Token probabilities are conditional plausibility estimates. A high probability relative to other tokens is not the same thing as calibrated confidence that a claim is true.
-
-Mitigations already present in this topic include:
-
-- ground generation in retrieved or supplied evidence;
-- call tools for current or exact information;
-- train abstention and uncertainty behavior;
-- verify claims with a separate pass or system;
-- evaluate by task and error severity rather than fluency alone.
-
-No single mitigation guarantees correctness. Retrieval can return bad evidence, tools can fail, and a verifier can share the generator's blind spots.
-
-> **In plain English:** The model is an excellent sentence completer, not a librarian checking each sentence against a catalog. Give it trustworthy material and still verify important claims.
-
-### Where it is used in practice
-
-Reliability design matters most in medicine, finance, law, research, and any workflow that triggers actions. Low-stakes brainstorming can tolerate more uncertainty than a cited factual report.
+NIST's [AI RMF](https://www.nist.gov/publications/artificial-intelligence-risk-management-framework-ai-rmf-10) emphasizes managing risk across design, development, deployment, and use. The key Orientation lesson is simpler: reliability belongs to the lifecycle and the complete system, not only to a model score.
 
 ---
 
-## 11. Scaling laws, emergent abilities, and foundation models
+## 11. Roadmap through Week 07
 
-### What it is
+The final visual answers: **how does this historical map become an implementation sequence?**
 
-**Scaling laws** are empirical power-law relationships connecting model loss with parameters, data, and training compute over a tested regime.
+![Orientation roadmap from Week 01 tensors and PyTorch through neural networks, text representations, self-attention, Transformers, modern upgrades, and training a first small model](assets/orientation-week07-roadmap.svg)
 
-A **foundation model** is trained on broad data at scale and adapted to many downstream tasks. The term emphasizes reuse and the fact that downstream systems inherit both capabilities and defects from the shared base ([Bommasani et al., 2021](https://arxiv.org/abs/2108.07258)).
+*Figure: each week supplies a dependency for the next. The arrows indicate learning prerequisites, not claims that one technique historically erased another.*
 
-**Emergent ability** usually refers to a capability whose measured performance appears to rise sharply as model scale increases.
-
-### Why it exists
-
-Scaling laws help allocate a fixed compute budget. Foundation models replace the older pattern of building a separate model from scratch for every task. Claims about emergence try to explain why some benchmark abilities seem absent in smaller models and visible in larger ones.
-
-### How it actually works
-
-Chinchilla experiments found that many large models were undertrained for their parameter count. Under the paper's setup, compute-optimal scaling increased model size and training tokens together; a 70B-parameter Chinchilla trained on much more data outperformed larger models at comparable training compute ([Hoffmann et al., 2022](https://arxiv.org/abs/2203.15556)). Treat this as an empirical result under assumptions, not a timeless universal constant for every architecture or inference budget.
-
-Foundation-model adaptation methods already in this scope include prompting, fine-tuning, parameter-efficient adapters, retrieval grounding, and tool use. They trade off data, compute, freshness, and how much model behavior changes.
-
-Emergence needs cautious wording. Some apparent sharp jumps depend on discontinuous metrics such as exact match; continuous metrics can reveal smoother underlying improvement ([Schaeffer et al., 2023](https://arxiv.org/abs/2304.15004)). It is reasonable to say that useful abilities become visible at scale, but not that every ability appears through a proven phase transition.
-
-> **In plain English:** Scaling laws are budgeting curves. Foundation models are reusable base engines. “Emergence” may sometimes be a real capability threshold and sometimes a scoreboard that hides gradual improvement until it crosses a pass line.
-
-### Where it is used in practice
-
-Organizations use scaling analysis to plan training runs and use foundation models to support many products from one base. Adaptation is chosen based on whether the need is new behavior, private/current knowledge, output format, or external action.
-
----
-
-## 12. Multimodal models, reasoning, agents, and alignment
-
-### What it is
-
-- **Multimodal models** accept or produce more than one modality, such as text, images, or audio.
-- **Reasoning-oriented models** spend additional inference computation before returning an answer or are post-trained to perform better on multi-step tasks.
-- **Agents** place a model in a control loop that can select tools, observe results, update state, and continue toward a goal.
-- **Alignment and safety** concern whether behavior remains useful, controllable, and acceptable under expected and adversarial conditions.
-
-### Why it exists
-
-Text alone cannot represent every user task. One-shot generation cannot complete work that requires external information or actions. More inference computation can help on problems where an immediate answer is unreliable. Greater capability also expands the consequences of errors and misuse.
-
-### How it actually works
-
-Multimodal systems convert each modality into representations a shared or connected model can process; implementations differ, so “everything becomes text tokens” is too strong.
-
-An agentic loop can be summarized as:
-
-```mermaid
-flowchart LR
-    G["Goal"] --> P["Choose next step"]
-    P --> T["Call tool or generate output"]
-    T --> O["Observe result"]
-    O --> C["Check progress and constraints"]
-    C -->|"continue"| P
-    C -->|"done"| R["Return result"]
-```
-
-The model is one component. Tool permissions, state management, stopping rules, validation, and human approval determine whether the complete agent is reliable.
-
-Safety work uses data curation, post-training, evaluations, red teaming, access controls, and monitoring. Preference alignment can reduce unwanted behavior, but jailbreaks, bias, hallucination, and evaluation coverage remain open engineering problems.
-
-> **In plain English:** A model answers from what it can compute in context. A multimodal model can inspect more kinds of input. An agent can also act and check what happened, so its surrounding control system matters as much as its words.
-
-### Where it is used in practice
-
-Multimodal assistants analyze documents, images, and audio. Reasoning-oriented systems handle harder math and coding tasks. Agents support research, coding, and operational workflows where tools and verification are available.
-
----
-
-## 13. Comparison tables
-
-### Rule-based AI vs. classical ML vs. deep learning
-
-| Aspect | Rule-based | Classical ML | Deep learning |
+| Module | Central question | What you should leave with | Boundary |
 |---|---|---|---|
-| Knowledge source | Human-written rules | Data plus often hand-designed features | Data plus learned representations |
-| Training data | Not required for the rules themselves | Usually moderate | Often large |
-| Interpretability | Usually high | Varies | Usually lower |
-| Best fit | Stable explicit logic | Structured/tabular prediction | High-dimensional unstructured data |
-| Main failure | Rule explosion and missing cases | Feature or distribution mismatch | Data/compute demands and opaque failures |
+| **Week 01 — Tensors and PyTorch** | How are data, parameters, and gradients represented in code? | Shapes, dtype, device, broadcasting, storage, autograd, and module state | Tensor mechanics, not full neural training |
+| **Week 02 — Neural Networks from Scratch** | How do nonlinear models learn from a loss? | Dense layers, activations, logits, backpropagation, optimization, initialization, and debugging | Feed-forward foundations |
+| **Week 03 — Text Representations to Attention** | How does raw text become model-ready vectors with order and context? | Token representation, embeddings, position information, and the motivation for attention | Inputs and bridge, not a full Transformer |
+| **Week 04 — Self-Attention from Scratch** | How can each position combine relevant information from other positions? | A shape-aware implementation and tested attention behavior | Attention mechanism and immediate block context |
+| **Week 05 — Transformers End to End** | How do attention, feed-forward layers, residual paths, normalization, and heads form a complete architecture? | Encoder/decoder distinctions and end-to-end tensor flow | Canonical Transformer architecture |
+| **Week 06 — Modern Transformer Upgrades** | Which components changed for efficiency, stability, and serving? | Qualified comparisons of modern positional, normalization, activation, attention-head, and cache designs | Component upgrades, not product infrastructure |
+| **Week 07 — Training the First Model** | How do data, architecture, objective, optimizer, evaluation, and generation become one reproducible experiment? | A small clean-run training pipeline with explicit budgets and checks | First model training; later systems remain out of scope |
 
-### Static embeddings vs. RNNs vs. Transformers
-
-| Aspect | Static embeddings | RNN/LSTM | Transformer |
-|---|---|---|---|
-| Context-sensitive | No | Yes | Yes |
-| Sequence order | Not by itself | Built into recurrence | Added through position information |
-| Parallel training by position | Yes, as a lookup | No | Yes |
-| Long-distance path | None | Grows with distance | Direct attention edge per layer |
-| Main limitation | One vector per word type | Sequential bottleneck | Quadratic full-attention cost |
-
-### Language-model stages
-
-| Stage | Signal | What it mainly changes |
-|---|---|---|
-| Pretraining | Tokens predict other tokens | Broad language and task representations |
-| Supervised instruction tuning | Desired prompt-response examples | Instruction-following behavior |
-| Preference post-training | Rankings, rewards, or preference pairs | Which acceptable responses are favored |
-| Decoding | Logits plus selection rule | The particular output sampled at inference |
+The roadmap is cumulative: tensor contracts support neural training; text representations feed attention; attention becomes a Transformer; component upgrades lead to a complete measured experiment.
 
 ---
 
-## 14. Equation sheet
+## Quick recall
 
-| Concept | Equation | Meaning |
-|---|---|---|
-| Gradient descent | $\theta \leftarrow \theta-\alpha\nabla_\theta\mathcal L$ | Move parameters in a locally loss-reducing direction |
-| RNN state | $h_t=\tanh(W_hh_{t-1}+W_xx_t+b)$ | Combine previous state with current input |
-| Softmax | $p_i=e^{z_i}/\sum_j e^{z_j}$ | Convert logits to a categorical distribution |
-| Attention | $\operatorname{softmax}(QK^T/\sqrt{d_k}+M)V$ | Mix values using query-key compatibility |
-| LM loss | $-\sum_t\log P(x_t\mid x_{<t})$ | Penalize low probability on observed next tokens |
-| Simplified RLHF | $\mathbb E[r]-\beta D_{KL}(\pi_\theta\Vert\pi_{ref})$ | Seek reward without drifting too far from a reference |
+1. AI is broader than ML; ML is broader than deep learning.
+2. Symbolic, statistical, and neural traditions developed in parallel and combine in hybrid systems.
+3. Dartmouth named an agenda; it did not invent every idea behind AI.
+4. AI winters were uneven contractions, not total research stoppages.
+5. AlexNet was a catalyst from converging data, compute, architecture, training, and benchmarking.
+6. Attention preceded the Transformer.
+7. Training writes parameters, inference reads them, and evaluation measures behavior.
+8. Training fit is not proof of generalization; leakage can fake it.
+9. A baseline shows whether added complexity bought useful improvement.
+10. A model is one component; reliability belongs to the complete lifecycle and system.
+
+## Primary and authoritative sources
+
+- [Alan Turing — Computing Machinery and Intelligence (1950)](https://academic.oup.com/mind/article/LIX/236/433/986238)
+- [McCarthy, Minsky, Rochester, and Shannon — Dartmouth proposal (1955)](https://www-formal.stanford.edu/jmc/history/dartmouth/dartmouth.html)
+- [Frank Rosenblatt — The Perceptron (1958)](https://doi.org/10.1037/h0042519)
+- [Arthur Samuel — Machine Learning Using the Game of Checkers (1959)](https://doi.org/10.1147/rd.33.0210)
+- [ALPAC — Language and Machines (1966)](https://www.nationalacademies.org/publications/20813)
+- [Stanford AI100 — A Short History of AI](https://ai100.stanford.edu/2016-report/appendix-i-short-history-ai)
+- [MYCIN controlled evaluation (1979)](https://doi.org/10.1016/0010-468X%2879%2990022-9)
+- [Rumelhart, Hinton, and Williams — Learning representations by back-propagating errors (1986)](https://www.nature.com/articles/323533a0)
+- [LeCun et al. — Gradient-Based Learning Applied to Document Recognition (1998)](https://leon.bottou.org/papers/lecun-98h)
+- [Deng et al. — ImageNet (2009)](https://doi.org/10.1109/CVPR.2009.5206848)
+- [Krizhevsky, Sutskever, and Hinton — AlexNet (2012)](https://papers.nips.cc/paper_files/paper/2012/hash/c399862d3b9d6b76c8436e924a68c45b-Abstract.html)
+- [Mikolov et al. — Efficient Estimation of Word Representations (2013)](https://arxiv.org/abs/1301.3781)
+- [Bahdanau, Cho, and Bengio — Neural Machine Translation with Attention (2014)](https://arxiv.org/abs/1409.0473)
+- [Vaswani et al. — Attention Is All You Need (2017)](https://papers.nips.cc/paper_files/paper/2017/hash/3f5ee243547dee91fbd053c1c4a845aa-Abstract.html)
+- [Devlin et al. — BERT (2019)](https://aclanthology.org/N19-1423/)
+- [Stanford CRFM — On the Opportunities and Risks of Foundation Models (2021)](https://crfm.stanford.edu/report.html)
+- [OECD — Explanatory Memorandum on the Updated Definition of an AI System (2024)](https://www.oecd.org/en/publications/explanatory-memorandum-on-the-updated-oecd-definition-of-an-ai-system_623da898-en.html)
+- [NIST — AI Risk Management Framework 1.0](https://www.nist.gov/publications/artificial-intelligence-risk-management-framework-ai-rmf-10)
 
 ---
 
-## 15. Final mental model
-
-1. Intelligence concerns adaptive goal achievement; learning is improvement from experience.
-2. Rule-based AI encodes explicit knowledge. ML estimates behavior from data when rules are incomplete or too numerous.
-3. Training performance is not the goal. Generalization to representative unseen data is.
-4. Deep learning jointly learns representations and predictions. Its modern success depended on data, compute, and trainable architectures.
-5. NLP moved from explicit lexicons to local statistics, dense embeddings, recurrent context, and attention-based contextual representations.
-6. Transformers replace recurrence with parallel attention during training, but full attention has quadratic sequence cost.
-7. Encoder, decoder, and encoder-decoder models differ mainly in what context each position may access.
-8. A base LLM predicts tokens. Instruction and preference post-training shape it into an assistant; neither guarantees truth.
-9. Hallucination follows from generating plausible text without mandatory fact verification.
-10. Scaling and reuse created foundation models. Larger scale helps, but data, objectives, evaluation, and system design still determine usefulness.
-
-## Core references
-
-- [Machine Learning Crash Course, Google](https://developers.google.com/machine-learning/crash-course/)
-- [ImageNet Classification with Deep Convolutional Neural Networks](https://papers.nips.cc/paper_files/paper/2012/hash/c399862d3b9d6b76c8436e924a68c45b-Abstract.html)
-- [Efficient Estimation of Word Representations in Vector Space](https://arxiv.org/abs/1301.3781)
-- [Attention Is All You Need](https://arxiv.org/abs/1706.03762)
-- [BERT](https://arxiv.org/abs/1810.04805)
-- [Language Models are Few-Shot Learners](https://arxiv.org/abs/2005.14165)
-- [Training Language Models to Follow Instructions with Human Feedback](https://arxiv.org/abs/2203.02155)
-- [Training Compute-Optimal Large Language Models](https://arxiv.org/abs/2203.15556)
-- [On the Opportunities and Risks of Foundation Models](https://arxiv.org/abs/2108.07258)
-- [Are Emergent Abilities of Large Language Models a Mirage?](https://arxiv.org/abs/2304.15004)
+Use the [Interview Q&A](ai-history-and-foundations-interview-qna.md) for retrieval practice, return to the [module guide](README.md), or continue to [Week 01 — Tensors and PyTorch](../01-tensors-and-pytorch/README.md).

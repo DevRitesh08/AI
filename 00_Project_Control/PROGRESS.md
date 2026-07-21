@@ -6,12 +6,12 @@
 |---|---|
 | Active phase | Phase 3/4 — sequential canonicalization and notebook QA |
 | Phase status | Approved and in progress |
-| Active teaching module | Orientation — AI History and Foundations |
+| Active teaching module | Three-unit consistency audit — Orientation and Weeks 01–02 |
 | Working branch | `codex/curriculum-audit` |
 | Audited base commit | `7b3269f` |
 | Original content modified in Phase 1 | No |
 | Approved build boundary | Orientation through Week 07 `Training first model`; later topics are audit-only backlog |
-| Next authorized action | Re-audit and repair the Orientation pair, verify historical claims and visuals, then run its completion gate |
+| Next authorized action | Commit the completed Orientation unit, then run the required first-three-unit consistency audit before Week 03 |
 
 ## Phase 1 checklist
 
@@ -35,10 +35,10 @@ This percentage covers the audit only. It is not a claim that the curriculum has
 
 | Deliverable group | Complete | Total | Percentage |
 |---|---:|---:|---:|
-| Active teaching units, including orientation | 2 | 8 | 25% |
+| Active teaching units, including orientation | 3 | 8 | 37.5% |
 | Later syllabus modules/projects authorized for authoring | 0 | 0 | Not in scope |
 
-Weeks 01 and 02 are complete. Existing material in the remaining units remains “QA pending” until its own canonical/source/visual/runtime gates pass.
+Orientation and Weeks 01–02 are complete. Existing material in Weeks 03–07 remains “QA pending” until its own canonical/source/visual/runtime gates pass.
 
 ## Completed actions
 
@@ -63,6 +63,10 @@ Weeks 01 and 02 are complete. Existing material in the remaining units remains �
 - Clean-executed Week 02 in the existing shared environment: 14/14 code cells, 12/12 final checks, 100% NumPy/PyTorch XOR accuracy, and exact logits/loss parity.
 - Added and visually rendered six original accessible Week 02 SVGs.
 - Retired the reconciled misspelled neural note and six untrusted root PNGs; they remain recoverable from the safety tag.
+- Rebuilt Orientation into a sourced, non-teleological history and AI-engineering map with clear rules-versus-learning, training-versus-inference, generalization, evaluation, lifecycle, and reliability boundaries.
+- Rebuilt the Orientation interview guide into 20 recurring foundation/workflow questions with complete short, technical, layman, trap, and follow-up layers; retained seven selective desi recall hooks and 14 implementation checks.
+- Added four original accessible Orientation SVGs and a visual manifest; parsed and rendered every SVG at native size, then corrected chronology, retraining-loop, scope, and clipping issues found during independent review.
+- Verified the Orientation completion gate: zero broken local links, one clean H1 hierarchy, no detailed post-Week-07 terms, four valid accessible SVGs, and clean diff whitespace.
 
 ## Known failures and limitations discovered
 
@@ -74,11 +78,10 @@ Weeks 01 and 02 are complete. Existing material in the remaining units remains �
 
 ## Exact next actions
 
-1. Commit the completed Week 02 content, visual, runtime, and legacy-reconciliation evidence.
-2. Re-read the required control files and re-audit Orientation before editing.
-3. Correct chronology, distinguish symbolic/statistical/neural branches, and source historical claims conservatively.
-4. Strengthen Orientation interview preparation and visuals without expanding later modules early.
-5. Run the Orientation link/source/content gate, then perform the required three-unit cross-week consistency audit.
+1. Commit the completed Orientation notes, interview guide, visuals, sources, and completion evidence.
+2. Run the required consistency audit across Orientation, Week 01, and Week 02; repair only concrete navigation, terminology, notation, or duplication defects.
+3. Re-read the required control files and re-audit Week 03 before editing its broken text-to-attention donor notebook or Transformer prose.
+4. Keep all Week 03 implementation work inside the existing shared `F:\CODES\AI_Complete\ai-env` environment.
 
 ## Stop condition
 

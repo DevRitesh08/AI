@@ -45,6 +45,38 @@ No original teaching artifact was modified during this audit.
 
 Structural result: pass. Content and notebook statuses remain unchanged until their week-level QA.
 
+## Orientation completion QA — AI History and Foundations
+
+### Result
+
+Pass. The canonical README, notes, 20-question interview guide, visual manifest, and four original SVGs satisfy the Orientation completion gates without adding a ceremonial notebook or teaching material beyond Week 07.
+
+### Content and scope evidence
+
+- Rebuilt the 694-line mini-survey into a single-H1, approximately 4,000-word Orientation with coherent numbering and reciprocal navigation.
+- Replaced the teleological AI → ML → DL → Transformer ladder with interacting symbolic, statistical, neural, and hybrid traditions.
+- Sourced selected milestones from Turing and Dartmouth through attention, Transformers, and broadly reusable pretrained models; qualified AI-winter, backpropagation, and AlexNet claims.
+- Separated rules from learned parameters, training from inference, evaluation from fitting, and a model artifact from a deployed AI system.
+- Added problem framing, learning signals, deployment-relevant splitting, leakage, metrics, baselines, lifecycle constraints, production failure modes, and contextual risk.
+- Reduced RNN, attention, Transformer, and first-model material to roadmap depth. A strict scan found zero detailed references to multi-head/scaled-dot-product mechanics, sampling controls, scaling-law topics, RLHF/DPO, RAG, or agent frameworks.
+- Explicitly recorded why no Orientation notebook is needed; hands-on work begins in Week 01 using the existing shared environment.
+
+### Interview-guide evidence
+
+- Replaced 25 Transformer-heavy questions with 20 non-duplicate foundation and AI/ML engineering questions.
+- All 20 have short, technical, layman's, common-trap, and likely-follow-up layers; 14 add a meaningful implementation check.
+- Retained seven selective desi recall hooks rather than mechanically forcing one into every answer.
+- Question selection was cross-checked against documented ML-interview methodology, broad deep-learning interview coverage, and official engineering guidance on data, metrics, baselines, and monitoring.
+
+### Visual and link evidence
+
+- Added four original SVGs at their declared native dimensions: AI paradigm map (1280×760), dependency timeline (1440×900), training/inference lifecycle (1400×820), and Orientation–Week 07 roadmap (1440×720).
+- All four parse as XML and contain one title, one detailed description, `role="img"`, valid `aria-labelledby` targets, no duplicate IDs, and no embedded scripts, remote images, or links.
+- Rendered all four headlessly at native size and visually inspected them. Independent review triggered and verified fixes for era-column ambiguity, a skipped retraining step, over-absolute automated-retraining wording, an overclaiming embedding mnemonic, boundary-leaking visual descriptions, and label clipping.
+- All local links in the four Orientation Markdown artifacts resolve; `git diff --check` passes apart from informational Windows line-ending notices.
+
+Orientation result: complete. The required consistency audit across Orientation and Weeks 01–02 is the next gate before Week 03.
+
 ## Week 01 completion QA — Tensors and PyTorch Foundations
 
 ### Result
@@ -151,6 +183,8 @@ Notebook-format observation: five of six notebooks use nbformat 4.5 but lack cel
 - Some history claims need better qualification and primary sourcing.
 - The repeated What/Why/How/Where template is mechanically applied.
 - Notes and interview guide need reciprocal links and the newer house style.
+
+Disposition: **resolved in the Orientation rebuild.** Ordering, history, taxonomy, scope, navigation, sources, interview coverage, and visual semantics now pass the unit gate; detailed later mechanics were removed.
 
 ### Neural networks
 

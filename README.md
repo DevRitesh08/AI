@@ -8,7 +8,7 @@ The active build deliberately stops after **Week 07 — Training First Model**. 
 
 | Order | Module | Main outcome | Current status |
 |---:|---|---|---|
-| 00 | [AI history and foundations](00-orientation-ai-history/README.md) | Place neural networks and Transformers in the wider AI timeline | Editorial QA pending |
+| 00 | [AI history and foundations](00-orientation-ai-history/README.md) | Place neural networks and Transformers in the wider AI timeline | Complete |
 | 01 | [Tensors and PyTorch](01-tensors-and-pytorch/README.md) | Track shapes, storage, devices, operations, and autograd | Complete |
 | 02 | [Neural networks from scratch](02-neural-networks-from-scratch/README.md) | Derive the forward pass, loss, backpropagation, and optimization | Complete |
 | 03 | [Text representations to attention](03-text-representations-to-attention/README.md) | Connect tokenization, embeddings, and position information | Canonical rebuild pending |
