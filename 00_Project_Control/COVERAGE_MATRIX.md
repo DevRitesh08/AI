@@ -38,14 +38,32 @@ Everything after that semantic boundary is **audit-only backlog**. No later modu
 | Interview preparation | 15 strong questions | Corrected broadcasting/detach/microbatch/BF16 nuances; added parameter/buffer, expand/repeat, and VJP | ML Interviews methodology + Deep Learning Interviews; 18 non-duplicate answered Q&As | Complete |
 | Notebook execution | Static syntax only; no outputs/cell IDs | Rebuilt with IDs, CPU-safe runtime, small outputs, and final verification | Fresh-kernel run: 14/14 sequential code cells, zero errors, final `PASS` | Complete |
 
+## Week 02 re-audit before writing
+
+| Week 02 concept | Existing coverage | Required improvement | Planned evidence / check | Status |
+|---|---|---|---|---|
+| Affine neuron and dense-layer shapes | Equations and examples across canonical and legacy notes | Standardized `X @ W + b`, batch axes, bias broadcasting, parameter counting, and a worked rent example | Shape table, original diagrams, assertions | Complete |
+| Need for nonlinearities | Conceptual explanation and a legacy slide image | Proved affine-stack collapse and replaced the untrusted image | Algebraic derivation and original SVG | Complete |
+| XOR capacity | Notebook experiment and prose | Corrected the capacity claim and separated representation from optimization | Multiple explicit two-unit constructions plus deterministic trained models | Complete |
+| Activations and derivatives | Sigmoid, tanh, ReLU, leaky ReLU, GELU | Clarified saturation, dead gates, derivative-at-zero convention, and contextual choices | Stable sigmoid and finite-value checks | Complete |
+| Output heads and losses | MSE/BCE/cross-entropy discussion | Paired raw logits with stable fused losses across task types | `BCEWithLogitsLoss` exact parity and contract table | Complete |
+| Backpropagation | Strong prose; notebook derivative/order defects | Corrected the MSE factor and enforced one parameter snapshot per backward pass | Shape-aware derivation, centered finite differences, no-mutation assertion | Complete |
+| NumPy implementation | Working but global-state/order dependent | Rebuilt as pure forward/backward functions with stable sigmoid and returned gradients | Maximum gradient-check error `3.657e-11`; deterministic XOR solved | Complete |
+| PyTorch parity | Separate modern comparison | Loaded identical parameters and compared logits, loss, and every gradient | Logits/loss difference 0; largest gradient difference `1.735e-18` | Complete |
+| Training and optimization | GD/SGD/momentum/Adam coverage | Removed uncontrolled causal claims and added one-factor-at-a-time guidance | 100% XOR accuracy and controlled learning-rate diagnostic | Complete |
+| Initialization and failure modes | Symmetry, vanishing/exploding gradients, dead ReLUs | Qualified claims and connected symptoms to direct inspections/fixes | Failure-mode table and debug checklist | Complete |
+| Visual anchors | Six root PNGs with unknown provenance and several inaccuracies | Replaced them with six original, accessible semantic SVGs | XML parse, headless render, alt text, relative links, manifest | Complete |
+| Interview preparation | 20-question base | Added fused-loss, reverse-mode, grad-mode, tiny-batch, generalization, and fair-ablation coverage | 24 non-duplicate questions, each with four answer layers | Complete |
+| Notebook execution | Existing notebook had critical correctness defects and no trustworthy run | Rebuilt with IDs, deterministic assertions, saved outputs, and CPU-safe clean run | 24 cells, 14 sequential code cells, zero errors, 12 final `PASS` checks | Complete |
+
 | Topic | Module | Existing material | Missing or weak coverage | Quality now | Code state | Visual state | Status |
 |---|---:|---|---|---|---|---|---|
 | What AI is; symbolic AI → ML → DL → Transformers | Orientation | Current canonical orientation pair | Repair ordering; nuance the historical narrative; distinguish important branches and present-day AI engineering | Medium–high | Small conceptual snippets only | Some Mermaid, but consistency/source pass needed | Strong existing; QA pending |
 | Backpropagation and NLP history | Orientation | Fundamentals plus neural/Transformer materials | Coherent timeline; precise bridge from statistical NLP and representation learning to attention | Medium | Scattered demonstrations | Scattered visuals | Partial |
 | Tensors, shapes, broadcasting, autograd, PyTorch basics | 01 | Canonical tensor notes/Q&A/notebook and visual manifest | No active-scope gap | Technically reviewed | Clean-executed; 14 code cells; final checks pass | Original Mermaid/notebook visuals plus checksum-verified CC BY 4.0 SVG | Complete |
-| Neuron, layers, activations, forward pass | 01 | Canonical neural notes/Q&A/notebook; legacy note; local images | Consolidation, shape discipline, better original diagrams | High canonical prose; mixed overall | Notebook has global-state/order risks | Six legacy images, several misleading or redundant | Partial; critical fixes pending |
-| Loss, gradient descent, backpropagation | 01 | Neural and tensor materials | Correct MSE derivative; update-order fix; BCE-logit path; derivation and gradient checks | Mixed | Critical correctness bugs in neural notebook | Existing backprop visuals are weak/unsourced | Partial; critical fixes pending |
-| PyTorch training/debugging workflow | 01 | Tensor/neural notebooks and notes | Controlled experiment, reusable loop, seeds, train/eval modes, assertions, clean outputs | Medium–high base | Not reproducibly executed | Training loop needs a clear original visual | Partial |
+| Neuron, layers, activations, forward pass | 02 | Canonical neural notes/Q&A/notebook and original visual set | No active-scope gap | Technically reviewed | Deterministic NumPy and PyTorch implementations pass | Six original accessible SVGs | Complete |
+| Loss, gradient descent, backpropagation | 02 | Canonical neural and tensor materials | No active-scope gap | Technically reviewed | Gradient check and exact framework parity pass | Original computation graph and training loop | Complete |
+| PyTorch training/debugging workflow | 02 | Tensor/neural notebooks and notes | No active-scope gap | Technically reviewed | Clean-executed; controlled experiments and assertions pass | Original loop/curve visuals plus notebook plots | Complete |
 | RNN motivation and recurrence | 02 optional | Brief survey references | Equations, hidden state, unrolling, BPTT, code lab, failure cases | Low | No dedicated code | No dedicated visual | Missing as a module |
 | LSTM/GRU and sequential-model trade-offs | 02 optional | Brief mentions | Gate mechanics, gradient path, shapes, PyTorch comparison, when recurrence still helps | Low | No dedicated code | No dedicated visual | Missing as a module |
 | Convolution intuition and CNN fundamentals | 03 optional | Minimal AlexNet/history mentions | Kernels, stride, padding, receptive field, channels, pooling, code | Low | No dedicated code | No dedicated visual | Missing as a module |
@@ -101,4 +119,4 @@ Everything after that semantic boundary is **audit-only backlog**. No later modu
 
 ## Completion accounting
 
-For the approved build scope, **1 of 8 active teaching units** is marked complete. All later rows remain an audit record rather than an active completion obligation. Orientation is still pending its own editorial/source QA; Week 01 is the first unit to pass every completion gate.
+For the approved build scope, **2 of 8 active teaching units** are marked complete. All later rows remain an audit record rather than an active completion obligation. Orientation is still pending its own editorial/source QA; Weeks 01 and 02 have passed every completion gate.

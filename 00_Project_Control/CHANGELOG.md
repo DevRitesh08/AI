@@ -2,6 +2,34 @@
 
 This file records repository-changing work performed by the curriculum rebuild. Read-only audit observations belong in `QA_REPORT.md`; future content changes should name exact files and validation performed.
 
+## 2026-07-21 22:06:13 +05:30 — Week 02 neural networks completion
+
+### Added
+
+- Added `02-neural-networks-from-scratch/VISUAL_RESOURCES.md`.
+- Added six original accessible SVGs: affine neuron, dense-layer shapes, XOR hidden space, backpropagation graph, training loop, and train/validation curves.
+
+### Changed
+
+- Rebuilt `neural-networks-from-scratch-notes.md` with shape-first derivations, a numeric rent example, explicit XOR construction, fused loss contracts, full backpropagation, stable NumPy code, debugging, generalization, and fair ablations.
+- Rebuilt `neural-networks-from-scratch-interview-qna.md` into 24 non-duplicate questions with short, technical, layman's, and desi-recall answers.
+- Rebuilt `neural-networks-from-scratch-lab.ipynb` into a deterministic, download-free, CPU-only notebook with pure NumPy functions, finite differences, exact PyTorch parity, gradient accumulation, correct inference modes, and controlled diagnostics.
+- Updated the module/root READMEs and all persistent control records with Week 02 evidence.
+
+### Retired after reconciliation
+
+- Removed `nueral-networks-from-scratch.md` and `image.png`, `image-1.png`, `image-2.png`, `image-4.png`, `image-5.png`, `image-6.png` from the working tree.
+- Verified their unique high-value content was retained or replaced and no remaining learner file referenced the images.
+- Originals remain recoverable at safety tag `pre-curriculum-reorg-20260721`.
+
+### Validation
+
+- Clean-executed all 14 notebook code cells; zero errors and 12/12 final checks passed.
+- Achieved 100% XOR accuracy in NumPy and PyTorch; gradient-check error `3.657e-11`; exact logits/loss parity; largest framework gradient difference `1.735e-18`.
+- Verified 24/24 Q&As contain all four answer layers.
+- Parsed and rendered all six SVGs; corrected the one layout overlap found.
+- Executed the canonical NumPy snippet separately; checked all local links, learner-facing provenance language, notebook side effects, remaining legacy donors, and diff whitespace.
+
 ## 2026-07-21 21:49:31 +05:30 — Week 01 tensors and PyTorch completion
 
 ### Added

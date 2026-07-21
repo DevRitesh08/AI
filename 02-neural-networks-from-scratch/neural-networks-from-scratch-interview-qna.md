@@ -1,407 +1,410 @@
-# Neural Networks From Scratch: Interview Questions and Answers
+# Neural Networks from Scratch — Interview Q&A
 
-This set focuses on questions that test whether I understand the computation beneath a neural-network framework: shapes, forward propagation, activation/loss pairing, backpropagation, initialization, optimization, and debugging.
+[Module guide](README.md) · [Canonical notes](neural-networks-from-scratch-notes.md) · [Companion lab](neural-networks-from-scratch-lab.ipynb)
+
+Use this file for active recall. Give the **Short answer** first, then expand only when the interviewer asks. The **Build the answer** section contains the technical spine; the other two views make it easier to remember without weakening the explanation.
 
 ---
 
-## 1. What exactly does an artificial neuron compute?
+## 1. What does a neuron compute?
 
-### Technical answer
+**Short answer:** A neuron computes an affine transformation followed by an optional nonlinear activation: \(z=x^\top w+b\), then \(a=\phi(z)\). The weights scale input evidence, the bias shifts the threshold, and the activation changes the representation.
 
-A neuron computes an affine transformation followed by an optional activation:
+**Build the answer:** For \(x,w\in\mathbb{R}^{D}\), the dot product produces one scalar. A dense layer vectorizes many neurons as \(Z=XW+b\). The word “linear layer” in libraries usually includes a bias, so mathematically it is affine. An output neuron may omit an activation during training when a fused logits loss supplies the appropriate transformation internally.
+
+**Layman's answer:** It is a scorecard: multiply each signal by its importance, add the scores, add a baseline, and pass the result through a response rule.
+
+**Desi hook:** A kirana owner can combine stock left, recent sales, festival demand, and delivery delay into one reorder score.
+
+---
+
+## 2. Derive the shapes and parameter count of a dense layer.
+
+**Short answer:** If \(X\) is \([B,D_{\text{in}}]\) and the layer has \(D_{\text{out}}\) units, then \(W\) is \([D_{\text{in}},D_{\text{out}}]\), \(b\) is \([D_{\text{out}}]\), and \(Z=XW+b\) is \([B,D_{\text{out}}]\). The parameter count is \(D_{\text{in}}D_{\text{out}}+D_{\text{out}}\).
+
+**Build the answer:** Matrix multiplication requires the inner dimensions to match:
 
 \[
-z=w^\top x+b,\qquad a=\phi(z)
+[B,D_{\text{in}}]\,[D_{\text{in}},D_{\text{out}}]
+=
+[B,D_{\text{out}}].
 \]
 
-Weights determine how each feature contributes. Bias shifts the response and allows a linear boundary that is not forced through the origin. The activation determines whether the neuron participates in a nonlinear mapping.
+The bias broadcasts across the batch dimension. For a 128-to-64 layer, the count is \(128\times64+64=8{,}256\). Batch size changes activation memory and compute, but not the layer's parameter count.
 
-### Layman's answer
+**Layman's answer:** Each output unit needs one adjustable connection from every input plus one personal baseline knob.
 
-Weights are volume knobs, bias sets the baseline, and the activation controls what signal leaves the neuron.
+**Desi hook:** If 11 cricket-player features feed 3 selection scores, the layer needs \(11\times3\) connections and 3 baselines; the number of players in today's batch adds no new knobs.
 
 ---
 
-## 2. For a \(2\rightarrow4\rightarrow1\) network, what are the tensor shapes and parameter count?
+## 3. Why is the bias term needed?
 
-### Technical answer
+**Short answer:** The bias lets a neuron shift its activation or decision boundary instead of forcing it through the origin. It plays the role of an intercept.
 
-Using examples as rows and batch size 4:
+**Build the answer:** A linear decision boundary without bias is \(w^\top x=0\), which must pass through the origin. With bias it becomes \(w^\top x+b=0\), allowing translation. Biases also let a neuron activate even when all inputs are zero. A zero bias initialization is usually safe if weights differ across neurons; “never initialize anything to zero” is an incorrect overgeneralization.
 
-- \(X:[4,2]\)
-- \(W_1:[2,4]\), \(b_1:[1,4]\)
-- \(Z_1,A_1:[4,4]\)
-- \(W_2:[4,1]\), \(b_2:[1,1]\)
-- \(Z_2,A_2:[4,1]\)
+**Layman's answer:** Weights decide how strongly evidence matters; the bias decides the starting position before any evidence arrives.
 
-The count is:
+**Desi hook:** A delivery charge can have a fixed base fare plus a distance-dependent amount—the base fare is the bias.
+
+---
+
+## 4. Why do neural networks need nonlinear activations?
+
+**Short answer:** Without nonlinear activations, any stack of affine layers collapses into one affine layer, so depth adds parameterization but no new function class.
+
+**Build the answer:** For two layers,
 
 \[
-2\cdot4+4+4\cdot1+1=17
+(XW_1+b_1)W_2+b_2
+=
+X(W_1W_2)+(b_1W_2+b_2).
 \]
 
-NumPy commonly stores a dense weight matrix as `[in,out]`. PyTorch’s `nn.Linear` stores it as `[out,in]` and evaluates \(xW^\top+b\).
+The right-hand side is another affine map. Inserting \(A_1=\phi(XW_1+b_1)\) prevents that algebraic collapse and lets the network build piecewise or curved decision regions. Nonlinearity is therefore about representation capacity, not just training speed.
 
-### Layman's answer
+**Layman's answer:** Stacking only straight rulers still draws a straight line; a bend between rulers lets the path change shape.
 
-Every connection gets one weight and every destination neuron gets one bias.
+**Desi hook:** Multiple flat fare multipliers still reduce to one formula; a rule such as “festival surcharge only after demand crosses a threshold” introduces a genuine bend.
 
 ---
 
-## 3. Walk through forward propagation. Why cache intermediate values?
+## 5. Why can a single linear classifier not solve XOR, and how can two ReLU units do it?
 
-### Technical answer
+**Short answer:** XOR is not linearly separable, but two hidden ReLU features can represent it on binary inputs. Let \(h_1=\operatorname{ReLU}(x_1-x_2)\), \(h_2=\operatorname{ReLU}(x_2-x_1)\), and output \(h_1+h_2\); the results are \(0,1,1,0\).
 
-For a one-hidden-layer network:
+**Build the answer:** The positive XOR points \((0,1)\) and \((1,0)\) lie on opposite corners from the negative points \((0,0)\) and \((1,1)\), so no single line separates the classes. The first hidden unit activates only when \(x_1>x_2\); the second activates only when \(x_2>x_1\). Their sum is therefore 1 exactly when the binary inputs differ. This proves **representational sufficiency** for the four binary inputs. It does not guarantee that a particular initialization and optimizer will discover those weights.
+
+**Layman's answer:** One boundary cannot group opposite corners, so the hidden layer redraws the map into features that one final line can read.
+
+**Desi hook:** Think of two staircase switches: one feature detects “left differs from right,” the other detects “right differs from left”; either mismatch turns the light on.
+
+---
+
+## 6. How do you choose among ReLU, sigmoid, tanh, Leaky ReLU, and GELU?
+
+**Short answer:** Use the activation whose range and gradient behavior fit the layer's role. ReLU-family or GELU activations are common in hidden layers; sigmoid is useful for independent binary probabilities; tanh is bounded and zero-centered but saturates.
+
+**Build the answer:** ReLU is cheap and has derivative 1 for positive inputs, but negative units can become inactive. Leaky ReLU keeps a small negative slope. Sigmoid maps to \((0,1)\), yet its derivative becomes tiny in saturated regions. Tanh maps to \((-1,1)\) and is zero-centered, but also saturates. GELU is smooth and widely used in modern deep architectures. Activation choice interacts with initialization, normalization, depth, and task; it is not a leaderboard independent of context.
+
+**Layman's answer:** Different gates respond differently: hard cutoff, small leak, smooth squeeze, or bounded response. Pick the gate that matches where it is used.
+
+**Desi hook:** A metro gate, a dimmer switch, and a pressure cooker valve all control flow, but their response curves serve different jobs.
+
+---
+
+## 7. What is a logit, and when should it become a probability?
+
+**Short answer:** A logit is an unconstrained raw model score. During training, fused classification losses usually consume logits directly; convert them to probabilities only for interpretation, thresholds, metrics, or serving.
+
+**Build the answer:** Apply sigmoid to one or many independent binary logits and softmax across mutually exclusive class logits. For a hard multiclass prediction, `argmax(logits)` equals `argmax(softmax(logits))`, so softmax is unnecessary. A logit of zero maps to binary probability 0.5; larger positive and negative logits indicate stronger evidence for and against the positive class.
+
+**Layman's answer:** The model first writes raw marks. A probability conversion turns those marks into percentages people can interpret.
+
+**Desi hook:** Raw exam scores become percentile-like outputs only after a conversion rule; do not confuse the marks with the final reported scale.
+
+---
+
+## 8. How do you pair an output layer, target tensor, and loss?
+
+**Short answer:** Treat them as one contract: regression uses raw values and a regression loss; binary or multilabel classification uses raw logits and `BCEWithLogitsLoss`; single-label multiclass classification uses \([B,C]\) logits, \([B]\) integer class indices, and `CrossEntropyLoss`.
+
+**Build the answer:**
+
+| Task | Output | Target | Loss |
+|---|---|---|---|
+| Regression | `[B,K]` float values | `[B,K]` floats | MSE/MAE/task loss |
+| Binary | `[B]` or `[B,1]` logits | matching 0/1 floats | `BCEWithLogitsLoss` |
+| Multilabel | `[B,C]` logits | `[B,C]` multi-hot floats | `BCEWithLogitsLoss` |
+| Single-label multiclass | `[B,C]` logits | `[B]` class indices, usually `long` | `CrossEntropyLoss` |
+
+A shape that broadcasts without error can still express the wrong learning problem. Verify shapes, dtype, reduction, label encoding, and class semantics. PyTorch documents both the [binary fused loss](https://docs.pytorch.org/docs/stable/generated/torch.nn.BCEWithLogitsLoss.html) and [multiclass cross-entropy](https://docs.pytorch.org/docs/stable/generated/torch.nn.CrossEntropyLoss.html).
+
+**Layman's answer:** The answer format, answer key, and marking scheme must agree.
+
+**Desi hook:** You cannot grade a multiple-choice OMR sheet with the rubric for a 10-mark essay even if both contain numbers.
+
+---
+
+## 9. Why are fused logits losses more numerically stable?
+
+**Short answer:** They combine the probability transform and loss algebra before floating-point rounding creates extreme zeros or ones. This avoids unstable operations such as separately computing sigmoid and then taking \(\log(1-p)\) or \(\log(p)\).
+
+**Build the answer:** For binary classification, a stable per-example form is
 
 \[
-Z_1=XW_1+b_1,\quad A_1=\phi(Z_1)
+\ell(z,y)=\max(z,0)-zy+\log(1+e^{-|z|}).
 \]
+
+It is mathematically equivalent to sigmoid followed by binary cross-entropy but remains stable for large-magnitude logits. Therefore, pass raw logits to `BCEWithLogitsLoss` and do not apply sigmoid first. Likewise, ordinary class-index `CrossEntropyLoss` consumes raw class logits; do not softmax them first.
+
+**Layman's answer:** Instead of converting a huge number into a rounded percentage and then taking a fragile logarithm, the fused calculation rearranges the same math into safer arithmetic.
+
+**Desi hook:** Add a long grocery bill using sensible subtotals instead of rounding every item to the nearest hundred first.
+
+---
+
+## 10. What happens during a forward pass, and what should be cached for backpropagation?
+
+**Short answer:** The forward pass applies each layer in order to produce logits and loss. Backprop needs relevant inputs and pre-activations from that same pass, such as \(X\), \(Z_1\), and \(A_1\).
+
+**Build the answer:** For a two-layer MLP,
 
 \[
-Z_2=A_1W_2+b_2,\quad \hat Y=g(Z_2)
+Z_1=XW_1+b_1,\quad
+A_1=\phi(Z_1),\quad
+Z_2=A_1W_2+b_2.
 \]
 
-The forward pass only evaluates the current model. It does not update parameters. \(Z\) and \(A\) tensors are cached because the backward pass needs them to evaluate local derivatives.
+\(X\) is needed for \(dW_1\), \(A_1\) for \(dW_2\), and \(Z_1\) for \(\phi'(Z_1)\). Autograd frameworks retain the graph and saved tensors needed by backward. In manual implementations, forgetting or overwriting a cached tensor is a common bug.
 
-### Layman's answer
+**Layman's answer:** To explain the final answer, keep the intermediate workings—not only the last number.
 
-The forward pass builds the answer, and the cache keeps the receipts needed to retrace how it was built.
+**Desi hook:** A maths teacher can award step marks only if the student's intermediate calculations are still visible.
 
 ---
 
-## 4. Why do hidden layers need nonlinear activation functions?
+## 11. What is backpropagation, and how is it different from gradient descent?
 
-### Technical answer
+**Short answer:** Backpropagation efficiently computes gradients using the chain rule; gradient descent or another optimizer uses those gradients to update parameters. One measures sensitivity, the other chooses the movement.
 
-Two affine layers collapse:
+**Build the answer:** Reverse-mode differentiation starts from a scalar loss and propagates vector–Jacobian products backward through the computation graph. Once gradients exist, SGD applies \(\theta\leftarrow\theta-\eta\nabla_\theta L\); momentum, Adam, and AdamW transform or accumulate gradient information differently. The classic description is [Rumelhart, Hinton, and Williams (1986)](https://www.nature.com/articles/323533a0).
+
+**Layman's answer:** Backprop says which knobs caused how much error. The optimizer decides how far and in what manner to turn them.
+
+**Desi hook:** A CA traces which invoice entries caused a mismatch; the business owner then decides the correction policy.
+
+---
+
+## 12. Derive the backpropagation shapes for a two-layer binary MLP.
+
+**Short answer:** Starting from \(dZ_2=(\sigma(Z_2)-Y)/B\), multiply by transposed activations or weights so every gradient matches its parameter. Compute all gradients before updating anything.
+
+**Build the answer:** With
+
+- \(X:[B,D_{\text{in}}]\),
+- \(W_1:[D_{\text{in}},D_h]\),
+- \(A_1,Z_1:[B,D_h]\),
+- \(W_2:[D_h,1]\),
+- \(Z_2,Y:[B,1]\),
+
+the gradients are
 
 \[
-W_2(W_1x+b_1)+b_2=(W_2W_1)x+(W_2b_1+b_2)
+\begin{aligned}
+dZ_2 &= (\sigma(Z_2)-Y)/B && [B,1],\\
+dW_2 &= A_1^\top dZ_2 && [D_h,1],\\
+db_2 &= \sum_B dZ_2 && [1],\\
+dA_1 &= dZ_2W_2^\top && [B,D_h],\\
+dZ_1 &= dA_1\odot\phi'(Z_1) && [B,D_h],\\
+dW_1 &= X^\top dZ_1 && [D_{\text{in}},D_h],\\
+db_1 &= \sum_B dZ_1 && [D_h].
+\end{aligned}
 \]
 
-Therefore, any number of purely affine layers is equivalent to one affine layer. Nonlinear activations prevent this collapse and let the network create nonlinear decision regions.
+The \(1/B\) factor assumes a mean loss. Do not update \(W_2\) before computing \(dA_1\); otherwise backward uses a different parameter snapshot from forward.
 
-Universal approximation is an existence theorem under conditions. It does not guarantee easy training, a compact network, or good generalization.
+**Layman's answer:** Move backward one operation at a time, and make every correction sheet the same size as the knob it corrects.
 
-### Layman's answer
-
-Stacking rulers still draws straight lines; nonlinear activations let the network bend the drawing.
+**Desi hook:** During bill reconciliation, finish tracing every dependent subtotal before editing the original rate card.
 
 ---
 
-## 5. Why can’t one linear neuron solve XOR?
+## 13. What is automatic differentiation, and how would you verify a custom gradient?
 
-### Technical answer
+**Short answer:** Automatic differentiation applies exact chain-rule operations to a recorded computation graph. Verify a custom backward rule on a tiny deterministic problem with a centered finite-difference check.
 
-XOR’s positive points occupy opposite corners of the input square. No single hyperplane separates them from the two negative corners. A nonlinear hidden layer transforms the input into features that an output unit can separate.
-
-Two suitable nonlinear hidden units are sufficient for the four XOR points. If a two-unit model fails, that can be an optimization, initialization, learning-rate, or training-duration problem rather than a capacity proof.
-
-### Layman's answer
-
-XOR cannot be split with one straight cut; the hidden layer reshapes the space before the final cut.
-
----
-
-## 6. Why shouldn’t all hidden weights be initialized to zero?
-
-### Technical answer
-
-Hidden neurons with identical weights produce identical activations and receive identical gradients. They remain copies and waste width. Random weights break this symmetry. Biases may start at zero because distinct weights already distinguish the neurons.
-
-Xavier/Glorot initialization is commonly paired with tanh-like activations. He/Kaiming initialization uses variance near \(2/\text{fan-in}\) for ReLU-family activations.
-
-### Layman's answer
-
-Hidden neurons need different starting viewpoints; otherwise every neuron learns the same feature.
-
----
-
-## 7. Compare sigmoid, tanh, ReLU, and leaky ReLU.
-
-### Technical answer
-
-- **Sigmoid:** range \((0,1)\), useful for binary probabilities, but saturates and is not zero-centered.
-- **Tanh:** range \((-1,1)\), zero-centered, but still saturates.
-- **ReLU:** \(\max(0,z)\), cheap and non-saturating on the positive side, but has zero negative-side gradient.
-- **Leaky ReLU:** keeps a small negative slope, reducing permanently inactive units.
-
-Activation choice affects representation and gradient flow; it is not cosmetic.
-
-### Layman's answer
-
-Sigmoid squeezes, tanh squeezes around zero, ReLU cuts negatives off, and leaky ReLU leaves negatives a small route through.
-
----
-
-## 8. Does ReLU completely solve the vanishing-gradient problem?
-
-### Technical answer
-
-No. Sigmoid contributes to vanishing gradients because its derivative is at most \(0.25\) and approaches zero in saturation. ReLU avoids positive-side saturation because its derivative is 1 for positive inputs.
-
-The complete gradient also contains products of weight matrices and activation gates. Inactive ReLUs have zero derivative, and poor initialization can still shrink or amplify gradients. ReLU reduces one important cause; it does not guarantee gradient preservation.
-
-### Layman's answer
-
-ReLU keeps one signal path open but completely closes another, and the weights between layers can still weaken the message.
-
----
-
-## 9. How do you choose an output activation?
-
-### Technical answer
-
-- Regression: linear output.
-- Binary classification: one sigmoid probability, or preferably one raw logit passed to a fused BCE-with-logits loss.
-- Mutually exclusive multiclass classification: softmax conceptually, usually fused with cross-entropy.
-- Multi-label classification: one independent sigmoid per label.
-
-Hidden activation and output activation solve different problems.
-
-### Layman's answer
-
-Match the output to the answer type: a number, one yes/no, one-of-many, or several independent yes/no decisions.
-
----
-
-## 10. When should you use MSE versus cross-entropy?
-
-### Technical answer
-
-MSE measures squared numeric error and naturally fits regression. Binary cross-entropy matches a Bernoulli target and strongly penalizes confidently wrong probabilities. With sigmoid plus BCE, the derivative with respect to the output logit simplifies to \(p-y\).
-
-MSE is not incapable of classification; a toy XOR network can learn with it. It is usually a weaker statistical and gradient match than cross-entropy. Treating raw class IDs as regression targets is especially wrong because numeric distance between class IDs has no class meaning.
-
-### Layman's answer
-
-MSE asks how far a number was from the target; cross-entropy asks how much probability the model gave the correct class.
-
----
-
-## 11. Explain backpropagation without calling it “magic.”
-
-### Technical answer
-
-Backpropagation is reverse-mode automatic differentiation. It starts with the derivative of the scalar loss and moves backward through the computational graph. At each operation it combines the upstream gradient with the operation’s local derivative. When paths branch, gradient contributions add.
-
-It computes gradients such as \(\partial\mathcal L/\partial W_l\). It does not choose the model or update the weights.
-
-### Layman's answer
-
-Backprop traces the final error backward through every calculation and assigns each earlier value its share of sensitivity.
-
----
-
-## 12. Derive backpropagation for a tanh hidden layer with sigmoid plus BCE output.
-
-### Technical answer
-
-Given:
+**Build the answer:** For scalar parameter \(\theta\),
 
 \[
-Z_1=XW_1+b_1,\quad A_1=\tanh(Z_1)
+g_{\text{num}}
+\approx
+\frac{L(\theta+\varepsilon)-L(\theta-\varepsilon)}{2\varepsilon}.
 \]
 
-\[
-Z_2=A_1W_2+b_2,\quad A_2=\sigma(Z_2)
-\]
+Compare it with the analytic or autograd gradient using a relative error, double precision, and a moderate \(\varepsilon\). Finite differences suffer truncation and floating-point error and cost multiple forward passes per parameter, so they are a test, not a training method. PyTorch provides [`torch.autograd.gradcheck`](https://docs.pytorch.org/docs/stable/generated/torch.autograd.gradcheck.html).
 
-the gradients are:
+**Layman's answer:** Autograd keeps an exact receipt of operations; finite differences nudge one knob slightly and see whether the loss changes by the predicted amount.
 
-\[
-dZ_2=(A_2-Y)/m
-\]
-
-\[
-dW_2=A_1^\top dZ_2,\quad db_2=\sum_i dZ_{2,i}
-\]
-
-\[
-dA_1=dZ_2W_2^\top
-\]
-
-\[
-dZ_1=dA_1\odot(1-A_1^2)
-\]
-
-\[
-dW_1=X^\top dZ_1,\quad db_1=\sum_i dZ_{1,i}
-\]
-
-Every gradient must use the same forward-pass parameter snapshot. Update only after all gradients have been calculated.
-
-### Layman's answer
-
-Start with output error, pass it through the output weights, then through the hidden activation slope, collecting each weight’s gradient on the way.
+**Desi hook:** It is like checking an electricity meter by switching on one known appliance and comparing the measured increase with its rated load.
 
 ---
 
-## 13. What is the difference between a loss, backpropagation, and gradient descent?
+## 14. Why is initialization important, and why do all-zero hidden weights fail?
 
-### Technical answer
+**Short answer:** Initialization sets initial signal and gradient scales and must break symmetry between hidden units. All-zero hidden weights make same-layer neurons receive identical gradients, so they remain clones.
 
-The loss defines what wrong means. Backpropagation computes the gradient of that loss with respect to parameters. Gradient descent or another optimizer uses the gradients to update parameters:
+**Build the answer:** Independent random weights break symmetry; biases may safely start at zero. Xavier/Glorot scaling is a common starting point for linear or tanh-like activations, while He/Kaiming scaling accounts for rectifiers. The goal is not merely “small random values,” but reasonable forward activation and backward gradient variance. See [Glorot and Bengio (2010)](https://proceedings.mlr.press/v9/glorot10a.html) and [He et al. (2015)](https://openaccess.thecvf.com/content_iccv_2015/html/He_Delving_Deep_into_ICCV_2015_paper.html).
 
-\[
-\theta\leftarrow\theta-\eta\nabla_\theta\mathcal L
-\]
+**Layman's answer:** If every team member starts identically and receives identical feedback, they never specialize.
 
-Conflating these hides which part is responsible when training fails.
-
-### Layman's answer
-
-Loss gives the score, backprop gives directions, and the optimizer takes the step.
+**Desi hook:** Giving every fielder the same starting position leaves most of the ground uncovered; different starting positions let roles emerge.
 
 ---
 
-## 14. What happens when the learning rate is too high or too low?
+## 15. What causes vanishing or exploding gradients? Does ReLU solve the problem?
 
-### Technical answer
+**Short answer:** Gradients repeatedly multiply through layer Jacobians. If typical singular values or gates shrink the signal, gradients vanish; if they amplify it, gradients explode. ReLU helps on its positive branch but does not guarantee either problem disappears.
 
-A rate that is too high can overshoot minima, oscillate, diverge, or push sigmoid units into saturation. A rate that is too low may move in the correct direction but take impractically many steps.
+**Build the answer:** The backward chain contains weight matrices, activation derivatives, and possibly normalization or residual paths. Sigmoid and tanh can contribute tiny derivatives in saturated regions. ReLU contributes 1 for positive inputs but 0 for negative inputs, and weight products can still shrink or grow. Diagnose with per-layer gradient norms, activation statistics, zero fractions, and update-to-parameter ratios. Remedies may include appropriate initialization, normalization, residual paths, learning-rate changes, clipping for explosion, and architecture changes.
 
-Scaling the loss or omitting a constant derivative factor also scales the gradient, which changes the effective learning rate.
+**Layman's answer:** Passing a message through many people can make it fade or become exaggerated; a clearer messenger helps but cannot control every handoff.
 
-### Layman's answer
-
-Tiny steps take forever; giant steps jump across the valley.
+**Desi hook:** A rumour moving through a long mohalla chain may become whisper-quiet or masala-amplified even if some neighbours repeat it perfectly.
 
 ---
 
-## 15. Explain full-batch GD, SGD, mini-batch GD, epochs, and iterations.
+## 16. What happens when the learning rate is too high or too low?
 
-### Technical answer
+**Short answer:** Too high causes overshooting, oscillation, divergence, or NaNs; too low makes progress slow and may look flat. The useful range depends on optimizer, batch size, scale, schedule, and model.
 
-Full-batch gradient descent uses all examples per update. Strict SGD uses one example. Mini-batch SGD uses \(B\) examples and balances noisy frequent updates with efficient matrix operations.
+**Build the answer:** The update magnitude is roughly learning rate times the optimizer-transformed gradient. Check the loss curve, gradient norm, parameter norm, and update-to-parameter ratio. A short logarithmic learning-rate sweep is more informative than guessing one decimal. If loss is flat, first verify gradients and parameter changes—an extremely low learning rate is only one possible cause.
 
-An iteration is one parameter update. An epoch is one pass through all \(N\) examples, so iterations per epoch are about \(\lceil N/B\rceil\). When all four XOR examples form one batch, every update is also one epoch.
+**Layman's answer:** Steps that are too large jump past the valley; steps that are too small barely move.
 
-### Layman's answer
-
-A batch is one handful, an iteration learns from that handful, and an epoch finishes the full deck.
+**Desi hook:** Adjusting a scooter handle sharply at speed causes weaving, while microscopic corrections never complete the turn.
 
 ---
 
-## 16. How do SGD, momentum, RMSprop, and Adam differ?
+## 17. Distinguish batch, step, and epoch. Why use mini-batches?
 
-### Technical answer
+**Short answer:** A batch is the data used for one gradient estimate, a step is one parameter update, and an epoch is roughly one pass through the training set. Mini-batches balance gradient noise, memory, and hardware efficiency.
 
-SGD uses the current gradient. Momentum tracks a running direction. RMSprop tracks squared-gradient scale and normalizes parameter steps. Adam combines bias-corrected first- and second-moment estimates.
+**Build the answer:** For \(N\) examples and batch size \(B\), one epoch has approximately \(\lceil N/B\rceil\) steps. Full-batch training gives a less noisy gradient but can be expensive and update infrequently. Single-example updates are noisy and often inefficient on accelerators. Mini-batch size can change optimization and generalization, so comparisons should match examples, steps, or compute—not rely on the word “epoch” alone.
 
-Adam still has a global learning rate and does not guarantee faster convergence or better generalization. A fair optimizer comparison keeps architecture, loss, data order, initialization, and training budget controlled.
+**Layman's answer:** Read a few answer sheets, update your teaching method, then take the next bundle; an epoch means you have seen the whole stack once.
 
-### Layman's answer
-
-SGD follows today’s slope, momentum remembers direction, RMSprop remembers scale, and Adam remembers both.
+**Desi hook:** A chai stall restocks after small waves of customers instead of after every cup or only once at closing time.
 
 ---
 
-## 17. Why do PyTorch training loops call `zero_grad()`, `backward()`, and `step()`?
+## 18. Compare SGD, momentum, Adam, and AdamW.
 
-### Technical answer
+**Short answer:** SGD follows the current gradient; momentum accumulates a velocity; Adam adapts per-parameter updates from first and second gradient moments; AdamW adds decoupled weight decay to Adam-style optimization.
 
-`zero_grad()` clears gradients because PyTorch accumulates into `.grad` by default. `loss.backward()` traverses the recorded graph and computes gradients. `optimizer.step()` reads those gradients and updates parameters.
+**Build the answer:** SGD is a strong, transparent baseline but can zig-zag in narrow valleys. Momentum smooths noisy directions and accelerates consistent movement. Adam often reaches a useful solution quickly and handles differing gradient scales, but its defaults are not universally optimal. AdamW is often preferred when applying weight decay with Adam because decay is separated from the adaptive gradient calculation. Adam is described in [Kingma and Ba (2014)](https://arxiv.org/abs/1412.6980); AdamW in [Loshchilov and Hutter (2017)](https://arxiv.org/abs/1711.05101).
 
-`torch.no_grad()` disables gradient recording for inference. `model.eval()` is separate: it switches train/evaluation behavior for modules such as dropout and batch normalization.
+**Layman's answer:** One walker follows today's slope, one remembers recent direction, and one also adjusts step size separately for each dimension.
 
-### Layman's answer
-
-Erase the old scorecard, calculate today’s corrections, then apply them.
+**Desi hook:** Navigating a crowded bazaar may use the current opening, recent walking momentum, and lane-specific caution; no single strategy wins on every street.
 
 ---
 
-## 18. How do you diagnose underfitting and overfitting?
+## 19. Is L2 regularization the same as weight decay?
 
-### Technical answer
+**Short answer:** They are equivalent for plain SGD under the usual formulation, but generally not for adaptive optimizers. AdamW explicitly decouples weight decay from the gradient update.
 
-Underfitting usually shows poor training and validation performance. Overfitting shows improving training performance while validation performance stalls or worsens.
+**Build the answer:** L2 regularization adds \(\lambda\|\theta\|_2^2\) to the objective, so its derivative enters the gradient before the optimizer's transformation. Weight decay directly shrinks parameters. With SGD, these can yield the same update after matching constants. With coordinate-wise adaptive scaling, the optimizer transforms the L2 gradient, breaking the equivalence. AdamW restores a direct decay step; the distinction is derived in the [AdamW paper](https://arxiv.org/abs/1711.05101).
 
-Underfitting may require more capacity, more training, or an optimization fix. Overfitting mitigations include weight decay, dropout, early stopping, and valid data augmentation. Near-zero training loss by itself is not evidence of overfitting; the held-out gap is.
+**Layman's answer:** One method adds a “large knob” penalty to the score before deciding movement; the other directly turns every knob slightly toward zero.
 
-### Layman's answer
-
-Underfitting never learned the lesson; overfitting memorized the practice sheet.
+**Desi hook:** A bank can account for a fee inside the interest calculation or deduct it separately; identical-looking charges need not produce the same balance under a complex formula.
 
 ---
 
-## 19. Your XOR network is not learning. How do you debug it?
+## 20. What is overfitting, and how would you improve generalization?
 
-### Technical answer
+**Short answer:** Overfitting means the learned function performs much better on training data than on representative unseen data. Diagnose with held-out metrics and slices, then address data, capacity, regularization, or distribution mismatch.
 
-I would check in this order:
+**Build the answer:** Low or even zero training loss alone is not the definition. First audit leakage and split quality. Possible interventions include more representative data, valid augmentation, weight decay, dropout, early stopping, smaller capacity, and better task-aligned evaluation. Dropout randomly removes units during training and must be disabled for evaluation; see [Srivastava et al. (2014)](https://jmlr.org/papers/v15/srivastava14a.html). Strong train and validation scores still do not prove production readiness—check calibration, robustness, latency, drift, and important subgroups.
 
-1. labels, tensor orientation, shapes, and bias broadcasting;
-2. initial logits, probabilities, and loss;
-3. whether the loss derivative matches the declared loss;
-4. gradient existence, magnitude, finiteness, and sign;
-5. whether parameters actually change;
-6. random symmetry-breaking initialization;
-7. learning rate, seed, and number of steps;
-8. agreement with finite-difference gradients;
-9. agreement with the equivalent PyTorch model.
+**Layman's answer:** Memorizing solved questions is not the same as learning the method for a new paper.
 
-I would not infer insufficient capacity from one failed two-hidden-unit run, because two hidden units can represent XOR.
-
-### Layman's answer
-
-Debug in order: data, forward values, gradients, updates, then hyperparameters.
+**Desi hook:** A coaching student who tops the practised worksheet but struggles on an unseen mock has learned the sheet more than the concept.
 
 ---
 
-## 20. How do you verify that a manual backpropagation implementation is correct?
+## 21. Explain the correct PyTorch training-loop order.
 
-### Technical answer
+**Short answer:** Set training mode, clear old gradients, run the forward pass, compute a scalar loss, call `backward()`, and then call `optimizer.step()`.
 
-Use central finite differences on a tiny deterministic network:
+**Build the answer:**
 
-\[
-g_i^{num}=
-\frac{\mathcal L(\theta_i+\epsilon)-\mathcal L(\theta_i-\epsilon)}
-{2\epsilon}
-\]
+```python
+model.train()
+optimizer.zero_grad(set_to_none=True)
+logits = model(x)
+loss = loss_fn(logits, y)
+loss.backward()
+optimizer.step()
+```
 
-Compare \(g^{num}\) with the analytic gradient using relative error. Use double precision, a small network, no dropout, fixed data, and an \(\epsilon\) that is small but not dominated by floating-point cancellation.
+PyTorch accumulates gradients by default, so failing to clear them unintentionally sums across steps. Calling `step` before `backward` uses stale or absent gradients. Detaching logits, converting the loss to a Python number before backward, or placing the forward pass inside `no_grad` breaks the graph. The official [optimization tutorial](https://docs.pytorch.org/tutorials/beginner/basics/optimization_tutorial.html) demonstrates these responsibilities.
 
-Also compare manual predictions, loss, and updates with an autodiff implementation using identical parameters. Compute every analytic gradient before mutating any parameter.
+**Layman's answer:** Erase yesterday's correction marks, solve today's batch, calculate the error, trace responsibility, then change the knobs.
 
-### Layman's answer
-
-Nudge each knob slightly and check that the measured loss change agrees with the derivative your code predicted.
+**Desi hook:** A shop ledger must close the previous day's adjustment before today's entries drive a new stock order.
 
 ---
 
-## Rapid-recall table
+## 22. What is the difference between `model.eval()` and `torch.no_grad()`?
 
-| Prompt | Anchor |
-|---|---|
-| Neuron | Affine transformation plus activation |
-| Bias | Shifts the boundary away from the origin |
-| Linear layers | Collapse without nonlinear activations |
-| XOR | Not linearly separable |
-| Parameter count | Connections plus one bias per destination |
-| Forward pass | Evaluate and cache |
-| Loss | Defines wrong |
-| Backprop | Computes gradients |
-| Optimizer | Applies parameter updates |
-| ReLU | Positive derivative 1, negative derivative 0 |
-| BCE with logits | Stable binary classification pairing |
-| Zero weights | Hidden-unit symmetry |
-| Learning rate | Step size, still required by Adam |
-| Epoch | One pass through the dataset |
-| `zero_grad()` | Gradients accumulate by default |
-| Overfitting | Train improves while validation degrades |
-| Gradient check | Analytic derivative versus finite difference |
+**Short answer:** `model.eval()` changes the behavior of stateful modules such as dropout and batch normalization; `torch.no_grad()` disables gradient recording. Evaluation commonly needs both, but neither implies the other.
 
-## Question-selection and fact-check references
+**Build the answer:** During evaluation:
 
-- [Neural-network interview questions](https://www.coursera.org/articles/neural-network-interview-questions)
-- [ML Interviews: Training neural networks](https://huyenchip.com/ml-interviews-book/contents/8.3-training-neural-networks.html)
-- [Backpropagation from scratch interview prompt](https://prachub.com/interview-questions/implement-and-derive-backprop-from-scratch)
-- [PyTorch autograd mechanics](https://docs.pytorch.org/docs/main/notes/autograd.html)
-- [PyTorch BCEWithLogitsLoss](https://docs.pytorch.org/docs/stable/generated/torch.nn.BCEWithLogitsLoss.html)
-- [Rumelhart, Hinton, and Williams: Back-propagating errors](https://doi.org/10.1038/323533a0)
-- [Glorot and Bengio: Xavier initialization](https://proceedings.mlr.press/v9/glorot10a)
-- [He et al.: Rectifiers and initialization](https://openaccess.thecvf.com/content_iccv_2015/html/He_Delving_Deep_into_ICCV_2015_paper.html)
-- [Kingma and Ba: Adam](https://arxiv.org/abs/1412.6980)
+```python
+model.eval()
+with torch.no_grad():
+    logits = model(x_val)
+```
+
+Dropout stops dropping activations in evaluation mode. Batch normalization uses stored running statistics instead of current-batch statistics. `no_grad` reduces memory and computation when gradients are unnecessary. Conversely, an evaluation-mode model can still build a graph, which is useful for input gradients or interpretability; a training-mode model inside `no_grad` still behaves as training mode for dropout and batch normalization.
+
+**Layman's answer:** One switch changes how the machine behaves; the other stops it from keeping a derivative diary.
+
+**Desi hook:** Closing a classroom for an exam changes student behavior; turning off CCTV recording changes what is stored. They are separate switches.
+
+---
+
+## 23. A network is not learning—or the loss becomes NaN. How do you debug it?
+
+**Short answer:** Inspect data and contracts first, then make the model overfit one tiny fixed batch. If that fails, check logits and loss, graph connectivity, gradients, parameter updates, learning rate, initialization, and the first non-finite tensor.
+
+**Build the answer:** A reliable order is:
+
+1. print raw examples and labels; verify alignment and leakage;
+2. assert shapes, dtypes, ranges, and devices;
+3. verify the task–logit–target–loss contract;
+4. disable augmentation and regularization, then overfit one tiny batch;
+5. inspect `grad is None`, gradient norms, activation statistics, and dead units;
+6. compare parameters before and after `step`;
+7. locate the first NaN/Inf, not only the final loss;
+8. sweep learning rate and revisit initialization;
+9. only after mechanics pass, return to full-data generalization.
+
+A model that cannot memorize a tiny batch usually has a pipeline, graph, update, numerical, or capacity problem. A model that can memorize it but fails validation has moved the investigation toward data and generalization.
+
+**Layman's answer:** First prove the engine can move the car around one small parking lot; only then diagnose highway performance.
+
+**Desi hook:** If a student cannot reproduce five just-solved questions, adding fifty mock papers hides the real issue instead of fixing it.
+
+---
+
+## 24. How would you design a fair ablation?
+
+**Short answer:** Change one factor while holding data, initialization where possible, training budget, and evaluation fixed. Repeat across seeds and report both quality and cost with uncertainty.
+
+**Build the answer:** For comparing two activations, use the same split, preprocessing, architecture, initial weights where shapes permit, batch order, number of examples or optimizer steps, checkpoint-selection rule, and metric. Record time and memory as well as score. Multiple seeds reveal whether a claimed improvement exceeds run-to-run noise. “Same epochs” may not mean same compute when batch size, dataset size, or sequence length differs. State the actual budget and every changed variable.
+
+**Layman's answer:** A fair experiment keeps the test conditions constant so the result can be attributed to the one thing changed.
+
+**Desi hook:** Test two cricket bats with the same batter, bowler, pitch, and number of balls; otherwise the score cannot isolate the bat.
+
+---
+
+## Rapid-fire closing checks
+
+- **Can a deep network without activations beat one affine layer in expressivity?** No.
+- **Does ReLU eliminate vanishing gradients?** No.
+- **Should sigmoid precede `BCEWithLogitsLoss`?** No.
+- **Should softmax precede class-index `CrossEntropyLoss`?** No.
+- **Does zero training loss prove overfitting?** No.
+- **Can a valid autograd result still train the wrong objective?** Yes.
+- **Should weights update midway through manual backprop?** No.
+- **Can two ReLU hidden units represent binary XOR?** Yes.
+- **What is the first high-value training sanity check?** Overfit one tiny fixed batch.
+- **What makes an ablation credible?** One controlled change, repeated evaluation, and an explicit budget.
+
+Return to the [canonical notes](neural-networks-from-scratch-notes.md), practise the equations in the [companion lab](neural-networks-from-scratch-lab.ipynb), or use the [module guide](README.md) to continue.

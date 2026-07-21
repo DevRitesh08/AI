@@ -97,10 +97,19 @@ The original-path table above remains the immutable audit baseline. Current path
 | `HTML/transformers-end-to-end-*` | `05-transformers-end-to-end/transformers-end-to-end-*` | Moved from misleading folder; cross-link repaired. |
 | `what changed since 2017/*` | `06-modern-transformer-upgrades/` | Three canonical files moved; notebook links repaired. |
 | `Training first model/*` | `07-training-first-model/` | Three canonical files moved; notebook links repaired. |
-| Root legacy neural note and six PNGs | Unchanged at repository root | Seven files in the ten-file migration-hold group; reconcile before archive/removal. |
+| Root legacy neural note and six PNGs | Retired from the working tree after Week 02 reconciliation | Useful motivation, numeric example, implementation flow, interview practice, and resources were incorporated in canonical Week 02 artifacts; misleading/unsupported material was excluded. Originals remain recoverable from tag `pre-curriculum-reorg-20260721`. |
 | `Transformers_Text_to_Attention.md`, `Transformers_Self_Attention_Part2.md`, `from_text_to_attention.ipynb` | Unchanged at repository root | Cross-module/unsafe donors; content diff or rebuild required before promotion. |
 
 The empty legacy source folders created by moving canonical files were removed after verifying they contained no files. Pre-existing empty `.agents/` and `docs/` directories were left untouched.
+
+## Week 02 additions and retirements
+
+| Current path or group | State | Validation |
+|---|---|---|
+| `02-neural-networks-from-scratch/VISUAL_RESOURCES.md` | Added canonical visual manifest | All listed relative links resolve. |
+| `02-neural-networks-from-scratch/assets/*.svg` | Six original diagrams added | XML parse, accessibility metadata, `1200×700` view box, and rendered layout checks passed. |
+| Canonical Week 02 notes/Q&A/lab | Rebuilt and complete | 24 Q&As with four answer layers; 14/14 clean-executed code cells; 12/12 final assertions. |
+| Misspelled root neural note and six generic PNGs | Removed after reconciliation | Safety tag verified; no remaining learner-facing references; all high-value unique material retained or replaced. |
 
 ## Phase 1 generated control files
 

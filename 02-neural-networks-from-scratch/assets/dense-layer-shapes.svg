@@ -1,0 +1,70 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="700" viewBox="0 0 1200 700" role="img" aria-labelledby="title desc">
+  <title id="title">Tensor shapes through a dense neural-network layer</title>
+  <desc id="desc">A batch matrix X with shape B by D in multiplies weight matrix W with shape D in by D out. Bias vector b with D out entries broadcasts across all B rows, producing pre-activation Z and activation A, both with shape B by D out.</desc>
+  <defs>
+    <marker id="arrow" markerWidth="10" markerHeight="10" refX="8" refY="5" orient="auto" markerUnits="strokeWidth">
+      <path d="M0,0 L10,5 L0,10 Z" fill="#334155"/>
+    </marker>
+    <style>
+      .heading { font: 700 32px Inter, "Segoe UI", Arial, sans-serif; fill: #17233d; }
+      .sub { font: 400 18px Inter, "Segoe UI", Arial, sans-serif; fill: #52627a; }
+      .label { font: 650 21px Inter, "Segoe UI", Arial, sans-serif; fill: #17233d; }
+      .math { font: 600 24px "Cambria Math", Cambria, serif; fill: #17233d; }
+      .small { font: 500 17px Inter, "Segoe UI", Arial, sans-serif; fill: #52627a; }
+      .arrow { fill: none; stroke: #334155; stroke-width: 3; marker-end: url(#arrow); }
+      .grid { stroke: #93c5fd; stroke-width: 1; }
+    </style>
+  </defs>
+
+  <rect width="1200" height="700" fill="#ffffff"/>
+  <text x="60" y="62" class="heading">Dense layer: follow the contracted and preserved dimensions</text>
+  <text x="60" y="94" class="sub">D_in contracts during matrix multiplication; B and D_out remain in the output.</text>
+
+  <g transform="translate(65 175)">
+    <text x="115" y="-28" text-anchor="middle" class="label">Batch input X</text>
+    <rect x="0" y="0" width="230" height="250" rx="12" fill="#eff6ff" stroke="#2563eb" stroke-width="2.5"/>
+    <path d="M46 0 V250 M92 0 V250 M138 0 V250 M184 0 V250" class="grid"/>
+    <path d="M0 50 H230 M0 100 H230 M0 150 H230 M0 200 H230" class="grid"/>
+    <text x="115" y="286" text-anchor="middle" class="math">[B, D_in]</text>
+    <text x="-18" y="125" text-anchor="middle" transform="rotate(-90 -18 125)" class="small">B rows</text>
+    <text x="115" y="22" text-anchor="middle" class="small">D_in features →</text>
+  </g>
+
+  <text x="330" y="310" class="math">×</text>
+
+  <g transform="translate(390 200)">
+    <text x="125" y="-28" text-anchor="middle" class="label">Weights W</text>
+    <rect x="0" y="0" width="250" height="200" rx="12" fill="#f5f3ff" stroke="#7c3aed" stroke-width="2.5"/>
+    <path d="M50 0 V200 M100 0 V200 M150 0 V200 M200 0 V200" stroke="#c4b5fd" stroke-width="1"/>
+    <path d="M0 40 H250 M0 80 H250 M0 120 H250 M0 160 H250" stroke="#c4b5fd" stroke-width="1"/>
+    <text x="125" y="236" text-anchor="middle" class="math">[D_in, D_out]</text>
+    <text x="125" y="22" text-anchor="middle" class="small">D_out units →</text>
+    <text x="-18" y="100" text-anchor="middle" transform="rotate(-90 -18 100)" class="small">D_in</text>
+  </g>
+
+  <text x="680" y="310" class="math">+</text>
+
+  <g transform="translate(735 240)">
+    <text x="110" y="-28" text-anchor="middle" class="label">Bias b</text>
+    <rect x="0" y="0" width="220" height="82" rx="12" fill="#fff7ed" stroke="#c2410c" stroke-width="2.5"/>
+    <path d="M44 0 V82 M88 0 V82 M132 0 V82 M176 0 V82" stroke="#fdba74" stroke-width="1"/>
+    <text x="110" y="118" text-anchor="middle" class="math">[D_out]</text>
+    <text x="110" y="148" text-anchor="middle" class="small">broadcast across B rows</text>
+  </g>
+
+  <path d="M965 280 H1010" class="arrow"/>
+
+  <g transform="translate(1020 170)">
+    <text x="90" y="-28" text-anchor="middle" class="label">Z, then A</text>
+    <rect x="0" y="0" width="180" height="250" rx="12" fill="#f0fdf4" stroke="#15803d" stroke-width="2.5"/>
+    <path d="M45 0 V250 M90 0 V250 M135 0 V250" stroke="#86efac" stroke-width="1"/>
+    <path d="M0 50 H180 M0 100 H180 M0 150 H180 M0 200 H180" stroke="#86efac" stroke-width="1"/>
+    <text x="90" y="286" text-anchor="middle" class="math">[B, D_out]</text>
+  </g>
+
+  <rect x="150" y="520" width="900" height="105" rx="18" fill="#f8fafc" stroke="#94a3b8" stroke-width="2"/>
+  <text x="600" y="560" text-anchor="middle" class="math">Z = XW + b</text>
+  <text x="600" y="600" text-anchor="middle" class="math">A = φ(Z)</text>
+
+  <text x="600" y="670" text-anchor="middle" class="small">Shape check: [B, D_in] × [D_in, D_out] → [B, D_out]. The activation is elementwise.</text>
+</svg>

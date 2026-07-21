@@ -7,6 +7,7 @@
 - Working branch: `codex/curriculum-audit`
 - Audit base commit: `7b3269f`
 - Current phase: **Phase 3/4 — sequential canonicalization and notebook QA**
+- Current checkpoint: **Weeks 01–02 complete; Orientation is the next active unit**
 - Approval recorded: 2026-07-21
 - Approved build boundary: through `Training first model` only; later syllabus topics remain audit-only backlog.
 - Safety state: Phase 1 originals are preserved by Git history and safety tag `pre-curriculum-reorg-20260721`; the active canonical copies are now being repaired one week at a time.

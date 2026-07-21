@@ -10,7 +10,7 @@ The active build deliberately stops after **Week 07 — Training First Model**. 
 |---:|---|---|---|
 | 00 | [AI history and foundations](00-orientation-ai-history/README.md) | Place neural networks and Transformers in the wider AI timeline | Editorial QA pending |
 | 01 | [Tensors and PyTorch](01-tensors-and-pytorch/README.md) | Track shapes, storage, devices, operations, and autograd | Complete |
-| 02 | [Neural networks from scratch](02-neural-networks-from-scratch/README.md) | Derive the forward pass, loss, backpropagation, and optimization | Critical notebook fixes pending |
+| 02 | [Neural networks from scratch](02-neural-networks-from-scratch/README.md) | Derive the forward pass, loss, backpropagation, and optimization | Complete |
 | 03 | [Text representations to attention](03-text-representations-to-attention/README.md) | Connect tokenization, embeddings, and position information | Canonical rebuild pending |
 | 04 | [Self-attention from scratch](04-self-attention-from-scratch/README.md) | Implement Q/K/V, masking, and multi-head attention | Notebook QA pending |
 | 05 | [Transformers end to end](05-transformers-end-to-end/README.md) | Follow the complete path from tokens to autoregressive generation | Canonical prose selected; QA pending |

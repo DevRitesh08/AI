@@ -1,0 +1,87 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="700" viewBox="0 0 1200 700" role="img" aria-labelledby="title desc">
+  <title id="title">A correct mini-batch neural-network training loop</title>
+  <desc id="desc">Each iteration loads a mini-batch, clears old gradients, computes predictions, reduces example losses to a scalar, backpropagates parameter gradients, and performs one optimizer update. A separate evaluation branch computes validation loss without gradients or parameter updates.</desc>
+  <defs>
+    <marker id="arrow" markerWidth="10" markerHeight="10" refX="8" refY="5" orient="auto" markerUnits="strokeWidth">
+      <path d="M0,0 L10,5 L0,10 Z" fill="#334155"/>
+    </marker>
+    <marker id="loopArrow" markerWidth="10" markerHeight="10" refX="8" refY="5" orient="auto" markerUnits="strokeWidth">
+      <path d="M0,0 L10,5 L0,10 Z" fill="#2563eb"/>
+    </marker>
+    <style>
+      .heading { font: 700 32px Inter, "Segoe UI", Arial, sans-serif; fill: #17233d; }
+      .sub { font: 400 18px Inter, "Segoe UI", Arial, sans-serif; fill: #52627a; }
+      .label { font: 650 19px Inter, "Segoe UI", Arial, sans-serif; fill: #17233d; }
+      .math { font: 600 19px "Cambria Math", Cambria, serif; fill: #17233d; }
+      .small { font: 500 15px Inter, "Segoe UI", Arial, sans-serif; fill: #52627a; }
+      .arrow { fill: none; stroke: #334155; stroke-width: 2.8; marker-end: url(#arrow); }
+      .loop { fill: none; stroke: #2563eb; stroke-width: 3.2; marker-end: url(#loopArrow); }
+    </style>
+  </defs>
+
+  <rect width="1200" height="700" fill="#ffffff"/>
+  <text x="60" y="62" class="heading">One training iteration: calculate, differentiate, update</text>
+  <text x="60" y="94" class="sub">Gradients accumulate by default, so clearing or intentionally accumulating them is an explicit step.</text>
+
+  <g transform="translate(40 170)">
+    <rect x="0" y="0" width="155" height="125" rx="16" fill="#eff6ff" stroke="#2563eb" stroke-width="2.5"/>
+    <text x="78" y="34" text-anchor="middle" class="label">1. Mini-batch</text>
+    <text x="78" y="70" text-anchor="middle" class="math">X [B,D_in]</text>
+    <text x="78" y="98" text-anchor="middle" class="math">y [B,D_out]</text>
+
+    <path d="M155 63 H192" class="arrow"/>
+
+    <rect x="202" y="0" width="155" height="125" rx="16" fill="#f8fafc" stroke="#64748b" stroke-width="2.5"/>
+    <text x="280" y="34" text-anchor="middle" class="label">2. Clear grads</text>
+    <text x="280" y="70" text-anchor="middle" class="math">θ.grad ← 0</text>
+    <text x="280" y="99" text-anchor="middle" class="small">before backward</text>
+
+    <path d="M357 63 H394" class="arrow"/>
+
+    <rect x="404" y="0" width="155" height="125" rx="16" fill="#f0fdf4" stroke="#15803d" stroke-width="2.5"/>
+    <text x="482" y="34" text-anchor="middle" class="label">3. Forward</text>
+    <text x="482" y="70" text-anchor="middle" class="math">A = f_θ(X)</text>
+    <text x="482" y="99" text-anchor="middle" class="small">[B,D_out]</text>
+
+    <path d="M559 63 H596" class="arrow"/>
+
+    <rect x="606" y="0" width="155" height="125" rx="16" fill="#fff7ed" stroke="#c2410c" stroke-width="2.5"/>
+    <text x="684" y="34" text-anchor="middle" class="label">4. Scalar loss</text>
+    <text x="684" y="70" text-anchor="middle" class="math">L = mean ℓ(A,y)</text>
+    <text x="684" y="99" text-anchor="middle" class="small">one scalar objective</text>
+
+    <path d="M761 63 H798" class="arrow"/>
+
+    <rect x="808" y="0" width="155" height="125" rx="16" fill="#fef2f2" stroke="#b91c1c" stroke-width="2.5"/>
+    <text x="886" y="34" text-anchor="middle" class="label">5. Backward</text>
+    <text x="886" y="70" text-anchor="middle" class="math">θ.grad ← ∇_θL</text>
+    <text x="886" y="99" text-anchor="middle" class="small">reverse-mode autodiff</text>
+
+    <path d="M963 63 H1000" class="arrow"/>
+
+    <rect x="1010" y="0" width="150" height="125" rx="16" fill="#f5f3ff" stroke="#7c3aed" stroke-width="2.5"/>
+    <text x="1085" y="34" text-anchor="middle" class="label">6. Update</text>
+    <text x="1085" y="70" text-anchor="middle" class="math">θ ← opt(θ,grad)</text>
+    <text x="1085" y="99" text-anchor="middle" class="small">one optimizer step</text>
+
+    <path d="M1085 125 V175 C1085 220 78 220 78 135" class="loop"/>
+    <text x="580" y="250" text-anchor="middle" class="small" fill="#2563eb">next mini-batch; repeat for the remaining iterations</text>
+  </g>
+
+  <rect x="75" y="455" width="650" height="150" rx="18" fill="#f8fafc" stroke="#94a3b8" stroke-width="2"/>
+  <text x="105" y="493" class="label">PyTorch operation order</text>
+  <text x="105" y="530" class="math">optimizer.zero_grad()</text>
+  <text x="325" y="530" class="math">A = model(X)</text>
+  <text x="500" y="530" class="math">L = loss_fn(A,y)</text>
+  <text x="105" y="570" class="math">L.backward()</text>
+  <text x="325" y="570" class="math">optimizer.step()</text>
+  <text x="500" y="570" class="small">Do not update before gradients exist.</text>
+
+  <rect x="765" y="455" width="365" height="150" rx="18" fill="#ecfeff" stroke="#0891b2" stroke-width="2.5"/>
+  <text x="795" y="493" class="label">Validation is a separate branch</text>
+  <text x="795" y="530" class="math">model.eval(); no_grad()</text>
+  <text x="795" y="566" class="small">Compute validation metrics.</text>
+  <text x="795" y="590" class="small">No backward pass. No optimizer step.</text>
+
+  <text x="600" y="670" text-anchor="middle" class="small">An epoch is one pass through the training set; an iteration is one mini-batch update.</text>
+</svg>

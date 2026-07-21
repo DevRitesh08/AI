@@ -72,6 +72,38 @@ Pass. The canonical notes, 18-question interview guide, visual manifest, localiz
 - The external backpropagation SVG was localized unmodified under CC BY 4.0; its 275,350-byte size and SHA-1 `b4a2bddfcbc307d8140f621cc4a8fbadd073040e` match the source metadata.
 - Notebook execution emitted only Windows/Jupyter event-loop and unencrypted-local-ZMQ warnings; these were environment warnings, not notebook failures.
 
+## Week 02 completion QA — Neural Networks from Scratch
+
+### Result
+
+Pass. The canonical notes, 24-question interview guide, six original SVGs, visual manifest, and rebuilt notebook satisfy the Week 02 completion gates. The critical derivative, stale-parameter, XOR-capacity, bounded-loss, fused-loss, and uncontrolled-comparison defects from the audit are resolved.
+
+### Environment and execution evidence
+
+- Reused `F:\CODES\AI_Complete\ai-env`; no install, download, dataset, checkpoint, or repository-local environment was created.
+- Python 3.12.10; NumPy 2.4.4; PyTorch 2.6.0+cu124 on intentional CPU; Matplotlib 3.11.0; IPython 9.14.1; ipykernel 7.3.0; nbconvert 7.17.1; nbformat 5.10.4.
+- Clean execution completed in 16.6 seconds wall time and 5.49 seconds inside the kernel.
+- Notebook has 24 unique cell IDs, 14 sequentially executed code cells, zero error outputs, zero saved warning streams, three useful plots, and 12/12 final checks marked `PASS`.
+- Centered finite-difference maximum error: `3.657e-11`.
+- NumPy/PyTorch logits and loss difference: `0`; largest gradient difference: `1.735e-18`.
+- Full-batch versus accumulated-microbatch maximum gradient difference: `6.939e-18`; the double-backward and reset behaviors were also asserted.
+- Both deterministic NumPy and PyTorch training reached 100% XOR accuracy.
+
+### Prose, interview, and visual evidence
+
+- Notes now include a worked rent calculation, affine-collapse derivation, explicit two-ReLU XOR proof, task/logit/target/loss contracts, complete shaped backpropagation, snapshot rule, stable NumPy implementation, optimization, initialization, generalization, tiny-batch debugging, and fair ablations.
+- The 24 interview questions each contain a short answer, technical build, layman's answer, and selective desi hook.
+- All six SVGs parse as XML, include accessibility metadata, use `1200×700` view boxes, and were rendered for layout inspection. One return-label overlap was found and corrected before completion.
+- The canonical NumPy code block was executed separately in the shared environment without error.
+
+### Legacy reconciliation
+
+- The misspelled root note's useful motivation, numeric prediction example, implementation flow, interview practice, and resource links were retained or replaced in canonical Week 02 material.
+- Unsupported proprietary-model claims, misleading absolutes, malformed markup, and redundant prose were intentionally not carried forward.
+- Six untrusted/misleading generic PNGs were replaced by original semantic diagrams and removed with the superseded note after verifying no other learner file referenced them.
+- The originals remain recoverable from Git tag `pre-curriculum-reorg-20260721`.
+- Remaining root Transformer donors were verified unchanged against audited base `7b3269f`.
+
 ## Critical and high-priority notebook findings
 
 ### `from_text_to_attention.ipynb` — critical
@@ -98,7 +130,7 @@ Disposition: do not patch superficially. Compare its useful learning sequence wi
 - A BCE-with-logits training path would be a clearer and more numerically stable binary-classification baseline.
 - Global weights and execution-order assumptions make partial reruns unsafe.
 
-Disposition: preserve the teaching goal but correct equations, update order, experimental controls, state management, and tests before execution.
+Disposition: **resolved in the Week 02 rebuild.** Equations, update order, capacity claims, fused-loss path, experimental controls, state management, gradient checks, framework parity, and clean execution now pass.
 
 ### Other notebook findings
 
@@ -148,6 +180,8 @@ Notebook-format observation: five of six notebooks use nbformat 4.5 but lack cel
 - `image-4.png` is not validly referenced anywhere and is probably the intended target of that malformed construct.
 - Directory moves will invalidate some currently valid paths unless links are updated and rechecked in the same change.
 
+Week 02 resolution: the malformed legacy note and its six-image bundle were retired after canonical reconciliation; all current syntactically valid local links resolve.
+
 ### External URLs
 
 - 76 substantive URLs were extracted, excluding one intentional `example.com` demo URL.
@@ -168,6 +202,8 @@ All six local PNGs are unique and readable as image files, but none has a docume
 | `image-5.png` | Biased neuron | Cluttered/generative artifacts and unknown provenance | High replacement |
 | `image-6.png` | Backpropagation | Oversimplified and unknown provenance | Medium replacement |
 | `image.png` | Network/neuron overview | Generic, overlaps other visuals, unknown provenance | Medium replacement |
+
+Week 02 resolution: all six legacy PNGs were replaced by original, accessible, semantically named SVGs, visually checked, and removed from the working tree after the safety tag was verified.
 
 There are conceptual duplicate groups for neuron diagrams and training/backprop diagrams. Canonical modules should use fewer, purpose-built originals with semantic filenames.
 

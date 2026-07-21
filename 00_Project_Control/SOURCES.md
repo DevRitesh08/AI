@@ -74,8 +74,30 @@ Sources below were opened directly and selected claim by claim during module wor
 | Deep Learning Interviews | <https://arxiv.org/abs/2201.00650> | Open interview-preparation book/paper | Week 01 — question selection | Cross-checks foundational deep-learning and implementation question coverage. | 2026-07-21 |
 | Back Propagation Example | <https://commons.wikimedia.org/wiki/File:Back_Propagation_Example.svg> | Licensed external visual | Week 01 — autograd visual | Separates forward evaluation from reverse derivative paths. Authors: Andreas Maier, Christopher Syben, Tobias Lasser, Christian Riess. CC BY 4.0; unmodified local copy; SHA-1 verified. | 2026-07-21 |
 
+### Week 02 — Neural Networks from Scratch
+
+| Title | URL | Source type | Relevant topic/week | Why used | Accessed |
+|---|---|---|---|---|---|
+| Learning representations by back-propagating errors | <https://www.nature.com/articles/323533a0> | Primary research paper | Week 02 — backpropagation | Historical primary description of learning internal representations by propagating error derivatives. | 2026-07-21 |
+| Understanding the difficulty of training deep feedforward neural networks | <https://proceedings.mlr.press/v9/glorot10a.html> | Primary research paper | Week 02 — initialization/gradient scale | Supports Xavier/Glorot initialization and saturation/gradient-scale discussion. | 2026-07-21 |
+| Delving Deep into Rectifiers | <https://openaccess.thecvf.com/content_iccv_2015/html/He_Delving_Deep_into_ICCV_2015_paper.html> | Primary research paper | Week 02 — ReLU initialization | Supports Kaiming/He initialization for rectifier networks. | 2026-07-21 |
+| Adam: A Method for Stochastic Optimization | <https://arxiv.org/abs/1412.6980> | Primary research paper | Week 02 — optimization | Defines Adam's adaptive first/second-moment update. | 2026-07-21 |
+| Decoupled Weight Decay Regularization | <https://arxiv.org/abs/1711.05101> | Primary research paper | Week 02 — AdamW/regularization | Supports the distinction between adaptive-optimizer L2 penalties and decoupled weight decay. | 2026-07-21 |
+| Dropout: A Simple Way to Prevent Neural Networks from Overfitting | <https://jmlr.org/papers/v15/srivastava14a.html> | Primary research paper | Week 02 — generalization | Supports dropout's training-time stochastic masking and evaluation distinction. | 2026-07-21 |
+| Batch Normalization | <https://proceedings.mlr.press/v37/ioffe15.html> | Primary research paper | Week 02 — train/eval behavior | Supports mini-batch/running-statistic behavior; notes qualify the original explanatory story. | 2026-07-21 |
+| `BCEWithLogitsLoss` | <https://docs.pytorch.org/docs/stable/generated/torch.nn.BCEWithLogitsLoss.html> | Official PyTorch documentation | Week 02 — stable binary loss | Verifies the fused sigmoid/BCE contract and log-sum-exp stability. | 2026-07-21 |
+| `CrossEntropyLoss` | <https://docs.pytorch.org/docs/stable/generated/torch.nn.CrossEntropyLoss.html> | Official PyTorch documentation | Week 02 — multiclass loss | Verifies raw-logit and class-index target contracts. | 2026-07-21 |
+| `torch.autograd.gradcheck` | <https://docs.pytorch.org/docs/stable/generated/torch.autograd.gradcheck.html> | Official PyTorch documentation | Week 02 — gradient verification | Supports centered numerical checks and double-precision expectations. | 2026-07-21 |
+| Optimizing Model Parameters | <https://docs.pytorch.org/tutorials/beginner/basics/optimization_tutorial.html> | Official PyTorch tutorial | Week 02 — training loop | Supports gradient clearing, backward, and optimizer-step responsibilities. | 2026-07-21 |
+| Representing XOR with a feed-forward network | <https://www.cs.toronto.edu/~axgao/cs486686_s19/slides/act06_neural_network_sol.pdf> | University exercise/solution | Week 02 — XOR capacity | Independent verification that two hidden units can represent XOR; canonical notes use an original constructive proof. | 2026-07-21 |
+| CS231n Neural Networks, Part 1 | <https://cs231n.github.io/neural-networks-1/> | University notes | Week 02 — supplementary intuition | Concise supplementary treatment of affine units, activations, architecture, and representational power. | 2026-07-21 |
+| 3Blue1Brown — Neural networks | <https://www.3blue1brown.com/topics/neural-networks> | Reputable visual explanation | Week 02 — further learning | Optional geometric and backpropagation intuition; no external visual was copied. | 2026-07-21 |
+| Neural Networks and Deep Learning | <http://neuralnetworksanddeeplearning.com/> | Open educational book | Week 02 — further learning | Optional derivation-led reinforcement; not used as sole authority for claims. | 2026-07-21 |
+| TensorFlow Playground | <https://playground.tensorflow.org/> | Interactive educational tool | Week 02 — further learning | Lets learners inspect hidden features and decision boundaries interactively. | 2026-07-21 |
+
 | Module | Primary sources selected | Official docs selected | Secondary intuition | Visual/license record | Review status |
 |---|---|---|---|---|---|
 | Week 01 — Tensors and PyTorch | Attention Is All You Need; Deep Learning Interviews | PyTorch tensor attributes, views, broadcasting, autograd, modules, reproducibility, numerical accuracy | ML Interviews methodology; Annotated Transformer and MicroGPT listed only as optional intuition | One external SVG: CC BY 4.0, creators/source/access/hash recorded; remaining visuals original | Complete |
-| Orientation and Weeks 02–07 | Pending per sequential module pass | Pending | Pending | Pending | Not started or in progress |
+| Week 02 — Neural Networks from Scratch | Backpropagation, Glorot, He, Adam, AdamW, Dropout, BatchNorm | PyTorch losses, autograd/gradcheck, Linear, optimization loop | Toronto XOR exercise; CS231n; Nielsen; 3Blue1Brown; TensorFlow Playground | Six original accessible SVGs and three notebook plots; no external image reused | Complete |
+| Orientation and Weeks 03–07 | Pending per sequential module pass | Pending | Pending | Pending | Not started or in progress |
 | Later syllabus and Projects 01–04 | Outside approved authoring scope | Outside approved authoring scope | Outside approved authoring scope | Outside approved authoring scope | Audit-only backlog |

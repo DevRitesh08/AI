@@ -6,12 +6,12 @@
 |---|---|
 | Active phase | Phase 3/4 — sequential canonicalization and notebook QA |
 | Phase status | Approved and in progress |
-| Active teaching module | Week 02 — Neural Networks from Scratch |
+| Active teaching module | Orientation — AI History and Foundations |
 | Working branch | `codex/curriculum-audit` |
 | Audited base commit | `7b3269f` |
 | Original content modified in Phase 1 | No |
 | Approved build boundary | Orientation through Week 07 `Training first model`; later topics are audit-only backlog |
-| Next authorized action | Reconcile and repair Week 02 prose, visuals, and notebook; then run its full QA gate |
+| Next authorized action | Re-audit and repair the Orientation pair, verify historical claims and visuals, then run its completion gate |
 
 ## Phase 1 checklist
 
@@ -35,10 +35,10 @@ This percentage covers the audit only. It is not a claim that the curriculum has
 
 | Deliverable group | Complete | Total | Percentage |
 |---|---:|---:|---:|
-| Active teaching units, including orientation | 1 | 8 | 12.5% |
+| Active teaching units, including orientation | 2 | 8 | 25% |
 | Later syllabus modules/projects authorized for authoring | 0 | 0 | Not in scope |
 
-Week 01 is complete. Existing material in the remaining units remains “QA pending” until its own canonical/source/visual/runtime gates pass.
+Weeks 01 and 02 are complete. Existing material in the remaining units remains “QA pending” until its own canonical/source/visual/runtime gates pass.
 
 ## Completed actions
 
@@ -53,31 +53,32 @@ Week 01 is complete. Existing material in the remaining units remains “QA pend
 - Created the required persistent project-control documents.
 - Created and verified Git safety tag `pre-curriculum-reorg-20260721` at the pre-reorganization state.
 - Created the root roadmap and only the approved Orientation–Week 07 module structure.
-- Moved canonical candidates with Git history; unsafe legacy donors remain untouched at the root.
+- Moved canonical candidates with Git history. Cross-module Transformer donors remain untouched at the root; the neural legacy bundle was retired only after Week 02 reconciliation.
 - Repaired relative links affected by notebook renames and the Week 05 → Week 06 cross-link.
 - Rebuilt Week 01 notes around the tensor contract, storage semantics, shape operations, broadcasting, dtype/device rules, autograd, module state, and reproducibility.
 - Expanded Week 01 to 18 answered interview questions with technical and layman's explanations.
 - Rebuilt and clean-executed the Week 01 lab in the existing shared `F:\CODES\AI_Complete\ai-env` environment; all 14 code cells and the final verification passed.
 - Localized and checksum-verified the CC BY 4.0 backpropagation SVG and documented every Week 01 visual.
+- Rebuilt Week 02 notes, 24-question interview guide, and lab around affine layers, nonlinear capacity, XOR, stable loss contracts, shape-aware backpropagation, initialization, optimization, generalization, and fair debugging experiments.
+- Clean-executed Week 02 in the existing shared environment: 14/14 code cells, 12/12 final checks, 100% NumPy/PyTorch XOR accuracy, and exact logits/loss parity.
+- Added and visually rendered six original accessible Week 02 SVGs.
+- Retired the reconciled misspelled neural note and six untrusted root PNGs; they remain recoverable from the safety tag.
 
 ## Known failures and limitations discovered
 
 - `from_text_to_attention.ipynb` contains three Python syntax errors and a saved `NameError`; it is not runnable as delivered.
-- `02-neural-networks-from-scratch/neural-networks-from-scratch-lab.ipynb` contains mathematical and backpropagation-order correctness issues.
 - The repository has no standalone dependency manifest, but the user-provided shared `F:\CODES\AI_Complete\ai-env` environment is available and verified; do not create another virtual environment.
-- Four remaining notebooks lack cell IDs and/or clean-run evidence; Week 01 now has acceptable clean execution evidence.
-- One legacy Markdown image reference is malformed, and `image-4.png` is orphaned.
-- Local PNGs lack adequate provenance/license metadata; several are misleading, blurry, or redundant.
+- Three active-scope notebooks plus the broken root donor still lack clean-run evidence; Weeks 01 and 02 now have acceptable execution records.
 - Twenty arXiv URL checks were inconclusive because of local TLS certificate verification, and one DataInterview check was rate-limited.
 - The meaning of “DSA” and the scope of “advanced topics” remain unresolved.
 
 ## Exact next actions
 
-1. Commit the completed Week 01 content, visual, runtime, and control evidence.
-2. Re-audit Week 02 against the canonical and legacy neural-network material.
-3. Correct the Week 02 backpropagation math, update order, XOR claims, loss pairing, and experiment design.
-4. Replace untrusted legacy slide images with original semantic visuals while retaining the originals until reconciliation is proven complete.
-5. Execute Week 02 with the existing shared environment and record its QA evidence.
+1. Commit the completed Week 02 content, visual, runtime, and legacy-reconciliation evidence.
+2. Re-read the required control files and re-audit Orientation before editing.
+3. Correct chronology, distinguish symbolic/statistical/neural branches, and source historical claims conservatively.
+4. Strengthen Orientation interview preparation and visuals without expanding later modules early.
+5. Run the Orientation link/source/content gate, then perform the required three-unit cross-week consistency audit.
 
 ## Stop condition
 
