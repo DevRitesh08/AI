@@ -234,7 +234,7 @@ This pre-norm diagram shows how information survives depth. Residual paths provi
 
 Think of an apartment society meeting. Attention is residents exchanging relevant information. The FFN is each resident privately processing what they heard. The residual connection keeps their original notes so useful information is not erased at every meeting.
 
-Modern decoder-only models often use pre-norm, RMSNorm, RoPE, gated FFNs, and GQA. See [modern Transformer upgrades](../what%20changed%20since%202017/modern-transformer-upgrades-notes.md).
+Modern decoder-only models often use pre-norm, RMSNorm, RoPE, gated FFNs, and GQA. See [modern Transformer upgrades](../06-modern-transformer-upgrades/modern-transformer-upgrades-notes.md).
 
 ---
 

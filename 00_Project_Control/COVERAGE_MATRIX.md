@@ -10,20 +10,20 @@ The user approved work only through the existing `Training first model` material
 
 | Active week | Topic | Source material |
 |---:|---|---|
-| 00 | AI history and foundations | `AI_Fundamentals*` |
-| 01 | Tensors and PyTorch foundations | `Intro. to Tensors/*` |
+| 00 | AI history and foundations | `00-orientation-ai-history/ai-history-and-foundations-*` |
+| 01 | Tensors and PyTorch foundations | `01-tensors-and-pytorch/tensors-and-pytorch-*` |
 | 02 | Neural networks from scratch | Canonical neural pair, legacy neural note, neural notebook, local visuals |
 | 03 | Text representations to attention | `from_text_to_attention.ipynb` plus corrected Transformer foundations |
-| 04 | Self-attention from scratch | `self_attention_from_scratch.ipynb` plus reconciled prose |
-| 05 | Transformers end to end | `HTML/transformers-end-to-end-*` plus corrected unique legacy material |
-| 06 | Modern Transformer upgrades | `what changed since 2017/*` |
-| 07 | Training first model | `Training first model/*` |
+| 04 | Self-attention from scratch | `04-self-attention-from-scratch/self-attention-from-scratch-lab.ipynb` plus reconciled prose |
+| 05 | Transformers end to end | `05-transformers-end-to-end/transformers-end-to-end-*` plus corrected unique legacy material |
+| 06 | Modern Transformer upgrades | `06-modern-transformer-upgrades/modern-transformer-upgrades-*` |
+| 07 | Training first model | `07-training-first-model/small-modern-llm-training-*` |
 
 Everything after that semantic boundary is **audit-only backlog**. No later module, project, or empty folder will be created without explicit future authorization. Optional RNN/CNN material also remains backlog rather than being auto-authored in this pass.
 
 | Topic | Module | Existing material | Missing or weak coverage | Quality now | Code state | Visual state | Status |
 |---|---:|---|---|---|---|---|---|
-| What AI is; symbolic AI → ML → DL → Transformers | Orientation | `AI_Fundamentals.md`; interview guide | Repair ordering; nuance the historical narrative; distinguish important branches and present-day AI engineering | Medium–high | Small conceptual snippets only | Some Mermaid, but consistency/source pass needed | Strong existing; QA pending |
+| What AI is; symbolic AI → ML → DL → Transformers | Orientation | Current canonical orientation pair | Repair ordering; nuance the historical narrative; distinguish important branches and present-day AI engineering | Medium–high | Small conceptual snippets only | Some Mermaid, but consistency/source pass needed | Strong existing; QA pending |
 | Backpropagation and NLP history | Orientation | Fundamentals plus neural/Transformer materials | Coherent timeline; precise bridge from statistical NLP and representation learning to attention | Medium | Scattered demonstrations | Scattered visuals | Partial |
 | Tensors, shapes, broadcasting, autograd, PyTorch basics | 01 | Tensor notes/Q&A/notebook | `view` vs `reshape`, dtype/device, detach/inference, clean execution | High static base | Static syntax clean; not executed | One remote visual plus text explanations | Strong existing; QA pending |
 | Neuron, layers, activations, forward pass | 01 | Canonical neural notes/Q&A/notebook; legacy note; local images | Consolidation, shape discipline, better original diagrams | High canonical prose; mixed overall | Notebook has global-state/order risks | Six legacy images, several misleading or redundant | Partial; critical fixes pending |
@@ -34,7 +34,7 @@ Everything after that semantic boundary is **audit-only backlog**. No later modu
 | Convolution intuition and CNN fundamentals | 03 optional | Minimal AlexNet/history mentions | Kernels, stride, padding, receptive field, channels, pooling, code | Low | No dedicated code | No dedicated visual | Missing as a module |
 | CNN engineering and modern relevance | 03 optional | Almost none | Transfer learning, vision backbones, inductive bias, compute trade-offs, interview cases | Low | No lab | No visual | Missing as a module |
 | Tokenization and embeddings as attention inputs | 04 | Older Transformer prose; broken text-to-attention notebook; end-to-end notes | Correct categorical claims; distinguish byte/character/subword behavior; safe examples | Mixed | One broken notebook; unsafe allocations/network install | Some sourced/Mermaid content | Partial; critical notebook fixes |
-| Scaled dot-product self-attention | 04 | End-to-end prose; `self_attention_from_scratch.ipynb`; older notes | Tight derivation, scaling explanation, batch-aware implementation, numerical checks | Medium–high base | Static syntax clean; not executed | Useful diagrams exist; require consistency pass | Strong existing; QA pending |
+| Scaled dot-product self-attention | 04 | End-to-end prose; current Week 04 lab; older root notes | Tight derivation, scaling explanation, batch-aware implementation, numerical checks | Medium–high base | Static syntax clean; not executed | Useful diagrams exist; require consistency pass | Strong existing; QA pending |
 | Causal and padding masks | 04 | Prose coverage | Mask-before-softmax implementation, failure demonstration, broadcasting shapes | Medium | Missing in simple-attention lab | Needs focused original diagram | Partial |
 | Multi-head attention, residuals, normalization | 04 | Transformer notes and component lab | PyTorch parity in simple lab; end-to-end block assembly; pre/post-norm comparison | Medium–high | Partial implementations; no execution proof | Several diagrams | Partial |
 | Vanilla Transformer end to end | 05 | End-to-end notes/Q&A; two older notes | Reconcile errors/duplicates; connect all notebooks; encoder/decoder distinctions | High canonical base; mixed legacy | MHA-only skeleton is presented near GQA discussion | Strong visual base, some remote dependencies | Strong existing; QA pending |

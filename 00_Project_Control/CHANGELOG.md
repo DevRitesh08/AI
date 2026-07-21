@@ -2,6 +2,44 @@
 
 This file records repository-changing work performed by the curriculum rebuild. Read-only audit observations belong in `QA_REPORT.md`; future content changes should name exact files and validation performed.
 
+## 2026-07-21 21:20:21 +05:30 — Approved bounded structural migration
+
+### Added
+
+- Added the root `README.md` with prerequisites, active Orientation–Week 07 roadmap, environment status, project-control navigation, and the hard stopping boundary.
+- Added a focused `README.md` to each active module from `00-orientation-ai-history/` through `07-training-first-model/`.
+- Created annotated Git safety tag `pre-curriculum-reorg-20260721` at audited base commit `7b3269f` before moving files.
+
+### Moved and renamed
+
+- `AI_Fundamentals*` → `00-orientation-ai-history/ai-history-and-foundations-*`.
+- `Intro. to Tensors/*` → `01-tensors-and-pytorch/tensors-and-pytorch-*`.
+- Canonical neural pair and notebook → `02-neural-networks-from-scratch/`.
+- `self_attention_from_scratch.ipynb` → `04-self-attention-from-scratch/self-attention-from-scratch-lab.ipynb`.
+- `HTML/transformers-end-to-end-*` → `05-transformers-end-to-end/`.
+- `what changed since 2017/*` → `06-modern-transformer-upgrades/`, with the notebook normalized to `*-lab.ipynb`.
+- `Training first model/*` → `07-training-first-model/`, with the notebook normalized to `*-lab.ipynb`.
+
+### Deliberately held unchanged
+
+- Kept the misspelled legacy neural note, six root PNGs, two older Transformer notes, and the broken text-to-attention notebook at their original root paths.
+- Did not create folders or content beyond Week 07.
+- Did not create optional RNN/CNN material or later projects.
+
+### Link and control updates
+
+- Repaired notebook links affected by canonical notebook renames.
+- Repaired the Week 05 end-to-end notes link to Week 06 modern upgrades.
+- Updated master plan, inventory, coverage, progress, and QA records to distinguish original and current paths.
+
+### Validation
+
+- Verified the Git safety tag before migration.
+- Verified all active module directories contain real files and that no later module directory exists.
+- Verified every syntactically valid relative Markdown link resolves.
+- Verified all ten migration-hold files are unchanged from base commit `7b3269f`.
+- Removed only seven verified-empty migration directories; pre-existing empty directories were left untouched.
+
 ## 2026-07-21 20:40:30 +05:30 — Phase 1 control layer
 
 ### Added

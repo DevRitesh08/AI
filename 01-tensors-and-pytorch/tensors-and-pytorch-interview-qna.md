@@ -4,7 +4,7 @@ Use this guide for spoken practice. Answer each question in 30–60 seconds, the
 
 The question set is curated from recurring deep-learning and framework themes in the [Machine Learning Interviews Book](https://huyenchip.com/ml-interviews-book/), the open [Deep Learning Interviews](https://arxiv.org/abs/2201.00650) collection, and current AI-engineering interview guides. Technical answers are grounded in PyTorch documentation rather than interview-blog answers.
 
-Companion material: [notes](tensor-and-pytorch-foundations-notes.md) · [notebook](tensor-and-pytorch-foundations.ipynb)
+Companion material: [module guide](README.md) · [notes](tensors-and-pytorch-notes.md) · [notebook](tensors-and-pytorch-lab.ipynb)
 
 ## Answer framework: **Define → Mechanism → Tradeoff → Check**
 

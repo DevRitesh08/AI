@@ -32,6 +32,19 @@ No original teaching artifact was modified during this audit.
 | Syllabus completeness | Strong early foundations; most later modules/projects absent | High | Pending phased authoring |
 | House style | Strong examples exist but application is inconsistent | Medium | Style contract now defined |
 
+## Phase 2 structural validation
+
+- Git safety tag `pre-curriculum-reorg-20260721` exists at the audited pre-reorganization state.
+- Root navigation and only the approved `00`–`07` active module directories were created.
+- Every active module directory contains at least one real file; no later syllabus directory was created.
+- Canonical candidates were moved with Git history and affected relative links were repaired.
+- All syntactically valid relative Markdown links resolve after migration.
+- The ten unsafe legacy donor files at the repository root are unchanged against base commit `7b3269f`.
+- Empty source/staging directories created by the migration were removed only after verifying they contained no files.
+- Pre-existing empty `.agents/` and `docs/` directories were not changed.
+
+Structural result: pass. Content and notebook statuses remain unchanged until their week-level QA.
+
 ## Critical and high-priority notebook findings
 
 ### `from_text_to_attention.ipynb` — critical
@@ -48,7 +61,7 @@ No original teaching artifact was modified during this audit.
 
 Disposition: do not patch superficially. Compare its useful learning sequence with Module 04 needs, then rebuild or merge under a canonical scope.
 
-### `neural_networks_from_scratch.ipynb` — critical/high
+### `02-neural-networks-from-scratch/neural-networks-from-scratch-lab.ipynb` — critical/high
 
 - The displayed MSE derivative omits the factor of two for the stated loss definition.
 - Output weights are updated before they are used to calculate the hidden-layer gradient, producing a stale/incorrect backprop sequence.
@@ -88,7 +101,7 @@ Notebook-format observation: five of six notebooks use nbformat 4.5 but lack cel
 
 ### Transformers
 
-- `HTML/transformers-end-to-end-*` is the strongest and most complete canonical candidate, but the folder name is misleading and the notes need notebook links, char/byte precision, GQA/code alignment, and MLA/DSA coverage.
+- `05-transformers-end-to-end/transformers-end-to-end-*` is the strongest and most complete canonical pair. The misleading `HTML/` folder has been retired; the notes still need char/byte precision, GQA/code alignment, and final source/claim QA.
 - The older root Transformer notes contain several unreliable absolutes about tokenization, positional encoding, attention invariance, masking, head counts, KV caching, throughput, and proprietary GPT-4 details.
 - One illustrative softmax row in the older self-attention note does not sum to one, and a decoder example leaks a future token.
 - The end-to-end interview guide has an analogy that incorrectly frames quadratic attention scaling in terms of batch size; the relevant dimension is sequence length/pairwise token comparisons.

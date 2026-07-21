@@ -20,7 +20,7 @@ The eight control documents created after the read-only scan bring the current n
 
 Quality labels describe the present artifact, not the importance of its topic. “Archive” always means only after safety snapshot, unique-content extraction, and approval.
 
-| # | Current path | Type / role | Likely destination | Present quality | Duplication / risk | Proposed action after approval |
+| # | Original path at Phase 1 audit | Type / role | Likely destination | Present quality | Duplication / risk | Proposed action after approval |
 |---:|---|---|---|---|---|---|
 | 1 | `AI_Fundamentals.md` | Notes | `00-orientation-ai-history` | Medium–high | Section order is broken; some broad historical claims need nuance; repetitive structure; little house-style intuition | Keep as canonical base; edit, source, add navigation, and apply house style. |
 | 2 | `AI_Fundamentals-interview-qna.md` | Interview guide | `00-orientation-ai-history` | High | No reciprocal navigation; answer pattern is less consistent than newer guides | Keep; align with interview template and add targeted follow-ups. |
@@ -78,6 +78,29 @@ Quality labels describe the present artifact, not the importance of its topic. �
 ## Historical repository observation
 
 Git history contains a previously deleted `.idea/image-3.png`. It is not referenced by current teaching content. Its existence should be considered during the pre-reorganization safety snapshot, but it should not be restored without a demonstrated instructional need.
+
+## Phase 2 migration record
+
+The original-path table above remains the immutable audit baseline. Current paths after the approved structural migration are:
+
+| Original path/group | Current path | State |
+|---|---|---|
+| `AI_Fundamentals.md` | `00-orientation-ai-history/ai-history-and-foundations-notes.md` | Moved and renamed with Git history. |
+| `AI_Fundamentals-interview-qna.md` | `00-orientation-ai-history/ai-history-and-foundations-interview-qna.md` | Moved and renamed with Git history. |
+| `Intro. to Tensors/*-notes.md` | `01-tensors-and-pytorch/tensors-and-pytorch-notes.md` | Moved and link-normalized. |
+| `Intro. to Tensors/*-interview-qna.md` | `01-tensors-and-pytorch/tensors-and-pytorch-interview-qna.md` | Moved and link-normalized. |
+| `Intro. to Tensors/*.ipynb` | `01-tensors-and-pytorch/tensors-and-pytorch-lab.ipynb` | Moved; execution QA pending. |
+| Canonical root neural notes | `02-neural-networks-from-scratch/neural-networks-from-scratch-notes.md` | Moved and link-normalized. |
+| Canonical root neural interview guide | `02-neural-networks-from-scratch/neural-networks-from-scratch-interview-qna.md` | Moved. |
+| `neural_networks_from_scratch.ipynb` | `02-neural-networks-from-scratch/neural-networks-from-scratch-lab.ipynb` | Moved; critical corrections pending. |
+| `self_attention_from_scratch.ipynb` | `04-self-attention-from-scratch/self-attention-from-scratch-lab.ipynb` | Moved; QA pending. |
+| `HTML/transformers-end-to-end-*` | `05-transformers-end-to-end/transformers-end-to-end-*` | Moved from misleading folder; cross-link repaired. |
+| `what changed since 2017/*` | `06-modern-transformer-upgrades/` | Three canonical files moved; notebook links repaired. |
+| `Training first model/*` | `07-training-first-model/` | Three canonical files moved; notebook links repaired. |
+| Root legacy neural note and six PNGs | Unchanged at repository root | Seven files in the ten-file migration-hold group; reconcile before archive/removal. |
+| `Transformers_Text_to_Attention.md`, `Transformers_Self_Attention_Part2.md`, `from_text_to_attention.ipynb` | Unchanged at repository root | Cross-module/unsafe donors; content diff or rebuild required before promotion. |
+
+The empty legacy source folders created by moving canonical files were removed after verifying they contained no files. Pre-existing empty `.agents/` and `docs/` directories were left untouched.
 
 ## Phase 1 generated control files
 

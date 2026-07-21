@@ -4,7 +4,7 @@ Use this guide for spoken practice. Give the first paragraph in 30–60 seconds;
 
 The questions reflect recurring Transformer and LLM-system themes in the [Machine Learning Interviews Book](https://huyenchip.com/ml-interviews-book/), [Deep Learning Interviews](https://arxiv.org/abs/2201.00650), and current AI-engineering interview guides. Technical claims are tied to papers or framework documentation.
 
-Companion material: [notes](modern-transformer-upgrades-notes.md) · [notebook](modern-transformer-upgrades.ipynb)
+Companion material: [module guide](README.md) · [notes](modern-transformer-upgrades-notes.md) · [notebook](modern-transformer-upgrades-lab.ipynb)
 
 ## Answer framework: **Purpose → Mechanism → Tradeoff → Production check**
 

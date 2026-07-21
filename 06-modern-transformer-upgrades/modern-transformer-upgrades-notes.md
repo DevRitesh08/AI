@@ -2,7 +2,7 @@
 
 > **Core mental model:** the Transformer did not get replaced. Its residual attention/MLP skeleton stayed, while individual components were changed to improve optimization, representation, and inference efficiency.
 
-Companion lab: [modern-transformer-upgrades.ipynb](modern-transformer-upgrades.ipynb)
+Module guide: [README.md](README.md) · Companion lab: [modern-transformer-upgrades-lab.ipynb](modern-transformer-upgrades-lab.ipynb) · [Interview Q&A](modern-transformer-upgrades-interview-qna.md)
 
 ## The original skeleton
 

@@ -2,7 +2,7 @@
 
 These notes explain the full path from a single artificial neuron to a trainable multilayer network. The aim is to understand what happens when a framework runs `loss.backward()` and `optimizer.step()`.
 
-Hands-on companion: [neural_networks_from_scratch.ipynb](neural_networks_from_scratch.ipynb)
+Module guide: [README.md](README.md) · Hands-on companion: [neural-networks-from-scratch-lab.ipynb](neural-networks-from-scratch-lab.ipynb) · [Interview Q&A](neural-networks-from-scratch-interview-qna.md)
 
 ~~~mermaid
 flowchart LR

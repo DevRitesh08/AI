@@ -59,13 +59,14 @@ The remaining supplied syllabus topics—including RNN/CNN optional classes, Hug
 
 | Area | Proposed canonical foundation | Material requiring careful reconciliation |
 |---|---|---|
-| AI history and fundamentals | `AI_Fundamentals.md` and its interview guide | Repair section order, nuance broad claims, add reciprocal navigation and house style. |
-| Tensors and PyTorch | `Intro. to Tensors/tensor-and-pytorch-foundations-*` | Preserve as the practical tensor prerequisite; fix math markup and notebook completeness. |
-| Neural networks | `neural-networks-from-scratch-notes.md`, its interview guide, and `neural_networks_from_scratch.ipynb` | Extract any unique value from misspelled legacy `nueral-networks-from-scratch.md`; correct notebook math and training logic. |
-| Simple attention | `self_attention_from_scratch.ipynb` plus reconciled prose | Add masks, batching, parity tests, residual/norm context, and remove unsupported model specifications. |
-| Transformers end to end | `HTML/transformers-end-to-end-notes.md` and its interview guide | Move only after approval; folder name is misleading. Reconcile older Transformer notes without carrying forward their technical errors. |
-| Modern Transformer upgrades | `what changed since 2017/modern-transformer-upgrades-*` | Keep as a complementary deep dive; add missing MQA/GQA/KV-cache implementation, MLA/DSA clarification, and QA. |
-| Small-model training | `Training first model/small-modern-llm-training-*` | Keep as applied training material; make runtime profiles safe and reproducible. |
+| AI history and fundamentals | `00-orientation-ai-history/ai-history-and-foundations-*` | Repair section order, nuance broad claims, add reciprocal navigation and house style. |
+| Tensors and PyTorch | `01-tensors-and-pytorch/tensors-and-pytorch-*` | Preserve as the practical tensor prerequisite; fix math markup and notebook completeness. |
+| Neural networks | `02-neural-networks-from-scratch/neural-networks-from-scratch-*` | Extract any unique value from misspelled root legacy note; correct notebook math and training logic. |
+| Text representations | No current file is canonical; root donor notebook/note remain on hold | Rebuild only after correcting tokenization, embedding, position, syntax, memory, and provenance problems. |
+| Simple attention | `04-self-attention-from-scratch/self-attention-from-scratch-lab.ipynb` plus reconciled prose | Add masks, batching, parity tests, residual/norm context, and remove unsupported model specifications. |
+| Transformers end to end | `05-transformers-end-to-end/transformers-end-to-end-*` | Reconcile older root Transformer notes without carrying forward their technical errors. |
+| Modern Transformer upgrades | `06-modern-transformer-upgrades/modern-transformer-upgrades-*` | Keep as a complementary deep dive; improve cache/MHA-MQA-GQA implementation and QA within the approved depth. |
+| Small-model training | `07-training-first-model/small-modern-llm-training-*` | Keep as applied training material; make runtime profiles safe and reproducible. |
 | Text to attention notebook | No file is currently canonical | `from_text_to_attention.ipynb` is syntactically broken and stops before attention; rebuild or merge after an explicit content diff. |
 
 No legacy file will be removed merely because it appears duplicated. Unique material must first be identified, corrected, and incorporated into the selected canonical artifact. Git history is the first safety layer; a named pre-reorganization reference will be created before structural changes.

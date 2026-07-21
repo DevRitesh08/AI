@@ -4,7 +4,7 @@ Use this guide for spoken practice. Start with the “say this” answer, then u
 
 The question set triangulates recurring model-training and debugging themes from the [Machine Learning Interviews Book](https://huyenchip.com/ml-interviews-book/), [Deep Learning Interviews](https://arxiv.org/abs/2201.00650), and current AI-engineering interview guides. Implementation answers are grounded in primary papers, PyTorch documentation, and a compact reference implementation such as [nanoGPT](https://github.com/karpathy/nanoGPT).
 
-Companion material: [notes](small-modern-llm-training-notes.md) · [notebook](small-modern-llm-training.ipynb)
+Companion material: [module guide](README.md) · [notes](small-modern-llm-training-notes.md) · [notebook](small-modern-llm-training-lab.ipynb)
 
 ## Answer framework: **Objective → Shapes → Signal → Failure check**
 

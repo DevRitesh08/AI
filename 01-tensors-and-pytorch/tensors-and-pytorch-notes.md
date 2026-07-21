@@ -2,7 +2,7 @@
 
 > **Core mental model:** a tensor is not just numbers. It is **storage interpreted through metadata**, and tensor operations are controlled by shape.
 
-Companion lab: [tensor-and-pytorch-foundations.ipynb](tensor-and-pytorch-foundations.ipynb)
+Module guide: [README.md](README.md) · Companion lab: [tensors-and-pytorch-lab.ipynb](tensors-and-pytorch-lab.ipynb) · [Interview Q&A](tensors-and-pytorch-interview-qna.md)
 
 ## The map
 

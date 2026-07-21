@@ -2,7 +2,7 @@
 
 > **Core mental model:** language-model training repeatedly turns a text window into many next-token questions, scores the model's answers, and adjusts every parameter that contributed to the error.
 
-Companion lab: [small-modern-llm-training.ipynb](small-modern-llm-training.ipynb)
+Module guide: [README.md](README.md) · Companion lab: [small-modern-llm-training-lab.ipynb](small-modern-llm-training-lab.ipynb) · [Interview Q&A](small-modern-llm-training-interview-qna.md)
 
 ## The entire system in one picture
 
