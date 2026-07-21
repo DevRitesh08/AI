@@ -1,0 +1,15 @@
+# Local Python environments and caches
+.venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+
+# Jupyter working state
+.ipynb_checkpoints/
+
+# Generated training artifacts stay local unless intentionally curated
+**/data/
+**/checkpoints/
+*.pt
+*.pth
+*.ckpt

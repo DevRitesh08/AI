@@ -21,11 +21,28 @@ The user approved work only through the existing `Training first model` material
 
 Everything after that semantic boundary is **audit-only backlog**. No later module, project, or empty folder will be created without explicit future authorization. Optional RNN/CNN material also remains backlog rather than being auto-authored in this pass.
 
+## Week 01 re-audit before writing
+
+| Week 01 concept | Existing coverage | Required improvement | Planned evidence / check | Status |
+|---|---|---|---|---|
+| Tensor contract | Shape, stride, dtype, device, autograd history | Added layout, qualified dense-strided assumptions, standardized terminology | Official PyTorch tensor attributes; property assertions | Complete |
+| Construction and storage sharing | Basic construction | Compared `tensor`, `as_tensor`, `from_numpy`, `clone`, and `detach` | Mutation/storage-sharing tests | Complete |
+| Shape operations | Reshape, transpose, head splitting | Added indexing, squeeze/unsqueeze, stack/cat, reductions, `keepdim` | Shape assertions and one deliberate failure | Complete |
+| Views and contiguity | Strong conceptual explanation | Demonstrated transpose → failing `view` → safe `reshape`; clarified `reshape` may copy | Official tensor-view semantics; stride assertions | Complete |
+| Broadcasting | Right-alignment and accidental `[4,4]` case | Clarified logical expansion versus result allocation; added zero-stride/in-place warning | Official broadcasting semantics; valid and accidental examples | Complete |
+| Dtype and device | Basic metadata/GPU overview | Added autograd dtype constraints, class-index dtype, explicit movement and mismatch failure | Official attributes docs; same-device assertions | Complete |
+| Autograd | Scalar reverse-mode example and accumulation | Added leaves/non-leaves, VJPs, detach sharing, graph lifetime, grad checking, and grad modes | Official autograd mechanics; finite-difference comparison | Complete |
+| `nn.Module` | Small regression model | Explained registered parameters/buffers/state and explicit train/eval validation path | Official module tutorial; state/gradient assertions | Complete |
+| Reproducibility/numerics | Seed and finite checks | Distinguished repeatability from cross-platform determinism and bitwise equality | Official reproducibility and numerical-accuracy notes | Complete |
+| Visual anchors | Mermaid flow plus matrix/backprop visual | Added original tensor-contract and broadcasting visuals; localized a licensed backprop SVG | Link/alt/license/hash review | Complete |
+| Interview preparation | 15 strong questions | Corrected broadcasting/detach/microbatch/BF16 nuances; added parameter/buffer, expand/repeat, and VJP | ML Interviews methodology + Deep Learning Interviews; 18 non-duplicate answered Q&As | Complete |
+| Notebook execution | Static syntax only; no outputs/cell IDs | Rebuilt with IDs, CPU-safe runtime, small outputs, and final verification | Fresh-kernel run: 14/14 sequential code cells, zero errors, final `PASS` | Complete |
+
 | Topic | Module | Existing material | Missing or weak coverage | Quality now | Code state | Visual state | Status |
 |---|---:|---|---|---|---|---|---|
 | What AI is; symbolic AI → ML → DL → Transformers | Orientation | Current canonical orientation pair | Repair ordering; nuance the historical narrative; distinguish important branches and present-day AI engineering | Medium–high | Small conceptual snippets only | Some Mermaid, but consistency/source pass needed | Strong existing; QA pending |
 | Backpropagation and NLP history | Orientation | Fundamentals plus neural/Transformer materials | Coherent timeline; precise bridge from statistical NLP and representation learning to attention | Medium | Scattered demonstrations | Scattered visuals | Partial |
-| Tensors, shapes, broadcasting, autograd, PyTorch basics | 01 | Tensor notes/Q&A/notebook | `view` vs `reshape`, dtype/device, detach/inference, clean execution | High static base | Static syntax clean; not executed | One remote visual plus text explanations | Strong existing; QA pending |
+| Tensors, shapes, broadcasting, autograd, PyTorch basics | 01 | Canonical tensor notes/Q&A/notebook and visual manifest | No active-scope gap | Technically reviewed | Clean-executed; 14 code cells; final checks pass | Original Mermaid/notebook visuals plus checksum-verified CC BY 4.0 SVG | Complete |
 | Neuron, layers, activations, forward pass | 01 | Canonical neural notes/Q&A/notebook; legacy note; local images | Consolidation, shape discipline, better original diagrams | High canonical prose; mixed overall | Notebook has global-state/order risks | Six legacy images, several misleading or redundant | Partial; critical fixes pending |
 | Loss, gradient descent, backpropagation | 01 | Neural and tensor materials | Correct MSE derivative; update-order fix; BCE-logit path; derivation and gradient checks | Mixed | Critical correctness bugs in neural notebook | Existing backprop visuals are weak/unsourced | Partial; critical fixes pending |
 | PyTorch training/debugging workflow | 01 | Tensor/neural notebooks and notes | Controlled experiment, reusable loop, seeds, train/eval modes, assertions, clean outputs | Medium–high base | Not reproducibly executed | Training loop needs a clear original visual | Partial |
@@ -84,4 +101,4 @@ Everything after that semantic boundary is **audit-only backlog**. No later modu
 
 ## Completion accounting
 
-For the approved build scope, **0 of 8 active teaching units** are marked complete. All later rows remain an audit record rather than an active completion obligation. This is deliberately stricter than content presence: existing active material must still pass canonicalization, source, execution, visual, and link gates.
+For the approved build scope, **1 of 8 active teaching units** is marked complete. All later rows remain an audit record rather than an active completion obligation. Orientation is still pending its own editorial/source QA; Week 01 is the first unit to pass every completion gate.

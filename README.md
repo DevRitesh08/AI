@@ -9,7 +9,7 @@ The active build deliberately stops after **Week 07 — Training First Model**. 
 | Order | Module | Main outcome | Current status |
 |---:|---|---|---|
 | 00 | [AI history and foundations](00-orientation-ai-history/README.md) | Place neural networks and Transformers in the wider AI timeline | Editorial QA pending |
-| 01 | [Tensors and PyTorch](01-tensors-and-pytorch/README.md) | Track shapes, storage, devices, operations, and autograd | Active rebuild |
+| 01 | [Tensors and PyTorch](01-tensors-and-pytorch/README.md) | Track shapes, storage, devices, operations, and autograd | Complete |
 | 02 | [Neural networks from scratch](02-neural-networks-from-scratch/README.md) | Derive the forward pass, loss, backpropagation, and optimization | Critical notebook fixes pending |
 | 03 | [Text representations to attention](03-text-representations-to-attention/README.md) | Connect tokenization, embeddings, and position information | Canonical rebuild pending |
 | 04 | [Self-attention from scratch](04-self-attention-from-scratch/README.md) | Implement Q/K/V, masking, and multi-head attention | Notebook QA pending |
@@ -37,7 +37,13 @@ The writing style is technical first. Short intuition and selective Indian-conte
 
 ## Environment status
 
-The original repository did not include a reproducible environment, and the notebooks have not yet passed clean-kernel execution. Week 01 will establish and validate the shared Python environment before any notebook is marked runnable. Until then, treat notebook status labels literally.
+Use the existing shared environment at `..\ai-env`; do not create another environment inside this repository. From this folder in PowerShell:
+
+```powershell
+..\ai-env\Scripts\Activate.ps1
+```
+
+Week 01 was clean-executed with Python 3.12.10, PyTorch 2.6.0+cu124, NumPy 2.4.4, Matplotlib 3.11.0, nbformat 5.10.4, and nbclient 0.11.0. CUDA was available, while the canonical default remains CPU-safe. Treat each later notebook's status label literally until its own clean-run evidence is recorded.
 
 Canonical notebooks will use:
 

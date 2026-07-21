@@ -24,10 +24,11 @@ Most deep-learning bugs are not mysterious model failures. They are shape, dtype
 1. [Tensors and PyTorch notes](tensors-and-pytorch-notes.md)
 2. [Hands-on lab](tensors-and-pytorch-lab.ipynb)
 3. [Interview Q&A](tensors-and-pytorch-interview-qna.md)
+4. [Visual resources and licensing](VISUAL_RESOURCES.md)
 
 ## Runtime expectations
 
-The canonical lab will remain download-free and use a CPU-safe profile. It is currently under revision and must not be considered verified until a clean-kernel run is recorded in the QA report.
+The canonical lab is download-free and has a CPU-safe profile. It was executed top to bottom with the shared `..\ai-env` environment using Python 3.12.10, PyTorch 2.6.0, NumPy 2.4.4, and Matplotlib 3.11.0. The clean run completed all 14 code cells and the final verification cell reported `PASS`.
 
 ## Revision checklist
 
@@ -39,4 +40,4 @@ The canonical lab will remain download-free and use a CPU-safe profile. It is cu
 
 ## Current QA status
 
-Active rebuild. The existing notes and guide are strong foundations; the notebook needs additional storage, dtype/device, detach, inference, assertion, and execution coverage.
+Complete for the current curriculum pass. Notes, interview guide, visual/license manifest, and the clean-executed notebook have passed the Week 01 content, link, asset, and runtime checks recorded in the project QA report.

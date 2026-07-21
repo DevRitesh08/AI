@@ -2,6 +2,33 @@
 
 This file records repository-changing work performed by the curriculum rebuild. Read-only audit observations belong in `QA_REPORT.md`; future content changes should name exact files and validation performed.
 
+## 2026-07-21 21:49:31 +05:30 — Week 01 tensors and PyTorch completion
+
+### Added
+
+- Added `01-tensors-and-pytorch/VISUAL_RESOURCES.md` with placement, purpose, provenance, licensing, and checksum records.
+- Added the unmodified CC BY 4.0 asset `01-tensors-and-pytorch/assets/backpropagation-layer-derivatives.svg`.
+- Added `.gitignore` rules for virtual environments, caches, datasets, model checkpoints, and other generated artifacts.
+
+### Changed
+
+- Rebuilt `tensors-and-pytorch-notes.md` around the tensor contract, construction/storage semantics, shape operations, views, broadcasting, dtype/device rules, autograd/VJPs, `nn.Module` state, and reproducibility.
+- Expanded and corrected `tensors-and-pytorch-interview-qna.md` to 18 answered, non-duplicate questions with technical and layman's explanations.
+- Rebuilt `tensors-and-pytorch-lab.ipynb` into a 29-cell, 14-code-cell, download-free lab with semantic cell IDs, deliberate failure demonstrations, assertions, and useful retained outputs.
+- Updated the root and Week 01 README files to use the existing shared `..\ai-env` environment and record the Week 01 pass.
+- Updated the coverage, progress, source, QA, master-plan, and changelog controls with exact Week 01 evidence.
+
+### Validation
+
+- Clean-executed all 14 notebook code cells in `F:\CODES\AI_Complete\ai-env`; zero error outputs and final verification `PASS`.
+- Verified notebook JSON, nbformat 4.5, unique cell IDs, and sequential execution counts.
+- Verified the licensed SVG byte size and SHA-1 against Wikimedia Commons metadata.
+- Verified 18 question headings match 18 layman's-answer blocks; final repository-local link and staged-diff checks recorded at commit time.
+
+### Environment correction
+
+- Reused the user's existing PyTorch environment at `F:\CODES\AI_Complete\ai-env` and removed the accidental temporary `AI_Basics\.venv`; no new environment remains.
+
 ## 2026-07-21 21:20:21 +05:30 — Approved bounded structural migration
 
 ### Added

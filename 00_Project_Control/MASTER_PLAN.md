@@ -6,10 +6,10 @@
 - Audit date: 2026-07-21 (Asia/Calcutta)
 - Working branch: `codex/curriculum-audit`
 - Audit base commit: `7b3269f`
-- Current phase: **Phase 2 — approved structural setup**
+- Current phase: **Phase 3/4 — sequential canonicalization and notebook QA**
 - Approval recorded: 2026-07-21
 - Approved build boundary: through `Training first model` only; later syllabus topics remain audit-only backlog.
-- Safety state: no original note, notebook, image, or directory has been edited, renamed, moved, or deleted during Phase 1.
+- Safety state: Phase 1 originals are preserved by Git history and safety tag `pre-curriculum-reorg-20260721`; the active canonical copies are now being repaired one week at a time.
 
 ## Interpreting the supplied syllabus
 
@@ -104,7 +104,7 @@ Approved with the scope boundary above:
 
 ### Phase 4 — notebook engineering
 
-- Add an explicit, reproducible environment.
+- Use the existing shared environment at `F:\CODES\AI_Complete\ai-env`; do not create a duplicate repository-local virtual environment.
 - Repair static errors and execution-order assumptions.
 - Add deterministic seeds, assertions, smoke profiles, and failure demonstrations.
 - Execute notebooks from a clean kernel and retain only useful outputs.

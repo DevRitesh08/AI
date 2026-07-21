@@ -45,6 +45,33 @@ No original teaching artifact was modified during this audit.
 
 Structural result: pass. Content and notebook statuses remain unchanged until their week-level QA.
 
+## Week 01 completion QA — Tensors and PyTorch Foundations
+
+### Result
+
+Pass. The canonical notes, 18-question interview guide, visual manifest, localized licensed SVG, and rebuilt notebook satisfy the active Week 01 completion gates.
+
+### Environment and execution evidence
+
+- Used the existing shared environment `F:\CODES\AI_Complete\ai-env`; no repository-local virtual environment is required.
+- Python 3.12.10; PyTorch 2.6.0+cu124; NumPy 2.4.4; Matplotlib 3.11.0; nbformat 5.10.4; nbclient 0.11.0.
+- CUDA was available, but the notebook retained CPU-safe defaults and no network/download/install cells.
+- Clean `nbconvert --execute --inplace` run completed 29 cells, including 14 sequentially numbered code cells, with zero error outputs.
+- Final verification reported `PASS` for rotation, expected `view` failure, reshape/broadcast shapes, causal attention preview, autograd-versus-numerical gradient agreement, loss improvement, and validation without graph recording.
+
+### Meaningful retained outputs
+
+- Regression loss decreased from `20.307957` to `0.023504`; held-out validation loss was `0.027493`.
+- The trained linear model predicted `5.2653` for `x=2` against a target near `5.5`.
+- The first clean-run attempt exposed an invalid experiment design: a nonlinear model trained only on one side of the domain did not safely extrapolate to the asserted point. The data split was corrected to a seeded across-domain split and the model was matched to the linear target; the assertion was not weakened.
+
+### Content and visual checks
+
+- Notes now cover shape, stride, dtype, device, layout, storage sharing, construction semantics, views, broadcasting, autograd/VJPs, module state, train/eval modes, and reproducibility qualifications.
+- Interview guide contains 18 non-duplicate questions and 18 technical-plus-layman's answers.
+- The external backpropagation SVG was localized unmodified under CC BY 4.0; its 275,350-byte size and SHA-1 `b4a2bddfcbc307d8140f621cc4a8fbadd073040e` match the source metadata.
+- Notebook execution emitted only Windows/Jupyter event-loop and unencrypted-local-ZMQ warnings; these were environment warnings, not notebook failures.
+
 ## Critical and high-priority notebook findings
 
 ### `from_text_to_attention.ipynb` — critical

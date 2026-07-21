@@ -56,8 +56,26 @@ These were transcribed from the image. They have **not yet been evaluated or ass
 
 ## Module research register
 
-This table is intentionally empty of invented sources. Populate it during module work after direct verification.
+Sources below were opened directly and selected claim by claim during module work.
+
+### Week 01 — Tensors and PyTorch Foundations
+
+| Title | URL | Source type | Relevant topic/week | Why used | Accessed |
+|---|---|---|---|---|---|
+| Tensor Attributes | <https://docs.pytorch.org/docs/stable/tensor_attributes.html> | Official PyTorch documentation | Week 01 — dtype, device, layout | Defines standard tensor metadata and device behavior. | 2026-07-21 |
+| Tensor Views | <https://docs.pytorch.org/docs/stable/tensor_view.html> | Official PyTorch documentation | Week 01 — storage, stride, contiguity | Supports view-sharing, non-contiguous transpose, and `reshape` nuance. | 2026-07-21 |
+| Broadcasting Semantics | <https://docs.pytorch.org/docs/stable/notes/broadcasting.html> | Official PyTorch documentation | Week 01 — broadcasting | Supports right-alignment and logical expansion without operand copies. | 2026-07-21 |
+| Autograd Mechanics | <https://docs.pytorch.org/docs/stable/notes/autograd.html> | Official PyTorch documentation | Week 01 — reverse-mode autodiff | Supports leaves/non-leaves, graph behavior, and grad modes. | 2026-07-21 |
+| Build the Neural Network | <https://docs.pytorch.org/tutorials/beginner/basics/buildmodel_tutorial.html> | Official PyTorch tutorial | Week 01 — `nn.Module` state | Supports parameter/module registration and managed forward calls. | 2026-07-21 |
+| Reproducibility | <https://docs.pytorch.org/docs/stable/notes/randomness.html> | Official PyTorch documentation | Week 01 — seeds/determinism | Qualifies reproducibility across versions, devices, and platforms. | 2026-07-21 |
+| Numerical Accuracy | <https://docs.pytorch.org/docs/stable/notes/numerical_accuracy.html> | Official PyTorch documentation | Week 01 — floating-point behavior | Supports non-associativity and non-bitwise-equivalent computations. | 2026-07-21 |
+| Attention Is All You Need | <https://arxiv.org/abs/1706.03762> | Primary research paper | Week 01 — attention shape preview | Supports the scaled dot-product attention equation; detailed attention remains Week 04. | 2026-07-21 |
+| Machine Learning Interviews — About the Questions | <https://huyenchip.com/ml-interviews-book/contents/0-about-the-questions.html> | Interview collection methodology | Week 01 — question selection | Supports selecting recurring, implementation-oriented interview themes from a documented question pool. | 2026-07-21 |
+| Deep Learning Interviews | <https://arxiv.org/abs/2201.00650> | Open interview-preparation book/paper | Week 01 — question selection | Cross-checks foundational deep-learning and implementation question coverage. | 2026-07-21 |
+| Back Propagation Example | <https://commons.wikimedia.org/wiki/File:Back_Propagation_Example.svg> | Licensed external visual | Week 01 — autograd visual | Separates forward evaluation from reverse derivative paths. Authors: Andreas Maier, Christopher Syben, Tobias Lasser, Christian Riess. CC BY 4.0; unmodified local copy; SHA-1 verified. | 2026-07-21 |
 
 | Module | Primary sources selected | Official docs selected | Secondary intuition | Visual/license record | Review status |
 |---|---|---|---|---|---|
-| 00–20 and Projects 01–04 | Pending | Pending | Pending | Pending | Not started |
+| Week 01 — Tensors and PyTorch | Attention Is All You Need; Deep Learning Interviews | PyTorch tensor attributes, views, broadcasting, autograd, modules, reproducibility, numerical accuracy | ML Interviews methodology; Annotated Transformer and MicroGPT listed only as optional intuition | One external SVG: CC BY 4.0, creators/source/access/hash recorded; remaining visuals original | Complete |
+| Orientation and Weeks 02–07 | Pending per sequential module pass | Pending | Pending | Pending | Not started or in progress |
+| Later syllabus and Projects 01–04 | Outside approved authoring scope | Outside approved authoring scope | Outside approved authoring scope | Outside approved authoring scope | Audit-only backlog |
