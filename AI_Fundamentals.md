@@ -199,29 +199,32 @@ Every deployed ML model needs a split strategy and a metric tied to the actual c
 
 ---
 
-## 4. Deep learning and the 2012 inflection point
+# PART 4: THE ROAD TO MODERN AI
 
-### What it is
+---
 
-Deep learning uses neural networks with multiple representation-learning layers. Each layer applies a learned transformation and nonlinearity, allowing later layers to build abstractions from earlier ones.
+## 6. Early ML: Wins, Limits, and the Two AI Winters
 
-For a feed-forward network:
+### What Early ML Got Right (1990s–2000s)
 
-$$
-z^{[l]} = W^{[l]}a^{[l-1]} + b^{[l]}
-$$
+Early ML delivered genuine value in narrow, well-defined domains: spam filtering via Naive Bayes, product recommendations via collaborative filtering, handwriting recognition (USPS was using ML for ZIP code reading in the 1990s), credit card fraud detection, basic speech recognition.
 
-$$
-a^{[l]} = g^{[l]}\left(z^{[l]}\right)
-$$
+### What Still Didn't Work
 
-Training uses backpropagation to compute how each parameter contributed to loss, followed by an optimizer such as stochastic gradient descent or Adam.
+| Hard Problem | Why ML Struggled |
+|---|---|
+| Open-ended conversation | Requires world knowledge, topic tracking, and contextual reasoning |
+| Paragraph-level comprehension | Meaning is compositional and depends on long-range context |
+| Robust object recognition | Millions of variables in lighting, angle, occlusion, and deformation |
+| Commonsense reasoning | "Can you cut a car in half with scissors?" — trivial for humans, opaque for machines |
 
-### Why it exists
+### The Three Bottlenecks
 
-Classical ML often relies on hand-designed features. That works well for structured tables but becomes difficult for pixels, waveforms, and natural language. Deep networks can learn features jointly with the task.
+**Bottleneck 1: Data.** Most powerful ML methods are data-hungry. The internet existed but was a fraction of its eventual scale. High-quality labeled datasets were small and expensive to produce.
 
-Earlier neural networks were constrained by small datasets, limited compute, and unstable optimization. Progress accelerated when large datasets, GPU-friendly matrix computation, and techniques such as ReLU activations, better initialization, regularization, and residual connections became available together.
+**Bottleneck 2: Compute.** Training deep neural networks requires enormous matrix multiplication — billions of operations per training step. CPUs of the 1990s were far too slow, and the hardware that would change everything (GPUs) hadn't yet been repurposed for ML.
+
+**Bottleneck 3: Algorithms.** Backpropagation was known but training deep networks reliably was extremely difficult due to vanishing gradients and poor initialization. Key techniques — ReLU, dropout, batch normalization, residual connections — hadn't been invented yet.
 
 ### How it actually works
 
