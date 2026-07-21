@@ -4,7 +4,7 @@ Use this guide for spoken practice. Answer each question in 30–60 seconds, the
 
 Question selection uses the [Machine Learning Interviews Book](https://huyenchip.com/ml-interviews-book/), whose author says most selected questions appeared in real ML interviews, and the open [Deep Learning Interviews](https://arxiv.org/abs/2201.00650) collection. Technical answers are verified against current PyTorch documentation rather than inherited from interview-blog answers.
 
-Companion material: [module guide](README.md) · [notes](tensors-and-pytorch-notes.md) · [notebook](tensors-and-pytorch-lab.ipynb)
+[Previous: Orientation](../00-orientation-ai-history/README.md) · [Curriculum home](../README.md) · [Module guide](README.md) · [Notes](tensors-and-pytorch-notes.md) · [Lab](tensors-and-pytorch-lab.ipynb) · [Visual resources](VISUAL_RESOURCES.md) · [Next: Neural networks](../02-neural-networks-from-scratch/README.md)
 
 ## Answer framework: **Define → Mechanism → Tradeoff → Check**
 
@@ -41,8 +41,6 @@ Companion material: [module guide](README.md) · [notes](tensors-and-pytorch-not
 
 **Layman's answer:** `view` rearranges the index page; `contiguous` physically rearranges the book.
 
-**Desi example:** A railway reservation chart can be read coach-first or berth-first without rewriting it. That is a view. Printing a new chart in the new order is the copy made by `contiguous`.
-
 **Likely follow-up:** Why call `.contiguous()` before `.view()` after a transpose? Because the transposed strides may not support the requested flattening.
 
 ## Q4. Explain broadcasting and a common broadcasting bug.
@@ -61,8 +59,6 @@ Companion material: [module guide](README.md) · [notes](tensors-and-pytorch-not
 
 **Layman's answer:** Elementwise means “pair every seat with the same seat.” Dot means “pair and total one row.” Matmul means “do those totals for many row-column pairs.”
 
-**Desi example:** In a cricket scorecard, multiplying each batter's runs by a weight is elementwise. Summing weighted runs is a dot product. Comparing many batters against many scoring profiles is matrix multiplication.
-
 **Likely follow-up:** Why is a linear layer a matrix transformation? Every output feature is a learned dot product with the input.
 
 ## Q6. Why is the dot product used for attention, and why divide by `sqrt(d)`?
@@ -70,8 +66,6 @@ Companion material: [module guide](README.md) · [notes](tensors-and-pytorch-not
 **Technical answer — say this:** A dot product measures alignment but also depends on vector magnitudes. Attention uses `QKᵀ` to score how well each query matches each key. If Q and K components have roughly unit variance, dot-product variance grows with head width `d`; dividing by `sqrt(d)` stabilizes the score scale before softmax and reduces saturation ([Attention Is All You Need](https://arxiv.org/abs/1706.03762)).
 
 **Layman's answer:** **Q asks, K matches, V answers.** Scaling stops a long answer sheet from producing huge marks merely because it has more questions.
-
-**Desi example:** Matching a food order to restaurant tags uses query-key similarity; the value is the restaurant information returned after the match.
 
 **Likely follow-up:** Dot product versus cosine similarity? Cosine removes magnitude; attention normally learns projections and uses scaled raw dot products.
 
@@ -91,8 +85,6 @@ Companion material: [module guide](README.md) · [notes](tensors-and-pytorch-not
 
 **Layman's answer:** Leaves are employees who receive the final blame report; `grad_fn` is the manager chain; `detach` cuts the reporting line, not the shared filing cabinet.
 
-**Desi example:** Detaching a dashboard metric is like copying a UPI total for display without letting the display calculation alter the accounting system.
-
 **Likely follow-up:** Why can careless `.detach()` break training? It silently removes a path by which parameters should receive gradients.
 
 ## Q9. Why do gradients accumulate, and when is that useful?
@@ -111,8 +103,6 @@ Companion material: [module guide](README.md) · [notes](tensors-and-pytorch-not
 
 **Layman's answer:** `eval()` changes how the shop operates; `no_grad()` tells accounting not to keep receipts.
 
-**Desi example:** During a mock exam, turning off random question dropout is `eval`; choosing not to preserve working steps for backtracking is `no_grad`.
-
 **Likely follow-up:** What should validation use? Usually both `model.eval()` and `torch.no_grad()` or inference mode.
 
 ## Q11. Why can in-place operations cause autograd errors?
@@ -120,8 +110,6 @@ Companion material: [module guide](README.md) · [notes](tensors-and-pytorch-not
 **Technical answer — say this:** Backward formulas may need values saved during forward. An in-place modification can overwrite a saved tensor or change its version counter, making the derivative invalid. PyTorch detects many such cases and raises a version-mismatch error. In-place operations can reduce allocations, but the memory benefit is often smaller than expected because autograd already reuses buffers.
 
 **Layman's answer:** Do not erase intermediate working before the examiner checks the derivation.
-
-**Desi example:** If a shopkeeper overwrites yesterday's ledger entry before reconciling today's balance, the backward audit cannot reconstruct the correct contribution.
 
 **Likely follow-up:** Are all in-place operations forbidden? No, but they require understanding whether backward needs the original value.
 
@@ -140,8 +128,6 @@ Companion material: [module guide](README.md) · [notes](tensors-and-pytorch-not
 **Technical answer — say this:** Mixed precision runs selected operations in lower precision for speed and memory savings while keeping numerically sensitive work in higher precision. Float16 has a limited exponent range, so small gradients may underflow. Gradient scaling multiplies the loss before backward, then unscales gradients before clipping or stepping. PyTorch combines `autocast` with `GradScaler` for typical FP16 training ([AMP examples](https://docs.pytorch.org/docs/stable/notes/amp_examples.html)). Bfloat16 has roughly FP32's exponent range, so gradient scaling is generally unnecessary for BF16, although finite-value checks still matter.
 
 **Layman's answer:** Enlarge faint handwriting before scanning, then restore the original scale afterward.
-
-**Desi example:** A ₹0.001 accounting entry may round to zero in a coarse ledger. Temporarily recording all values in paise preserves the small entry.
 
 **Likely follow-up:** Clip before or after unscaling? After unscaling, otherwise the threshold is applied to artificially enlarged gradients.
 
@@ -221,3 +207,5 @@ Companion material: [module guide](README.md) · [notes](tensors-and-pytorch-not
 4. Explain a non-contiguous transpose using shape and stride only.
 5. Diagnose a deliberately broken training loop containing stale gradients and active dropout during validation.
 6. Overfit one tiny batch and use failure to reduce the bug to data, shape, loss, gradient, or optimizer state.
+
+[Previous: Orientation](../00-orientation-ai-history/README.md) · [Curriculum home](../README.md) · [Module guide](README.md) · [Notes](tensors-and-pytorch-notes.md) · [Lab](tensors-and-pytorch-lab.ipynb) · [Visual resources](VISUAL_RESOURCES.md) · [Next: Neural networks](../02-neural-networks-from-scratch/README.md)

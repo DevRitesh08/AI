@@ -1,6 +1,6 @@
 # Week 02 Visual Resources
 
-[Module home](README.md) · [Notes](neural-networks-from-scratch-notes.md) · [Lab](neural-networks-from-scratch-lab.ipynb)
+[Previous: Tensors and PyTorch](../01-tensors-and-pytorch/README.md) · [Curriculum home](../README.md) · [Module guide](README.md) · [Notes](neural-networks-from-scratch-notes.md) · [Lab](neural-networks-from-scratch-lab.ipynb) · [Interview guide](neural-networks-from-scratch-interview-qna.md) · [Next: Text representations](../03-text-representations-to-attention/README.md)
 
 All six standalone diagrams are original repository assets. They contain no external images, scripts, or dependencies and were created specifically to match the notation used in this module.
 
@@ -21,3 +21,5 @@ All six standalone diagrams are original repository assets. They contain no exte
 - Each SVG includes `<title>`, `<desc>`, `role="img"`, and `aria-labelledby` metadata.
 - All six parsed as XML and were rendered to PNG for a visual layout check on 2026-07-21.
 - The training-loop return label was repositioned after the first render exposed an overlap; the corrected render is legible.
+
+[Previous: Tensors and PyTorch](../01-tensors-and-pytorch/README.md) · [Curriculum home](../README.md) · [Module guide](README.md) · [Notes](neural-networks-from-scratch-notes.md) · [Lab](neural-networks-from-scratch-lab.ipynb) · [Interview guide](neural-networks-from-scratch-interview-qna.md) · [Next: Text representations](../03-text-representations-to-attention/README.md)

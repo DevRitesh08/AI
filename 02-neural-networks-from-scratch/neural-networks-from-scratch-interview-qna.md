@@ -1,6 +1,6 @@
 # Neural Networks from Scratch — Interview Q&A
 
-[Module guide](README.md) · [Canonical notes](neural-networks-from-scratch-notes.md) · [Companion lab](neural-networks-from-scratch-lab.ipynb)
+[Previous: Tensors and PyTorch](../01-tensors-and-pytorch/README.md) · [Curriculum home](../README.md) · [Module guide](README.md) · [Notes](neural-networks-from-scratch-notes.md) · [Lab](neural-networks-from-scratch-lab.ipynb) · [Visual resources](VISUAL_RESOURCES.md) · [Next: Text representations](../03-text-representations-to-attention/README.md)
 
 Use this file for active recall. Give the **Short answer** first, then expand only when the interviewer asks. The **Build the answer** section contains the technical spine; the other two views make it easier to remember without weakening the explanation.
 
@@ -32,9 +32,9 @@ Use this file for active recall. Give the **Short answer** first, then expand on
 
 The bias broadcasts across the batch dimension. For a 128-to-64 layer, the count is \(128\times64+64=8{,}256\). Batch size changes activation memory and compute, but not the layer's parameter count.
 
-**Layman's answer:** Each output unit needs one adjustable connection from every input plus one personal baseline knob.
+This derivation uses (W_{\text{math}}): `[D_in, D_out]`. PyTorch stores `nn.Linear.weight` as `[D_out, D_in]` and computes `X @ weight.T + bias`; a row-shaped NumPy bias `[1, D_out]` is the same broadcast value as the PyTorch vector bias `[D_out]`.
 
-**Desi hook:** If 11 cricket-player features feed 3 selection scores, the layer needs \(11\times3\) connections and 3 baselines; the number of players in today's batch adds no new knobs.
+**Layman's answer:** Each output unit needs one adjustable connection from every input plus one personal baseline knob.
 
 ---
 
@@ -45,8 +45,6 @@ The bias broadcasts across the batch dimension. For a 128-to-64 layer, the count
 **Build the answer:** A linear decision boundary without bias is \(w^\top x=0\), which must pass through the origin. With bias it becomes \(w^\top x+b=0\), allowing translation. Biases also let a neuron activate even when all inputs are zero. A zero bias initialization is usually safe if weights differ across neurons; “never initialize anything to zero” is an incorrect overgeneralization.
 
 **Layman's answer:** Weights decide how strongly evidence matters; the bias decides the starting position before any evidence arrives.
-
-**Desi hook:** A delivery charge can have a fixed base fare plus a distance-dependent amount—the base fare is the bias.
 
 ---
 
@@ -65,8 +63,6 @@ X(W_1W_2)+(b_1W_2+b_2).
 The right-hand side is another affine map. Inserting \(A_1=\phi(XW_1+b_1)\) prevents that algebraic collapse and lets the network build piecewise or curved decision regions. Nonlinearity is therefore about representation capacity, not just training speed.
 
 **Layman's answer:** Stacking only straight rulers still draws a straight line; a bend between rulers lets the path change shape.
-
-**Desi hook:** Multiple flat fare multipliers still reduce to one formula; a rule such as “festival surcharge only after demand crosses a threshold” introduces a genuine bend.
 
 ---
 
@@ -90,8 +86,6 @@ The right-hand side is another affine map. Inserting \(A_1=\phi(XW_1+b_1)\) prev
 
 **Layman's answer:** Different gates respond differently: hard cutoff, small leak, smooth squeeze, or bounded response. Pick the gate that matches where it is used.
 
-**Desi hook:** A metro gate, a dimmer switch, and a pressure cooker valve all control flow, but their response curves serve different jobs.
-
 ---
 
 ## 7. What is a logit, and when should it become a probability?
@@ -101,8 +95,6 @@ The right-hand side is another affine map. Inserting \(A_1=\phi(XW_1+b_1)\) prev
 **Build the answer:** Apply sigmoid to one or many independent binary logits and softmax across mutually exclusive class logits. For a hard multiclass prediction, `argmax(logits)` equals `argmax(softmax(logits))`, so softmax is unnecessary. A logit of zero maps to binary probability 0.5; larger positive and negative logits indicate stronger evidence for and against the positive class.
 
 **Layman's answer:** The model first writes raw marks. A probability conversion turns those marks into percentages people can interpret.
-
-**Desi hook:** Raw exam scores become percentile-like outputs only after a conversion rule; do not confuse the marks with the final reported scale.
 
 ---
 
@@ -141,8 +133,6 @@ It is mathematically equivalent to sigmoid followed by binary cross-entropy but 
 
 **Layman's answer:** Instead of converting a huge number into a rounded percentage and then taking a fragile logarithm, the fused calculation rearranges the same math into safer arithmetic.
 
-**Desi hook:** Add a long grocery bill using sensible subtotals instead of rounding every item to the nearest hundred first.
-
 ---
 
 ## 10. What happens during a forward pass, and what should be cached for backpropagation?
@@ -160,8 +150,6 @@ Z_2=A_1W_2+b_2.
 \(X\) is needed for \(dW_1\), \(A_1\) for \(dW_2\), and \(Z_1\) for \(\phi'(Z_1)\). Autograd frameworks retain the graph and saved tensors needed by backward. In manual implementations, forgetting or overwriting a cached tensor is a common bug.
 
 **Layman's answer:** To explain the final answer, keep the intermediate workings—not only the last number.
-
-**Desi hook:** A maths teacher can award step marks only if the student's intermediate calculations are still visible.
 
 ---
 
@@ -207,8 +195,6 @@ The \(1/B\) factor assumes a mean loss. Do not update \(W_2\) before computing \
 
 **Layman's answer:** Move backward one operation at a time, and make every correction sheet the same size as the knob it corrects.
 
-**Desi hook:** During bill reconciliation, finish tracing every dependent subtotal before editing the original rate card.
-
 ---
 
 ## 13. What is automatic differentiation, and how would you verify a custom gradient?
@@ -239,8 +225,6 @@ Compare it with the analytic or autograd gradient using a relative error, double
 
 **Layman's answer:** If every team member starts identically and receives identical feedback, they never specialize.
 
-**Desi hook:** Giving every fielder the same starting position leaves most of the ground uncovered; different starting positions let roles emerge.
-
 ---
 
 ## 15. What causes vanishing or exploding gradients? Does ReLU solve the problem?
@@ -250,8 +234,6 @@ Compare it with the analytic or autograd gradient using a relative error, double
 **Build the answer:** The backward chain contains weight matrices, activation derivatives, and possibly normalization or residual paths. Sigmoid and tanh can contribute tiny derivatives in saturated regions. ReLU contributes 1 for positive inputs but 0 for negative inputs, and weight products can still shrink or grow. Diagnose with per-layer gradient norms, activation statistics, zero fractions, and update-to-parameter ratios. Remedies may include appropriate initialization, normalization, residual paths, learning-rate changes, clipping for explosion, and architecture changes.
 
 **Layman's answer:** Passing a message through many people can make it fade or become exaggerated; a clearer messenger helps but cannot control every handoff.
-
-**Desi hook:** A rumour moving through a long mohalla chain may become whisper-quiet or masala-amplified even if some neighbours repeat it perfectly.
 
 ---
 
@@ -275,8 +257,6 @@ Compare it with the analytic or autograd gradient using a relative error, double
 
 **Layman's answer:** Read a few answer sheets, update your teaching method, then take the next bundle; an epoch means you have seen the whole stack once.
 
-**Desi hook:** A chai stall restocks after small waves of customers instead of after every cup or only once at closing time.
-
 ---
 
 ## 18. Compare SGD, momentum, Adam, and AdamW.
@@ -287,8 +267,6 @@ Compare it with the analytic or autograd gradient using a relative error, double
 
 **Layman's answer:** One walker follows today's slope, one remembers recent direction, and one also adjusts step size separately for each dimension.
 
-**Desi hook:** Navigating a crowded bazaar may use the current opening, recent walking momentum, and lane-specific caution; no single strategy wins on every street.
-
 ---
 
 ## 19. Is L2 regularization the same as weight decay?
@@ -298,8 +276,6 @@ Compare it with the analytic or autograd gradient using a relative error, double
 **Build the answer:** L2 regularization adds \(\lambda\|\theta\|_2^2\) to the objective, so its derivative enters the gradient before the optimizer's transformation. Weight decay directly shrinks parameters. With SGD, these can yield the same update after matching constants. With coordinate-wise adaptive scaling, the optimizer transforms the L2 gradient, breaking the equivalence. AdamW restores a direct decay step; the distinction is derived in the [AdamW paper](https://arxiv.org/abs/1711.05101).
 
 **Layman's answer:** One method adds a “large knob” penalty to the score before deciding movement; the other directly turns every knob slightly toward zero.
-
-**Desi hook:** A bank can account for a fee inside the interest calculation or deduct it separately; identical-looking charges need not produce the same balance under a complex formula.
 
 ---
 
@@ -334,15 +310,13 @@ PyTorch accumulates gradients by default, so failing to clear them unintentional
 
 **Layman's answer:** Erase yesterday's correction marks, solve today's batch, calculate the error, trace responsibility, then change the knobs.
 
-**Desi hook:** A shop ledger must close the previous day's adjustment before today's entries drive a new stock order.
-
 ---
 
-## 22. What is the difference between `model.eval()` and `torch.no_grad()`?
+## 22. How can evaluation state leak into neural-network results even when gradients are disabled?
 
-**Short answer:** `model.eval()` changes the behavior of stateful modules such as dropout and batch normalization; `torch.no_grad()` disables gradient recording. Evaluation commonly needs both, but neither implies the other.
+**Short answer:** `no_grad()` only disables graph recording. A model left in training mode can still apply dropout and update batch-normalization statistics, while forgetting to restore `train()` after validation can silently disable training-time behavior.
 
-**Build the answer:** During evaluation:
+**Build the answer:** Week 01 establishes that evaluation mode and gradient mode are separate switches. The neural-network-specific failure is **state leakage**. Use both switches for ordinary validation:
 
 ```python
 model.eval()
@@ -350,11 +324,9 @@ with torch.no_grad():
     logits = model(x_val)
 ```
 
-Dropout stops dropping activations in evaluation mode. Batch normalization uses stored running statistics instead of current-batch statistics. `no_grad` reduces memory and computation when gradients are unnecessary. Conversely, an evaluation-mode model can still build a graph, which is useful for input gradients or interpretability; a training-mode model inside `no_grad` still behaves as training mode for dropout and batch normalization.
+Dropout then stops dropping activations, and batch normalization uses stored running statistics instead of updating them from the validation batch. In an interleaved training loop, call `model.train()` again before the next training batch. Monte Carlo dropout is an intentional exception: keep dropout stochastic while handling batch normalization deliberately and documenting the evaluation protocol.
 
-**Layman's answer:** One switch changes how the machine behaves; the other stops it from keeping a derivative diary.
-
-**Desi hook:** Closing a classroom for an exam changes student behavior; turning off CCTV recording changes what is stored. They are separate switches.
+**Layman's answer:** Stopping the diary does not put the machine into exam mode; set the behavior explicitly, then restore it before training resumes.
 
 ---
 
@@ -377,8 +349,6 @@ Dropout stops dropping activations in evaluation mode. Batch normalization uses 
 A model that cannot memorize a tiny batch usually has a pipeline, graph, update, numerical, or capacity problem. A model that can memorize it but fails validation has moved the investigation toward data and generalization.
 
 **Layman's answer:** First prove the engine can move the car around one small parking lot; only then diagnose highway performance.
-
-**Desi hook:** If a student cannot reproduce five just-solved questions, adding fifty mock papers hides the real issue instead of fixing it.
 
 ---
 
@@ -407,4 +377,4 @@ A model that cannot memorize a tiny batch usually has a pipeline, graph, update,
 - **What is the first high-value training sanity check?** Overfit one tiny fixed batch.
 - **What makes an ablation credible?** One controlled change, repeated evaluation, and an explicit budget.
 
-Return to the [canonical notes](neural-networks-from-scratch-notes.md), practise the equations in the [companion lab](neural-networks-from-scratch-lab.ipynb), or use the [module guide](README.md) to continue.
+[Previous: Tensors and PyTorch](../01-tensors-and-pytorch/README.md) · [Curriculum home](../README.md) · [Module guide](README.md) · [Notes](neural-networks-from-scratch-notes.md) · [Lab](neural-networks-from-scratch-lab.ipynb) · [Visual resources](VISUAL_RESOURCES.md) · [Next: Text representations](../03-text-representations-to-attention/README.md)

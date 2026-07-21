@@ -5,13 +5,13 @@
 | Field | State |
 |---|---|
 | Active phase | Phase 3/4 — sequential canonicalization and notebook QA |
-| Phase status | Approved and in progress |
-| Active teaching module | Three-unit consistency audit — Orientation and Weeks 01–02 |
+| Phase status | Paused at a clean committed checkpoint by user request |
+| Active teaching module | None; Orientation and Weeks 01–02 are complete and cross-week audited |
 | Working branch | `codex/curriculum-audit` |
 | Audited base commit | `7b3269f` |
 | Original content modified in Phase 1 | No |
 | Approved build boundary | Orientation through Week 07 `Training first model`; later topics are audit-only backlog |
-| Next authorized action | Commit the completed Orientation unit, then run the required first-three-unit consistency audit before Week 03 |
+| Next authorized action | When the user says “continue,” begin the Week 03 re-audit before editing any Week 03 content |
 
 ## Phase 1 checklist
 
@@ -67,6 +67,8 @@ Orientation and Weeks 01–02 are complete. Existing material in Weeks 03–07 r
 - Rebuilt the Orientation interview guide into 20 recurring foundation/workflow questions with complete short, technical, layman, trap, and follow-up layers; retained seven selective desi recall hooks and 14 implementation checks.
 - Added four original accessible Orientation SVGs and a visual manifest; parsed and rendered every SVG at native size, then corrected chronology, retraining-loop, scope, and clipping issues found during independent review.
 - Verified the Orientation completion gate: zero broken local links, one clean H1 hierarchy, no detailed post-Week-07 terms, four valid accessible SVGs, and clean diff whitespace.
+- Completed the required first-three-unit consistency audit with independent prose, notebook/math, and asset reviews. Standardized dense-layer weight/bias conventions, optimizer-step order, artifact navigation, runtime labeling, and selective desi-hook use while preserving intentional prerequisite recaps.
+- Added navigation-only Markdown cells to the Week 01 and Week 02 notebooks; their 14 executed code cells, saved outputs, and zero-error execution evidence remain unchanged.
 
 ## Known failures and limitations discovered
 
@@ -78,11 +80,13 @@ Orientation and Weeks 01–02 are complete. Existing material in Weeks 03–07 r
 
 ## Exact next actions
 
-1. Commit the completed Orientation notes, interview guide, visuals, sources, and completion evidence.
-2. Run the required consistency audit across Orientation, Week 01, and Week 02; repair only concrete navigation, terminology, notation, or duplication defects.
-3. Re-read the required control files and re-audit Week 03 before editing its broken text-to-attention donor notebook or Transformer prose.
-4. Keep all Week 03 implementation work inside the existing shared `F:\CODES\AI_Complete\ai-env` environment.
+1. Wait for the user to say “continue”; do not start Week 03 automatically.
+2. On continuation, fully re-read `MASTER_PLAN.md`, `STYLE_GUIDE.md`, `COVERAGE_MATRIX.md`, and this file.
+3. Add the Week 03 re-audit table to `COVERAGE_MATRIX.md` and update the Week 03 README **before** editing its broken text-to-attention donor notebook or Transformer prose.
+4. Reconcile the root Transformer donors with Weeks 03–05, rebuild Week 03 only, and use the existing shared `F:\CODES\AI_Complete\ai-env` environment without installing packages or creating a virtual environment.
 
 ## Stop condition
 
 Work must stop after Week 07 `Training first model`. Later syllabus rows remain in the audit but no notes, notebooks, visuals, interview guides, projects, or empty module folders may be auto-created for them.
+
+**Current pause point:** immediately before the Week 03 re-audit. No Week 03 teaching content has been edited in this checkpoint.

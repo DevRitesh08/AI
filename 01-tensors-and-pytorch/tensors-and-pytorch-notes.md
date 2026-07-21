@@ -2,7 +2,7 @@
 
 > **Core mental model:** for the common dense-strided case, a tensor is storage interpreted through metadata. Shape gives meaning to the axes; stride maps indices to storage; dtype and device constrain valid computation; autograd state records how a result was produced.
 
-Module guide: [README.md](README.md) · Companion lab: [tensors-and-pytorch-lab.ipynb](tensors-and-pytorch-lab.ipynb) · [Interview Q&A](tensors-and-pytorch-interview-qna.md)
+[Previous: Orientation](../00-orientation-ai-history/README.md) · [Curriculum home](../README.md) · [Module guide](README.md) · [Companion lab](tensors-and-pytorch-lab.ipynb) · [Interview guide](tensors-and-pytorch-interview-qna.md) · [Visual resources](VISUAL_RESOURCES.md) · [Next: Neural networks](../02-neural-networks-from-scratch/README.md)
 
 ## The map
 
@@ -385,10 +385,10 @@ Evaluation often needs `model.eval()` **and** a no-gradient context.
 
 ```mermaid
 flowchart LR
-    B["batch"] --> F["forward"]
+    B["batch"] --> Z["zero old gradients"]
+    Z --> F["forward"]
     F --> L["loss"]
-    L --> Z["zero old gradients"]
-    Z --> BP["backward"]
+    L --> BP["backward"]
     BP --> C["optional clipping"]
     C --> S["optimizer step"]
     S -.-> B
@@ -429,9 +429,9 @@ with torch.inference_mode():
 
 `train()` and `eval()` set module behavior. The grad-mode context separately controls graph recording. Restore the intended mode explicitly instead of relying on a previous cell or function call.
 
-### Memory aid: **FLoZBaS**
+### Canonical order
 
-**F**orward → **Lo**ss → **Z**ero → **Ba**ckward → **S**tep. Clipping can be inserted before the step. This is an original pronunciation aid for the standard loop.
+**Zero old gradients → Forward → Loss → Backward → Step.** Optional clipping belongs after gradients exist and before the optimizer step. Clearing immediately before `backward()` is also mathematically valid, but this course uses the earlier placement consistently because it makes each iteration self-contained.
 
 ## 10. GPU intuition: throughput, not magic
 
@@ -500,5 +500,7 @@ Broadcast = right-align; same or singleton
 View = new interpretation of shared storage
 Attention = Q asks, K matches, V answers
 Autograd = record forward, propagate responsibility backward
-Training = Forward → Loss → Zero → Backward → Step
+Training = Zero old gradients → Forward → Loss → Backward → Step
 ```
+
+[Previous: Orientation](../00-orientation-ai-history/README.md) · [Curriculum home](../README.md) · [Module guide](README.md) · [Companion lab](tensors-and-pytorch-lab.ipynb) · [Interview guide](tensors-and-pytorch-interview-qna.md) · [Visual resources](VISUAL_RESOURCES.md) · [Next: Neural networks](../02-neural-networks-from-scratch/README.md)

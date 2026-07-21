@@ -2,7 +2,7 @@
 
 > Build the smallest useful neural network in your head before asking a framework to build it on a GPU.
 
-[Module guide](README.md) · [Companion lab](neural-networks-from-scratch-lab.ipynb) · [Interview Q&A](neural-networks-from-scratch-interview-qna.md)
+[Previous: Tensors and PyTorch](../01-tensors-and-pytorch/README.md) · [Curriculum home](../README.md) · [Module guide](README.md) · [Companion lab](neural-networks-from-scratch-lab.ipynb) · [Interview guide](neural-networks-from-scratch-interview-qna.md) · [Visual resources](VISUAL_RESOURCES.md) · [Next: Text representations](../03-text-representations-to-attention/README.md)
 
 ## Scope
 
@@ -106,6 +106,8 @@ Z \in \mathbb{R}^{B \times D_{\text{out}}}.
 \]
 
 The bias broadcasts across the \(B\) rows.
+
+**Convention bridge to PyTorch.** This from-scratch derivation stores (W_{\text{math}}) as `[D_in, D_out]` and computes `X @ W_math + b`. PyTorch stores `nn.Linear.weight` as (W_{\text{torch}}): `[D_out, D_in]`, so `F.linear(X, W_torch, b)` computes `X @ W_torch.T + b`. Therefore the lab copies `W_math.T` into `nn.Linear.weight`. The equations use (b): `[D_out]`; the NumPy implementation sometimes stores the same bias as `[1, D_out]` to make row-wise broadcasting explicit, then flattens it when copying into PyTorch.
 
 ![Dense-layer tensor shapes showing X of shape B by D-in multiplied by W of shape D-in by D-out, with a broadcast bias, producing Z of shape B by D-out](assets/dense-layer-shapes.svg)
 
@@ -800,4 +802,4 @@ Then add three engineering checks:
 
 ---
 
-Continue with the [companion lab](neural-networks-from-scratch-lab.ipynb) for implementation practice, then use the [interview Q&A](neural-networks-from-scratch-interview-qna.md) for retrieval practice. Return to the [module guide](README.md) for navigation.
+[Previous: Tensors and PyTorch](../01-tensors-and-pytorch/README.md) · [Curriculum home](../README.md) · [Module guide](README.md) · [Companion lab](neural-networks-from-scratch-lab.ipynb) · [Interview guide](neural-networks-from-scratch-interview-qna.md) · [Visual resources](VISUAL_RESOURCES.md) · [Next: Text representations](../03-text-representations-to-attention/README.md)

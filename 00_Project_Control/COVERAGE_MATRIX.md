@@ -72,7 +72,20 @@ Everything after that semantic boundary is **audit-only backlog**. No later modu
 | Initialization and failure modes | Symmetry, vanishing/exploding gradients, dead ReLUs | Qualified claims and connected symptoms to direct inspections/fixes | Failure-mode table and debug checklist | Complete |
 | Visual anchors | Six root PNGs with unknown provenance and several inaccuracies | Replaced them with six original, accessible semantic SVGs | XML parse, headless render, alt text, relative links, manifest | Complete |
 | Interview preparation | 20-question base | Added fused-loss, reverse-mode, grad-mode, tiny-batch, generalization, and fair-ablation coverage | 24 non-duplicate questions, each with four answer layers | Complete |
-| Notebook execution | Existing notebook had critical correctness defects and no trustworthy run | Rebuilt with IDs, deterministic assertions, saved outputs, and CPU-safe clean run | 24 cells, 14 sequential code cells, zero errors, 12 final `PASS` checks | Complete |
+| Notebook execution | Existing notebook had critical correctness defects and no trustworthy run | Rebuilt with IDs, deterministic assertions, saved outputs, and CPU-safe clean run | 25 cells after one navigation-only audit addition, 14 sequential code cells, zero errors, 12 final `PASS` checks | Complete |
+
+## First-three-unit consistency audit
+
+| Cross-week contract | Audit finding | Resolution | Status |
+|---|---|---|---|
+| Dense-layer notation | Week 01 used PyTorch storage orientation while Week 02 used derivation orientation without a bridge | Added explicit `W_math: [D_in,D_out]` versus `nn.Linear.weight: [D_out,D_in]` and bias-shape conversion contracts | Complete |
+| Training-loop order | Week 01's diagram differed from its code and Week 02 | Standardized clear → forward → loss → backward → optional clip → step and documented the true invariant | Complete |
+| Navigation and artifact labels | Orientation was reciprocal; Weeks 01–02 were local-only or one-ended | Added consistent previous/home/module/notes/lab/interview/visual/next navigation, including notebook Markdown cells | Complete |
+| Interview progression | One evaluation-mode question was duplicated; desi hooks had become mechanical | Replaced the duplicate with state-leakage reasoning and retained eight selective hooks in each numbered interview guide | Complete |
+| Visual manifest accuracy | Two Week 01 rows overstated diagram semantics; external SVG accessibility limitation was implicit | Corrected row descriptions and documented the checksum-preserved SVG limitation and Markdown-alt mitigation | Complete |
+| Local integrity | Cross-linked notes, guides, manifests, notebooks, and adjacent units could regress | Zero broken local links; notebook JSON/IDs/execution evidence and SVG checksum verified | Complete |
+
+## Full syllabus audit record
 
 | Topic | Module | Existing material | Missing or weak coverage | Quality now | Code state | Visual state | Status |
 |---|---:|---|---|---|---|---|---|

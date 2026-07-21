@@ -43,6 +43,4 @@ The lab is download-free and intentionally CPU-only. A clean top-to-bottom run i
 - Can I choose a correct output/loss pairing for regression, binary, multilabel, and multiclass tasks?
 - Can I design a one-factor-at-a-time training experiment and overfit one tiny batch as a debugging test?
 
-## Current QA status
-
-Complete for the current curriculum pass. The canonical notes, 24-question interview guide, six original diagrams, visual manifest, and clean-executed notebook passed content, math, link, asset, and runtime QA. The superseded misspelled note and six untrusted images were retired after reconciliation and remain recoverable from Git tag `pre-curriculum-reorg-20260721`.
+[Previous: Tensors and PyTorch](../01-tensors-and-pytorch/README.md) · [Curriculum home](../README.md) · [Notes](neural-networks-from-scratch-notes.md) · [Lab](neural-networks-from-scratch-lab.ipynb) · [Interview guide](neural-networks-from-scratch-interview-qna.md) · [Visual resources](VISUAL_RESOURCES.md) · [Next: Text representations](../03-text-representations-to-attention/README.md)

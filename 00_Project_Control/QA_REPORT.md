@@ -75,7 +75,7 @@ Pass. The canonical README, notes, 20-question interview guide, visual manifest,
 - Rendered all four headlessly at native size and visually inspected them. Independent review triggered and verified fixes for era-column ambiguity, a skipped retraining step, over-absolute automated-retraining wording, an overclaiming embedding mnemonic, boundary-leaking visual descriptions, and label clipping.
 - All local links in the four Orientation Markdown artifacts resolve; `git diff --check` passes apart from informational Windows line-ending notices.
 
-Orientation result: complete. The required consistency audit across Orientation and Weeks 01–02 is the next gate before Week 03.
+Orientation result: complete. The required consistency audit across Orientation and Weeks 01–02 subsequently passed; see the dedicated cross-week section below.
 
 ## Week 01 completion QA — Tensors and PyTorch Foundations
 
@@ -88,7 +88,7 @@ Pass. The canonical notes, 18-question interview guide, visual manifest, localiz
 - Used the existing shared environment `F:\CODES\AI_Complete\ai-env`; no repository-local virtual environment is required.
 - Python 3.12.10; PyTorch 2.6.0+cu124; NumPy 2.4.4; Matplotlib 3.11.0; nbformat 5.10.4; nbclient 0.11.0.
 - CUDA was available, but the notebook retained CPU-safe defaults and no network/download/install cells.
-- Clean `nbconvert --execute --inplace` run completed 29 cells, including 14 sequentially numbered code cells, with zero error outputs.
+- The clean execution covered 29 original cells, including 14 sequentially numbered code cells, with zero error outputs; the cross-week audit later added one navigation-only Markdown cell, bringing the current total to 30 without changing executable state.
 - Final verification reported `PASS` for rotation, expected `view` failure, reshape/broadcast shapes, causal attention preview, autograd-versus-numerical gradient agreement, loss improvement, and validation without graph recording.
 
 ### Meaningful retained outputs
@@ -124,7 +124,7 @@ Pass. The canonical notes, 24-question interview guide, six original SVGs, visua
 ### Prose, interview, and visual evidence
 
 - Notes now include a worked rent calculation, affine-collapse derivation, explicit two-ReLU XOR proof, task/logit/target/loss contracts, complete shaped backpropagation, snapshot rule, stable NumPy implementation, optimization, initialization, generalization, tiny-batch debugging, and fair ablations.
-- The 24 interview questions each contain a short answer, technical build, layman's answer, and selective desi hook.
+- All 24 interview questions contain a short answer, technical build, and layman's answer; eight strong questions retain selective desi hooks.
 - All six SVGs parse as XML, include accessibility metadata, use `1200×700` view boxes, and were rendered for layout inspection. One return-label overlap was found and corrected before completion.
 - The canonical NumPy code block was executed separately in the shared environment without error.
 
@@ -135,6 +135,34 @@ Pass. The canonical notes, 24-question interview guide, six original SVGs, visua
 - Six untrusted/misleading generic PNGs were replaced by original semantic diagrams and removed with the superseded note after verifying no other learner file referenced them.
 - The originals remain recoverable from Git tag `pre-curriculum-reorg-20260721`.
 - Remaining root Transformer donors were verified unchanged against audited base `7b3269f`.
+
+## First-three-unit consistency QA — Orientation and Weeks 01–02
+
+### Result
+
+Pass. Three independent read-only reviews covered prose/curriculum flow, math/notebook contracts, and assets/navigation. Every actionable high- or medium-priority inconsistency was either repaired or explicitly documented; intentional prerequisite recaps remain.
+
+### Repairs and dispositions
+
+- Added an explicit bridge between the pedagogical `X @ W_math + b` convention (`W_math: [D_in, D_out]`) and PyTorch's stored `nn.Linear.weight: [D_out, D_in]`, including the vector-versus-row bias broadcast convention.
+- Standardized the taught optimizer-step order as clear old gradients → forward → loss → backward → optional clipping → optimizer step. The notes still explain that any clearing point before `backward()` is mathematically valid.
+- Replaced the duplicated Week 02 `eval()` versus `no_grad()` question with a neural-network-specific state-leakage question covering dropout, batch normalization, restoring training mode, and deliberate Monte Carlo dropout.
+- Reduced Week 01 and Week 02 interview guides to eight selective desi hooks each; technical and layman's answers remain for every question.
+- Added reciprocal previous/home/module/notes/lab/interview/visual/next navigation across Week 01 and Week 02 learner artifacts, including navigation-only notebook cells.
+- Corrected two Week 01 visual-manifest descriptions. Documented that the checksum-preserved external SVG lacks native ARIA metadata while its Markdown embedding supplies descriptive alt text.
+- Removed internal reconciliation/QA prose from learner READMEs and normalized the exact PyTorch build label and portable shared-environment reference.
+
+### Validation evidence
+
+- All repository Markdown plus Week 01/02 notebook Markdown: zero broken local links.
+- Week 01 notebook: 30 cells, 14 code cells, unique IDs, sequential saved execution counts, zero error outputs.
+- Week 02 notebook: 25 cells, 14 code cells, unique IDs, sequential saved execution counts, zero error outputs.
+- Licensed Week 01 SVG SHA-1 remains `b4a2bddfcbc307d8140f621cc4a8fbadd073040e`.
+- `git diff --check` passed apart from informational Windows line-ending notices.
+
+### Resume gate
+
+No Week 03 teaching content was changed. The next session must begin with the Week 03 re-audit and control-file reread recorded in `PROGRESS.md`.
 
 ## Critical and high-priority notebook findings
 

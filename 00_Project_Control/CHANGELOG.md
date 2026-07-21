@@ -2,6 +2,29 @@
 
 This file records repository-changing work performed by the curriculum rebuild. Read-only audit observations belong in `QA_REPORT.md`; future content changes should name exact files and validation performed.
 
+## 2026-07-21 23:09:22 +05:30 — First-three-unit consistency checkpoint
+
+### Changed
+
+- Standardized the Week 01 training-loop diagram and recall line to clear gradients before forward, matching its code and Week 02.
+- Added an explicit Week 02 bridge between from-scratch matrix/bias shapes and PyTorch `nn.Linear` storage shapes.
+- Reframed the duplicated Week 02 evaluation question around dropout/batch-normalization state leakage and restoring training mode.
+- Reduced mechanical interview analogies to eight selective desi hooks in each of Weeks 01 and 02.
+- Added reciprocal navigation to Week 01/02 notes, interview guides, manifests, READMEs, and navigation-only notebook cells.
+- Corrected Week 01 visual-manifest semantics, documented the unmodified external SVG's accessibility limitation, normalized runtime labels, and removed internal QA history from learner READMEs.
+- Recorded the user-requested pause immediately before the Week 03 re-audit.
+
+### Validation
+
+- Parsed both notebooks as JSON; Week 01 has 30 cells/14 code cells and Week 02 has 25 cells/14 code cells, with unique IDs, sequential saved execution counts, and zero error outputs.
+- Resolved every local Markdown/notebook link across the repository: zero broken targets.
+- Reverified the localized licensed SVG SHA-1 as `b4a2bddfcbc307d8140f621cc4a8fbadd073040e`.
+- `git diff --check` passed apart from informational Windows line-ending notices.
+
+### Resume point
+
+- On “continue,” re-read the four required control files, add the Week 03 re-audit table before content edits, and resume with `03-text-representations-to-attention`. No Week 03 teaching content was changed here.
+
 ## 2026-07-21 22:56:24 +05:30 — Orientation completion
 
 ### Added

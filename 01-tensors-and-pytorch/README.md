@@ -28,7 +28,7 @@ Most deep-learning bugs are not mysterious model failures. They are shape, dtype
 
 ## Runtime expectations
 
-The canonical lab is download-free and has a CPU-safe profile. It was executed top to bottom with the shared `..\ai-env` environment using Python 3.12.10, PyTorch 2.6.0, NumPy 2.4.4, and Matplotlib 3.11.0. The clean run completed all 14 code cells and the final verification cell reported `PASS`.
+The canonical lab is download-free and has a CPU-safe profile. It was executed top to bottom with the shared `..\ai-env` environment using Python 3.12.10, PyTorch 2.6.0+cu124, NumPy 2.4.4, and Matplotlib 3.11.0. The clean run completed all 14 code cells and the final verification cell reported `PASS`.
 
 ## Revision checklist
 
@@ -38,6 +38,4 @@ The canonical lab is download-free and has a CPU-safe profile. It was executed t
 - Can I diagnose dtype/device mismatches and missing or accumulated gradients?
 - Can I explain the roles of `train()`, `eval()`, no-gradient mode, parameters, and buffers?
 
-## Current QA status
-
-Complete for the current curriculum pass. Notes, interview guide, visual/license manifest, and the clean-executed notebook have passed the Week 01 content, link, asset, and runtime checks recorded in the project QA report.
+[Previous: Orientation](../00-orientation-ai-history/README.md) · [Curriculum home](../README.md) · [Notes](tensors-and-pytorch-notes.md) · [Lab](tensors-and-pytorch-lab.ipynb) · [Interview guide](tensors-and-pytorch-interview-qna.md) · [Visual resources](VISUAL_RESOURCES.md) · [Next: Neural networks](../02-neural-networks-from-scratch/README.md)

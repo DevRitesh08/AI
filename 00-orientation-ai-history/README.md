@@ -37,7 +37,7 @@ By the end, you should be able to:
 
 ## Why there is no notebook
 
-Orientation is a vocabulary, history, problem-framing, and evaluation unit. A notebook here would add ceremony without testing a distinct coding skill. Hands-on work starts in Week 01 using the existing shared environment at `F:\CODES\AI_Complete\ai-env`.
+Orientation is a vocabulary, history, problem-framing, and evaluation unit. A notebook here would add ceremony without testing a distinct coding skill. Hands-on work starts in Week 01 using the existing shared environment at `..\ai-env`.
 
 ## Unit boundary
 
