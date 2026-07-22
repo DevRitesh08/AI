@@ -2,6 +2,41 @@
 
 This file records repository-changing work performed by the curriculum rebuild. Read-only audit observations belong in `QA_REPORT.md`; future content changes should name exact files and validation performed.
 
+## 2026-07-22 21:35:10 +05:30 — Week 03 text representations completion
+
+### Added
+
+- Added `text-representations-to-attention-notes.md`, covering raw Unicode through position-aware `[B,T,D]` with sparse baselines, tokenizer contracts, deterministic BPE, multilingual measurements, embeddings, geometry caveats, and the precise remaining context gap.
+- Added `text-representations-to-attention-interview-qna.md` with 20 nonduplicate AI-engineering questions; every question has short, technical, and layman's answer layers.
+- Added a 32-cell/17-code-cell deterministic lab with from-scratch TF–IDF and mini-BPE, PyTorch embedding checks, controlled row updates, PPMI/SVD geometry, robust sinusoidal positions, and an explicit Week 04 handoff.
+- Added `VISUAL_RESOURCES.md`, six original accessible SVGs, two unmodified Creative Commons reference visuals, and three retained notebook plots.
+
+### Changed
+
+- Rebuilt the Week 03 README from a plan into a learner-facing module guide with linked artifacts, runtime evidence, scope boundary, donor disposition, and completion status.
+- Added 25 registered Week 03 sources spanning standards, official documentation, primary research, interview methodology, licensed visuals, and selected supplementary intuition.
+- Updated the root roadmap and master, coverage, progress, inventory, QA, source, and changelog controls from Week 03 planned to complete.
+- Corrected the Orientation roadmap handoff so Week 03 supplies order while exposing why context is still missing; Week 04 owns contextual mixing.
+- Tightened Unicode/pipeline wording, BPE tie behavior, sparse-versus-dense visual semantics, gradient conditions, multilingual comparison methodology, contextual-state scope, sinusoidal odd-width behavior, and external visual attribution during review.
+
+### Retired after reconciliation
+
+- Removed `Transformers_Text_to_Attention.md` and `from_text_to_attention.ipynb` after retaining or replacing every useful Week 03 concept in corrected canonical form.
+- Excluded the donors' syntax errors, saved `NameError`, installs/downloads, unsafe allocations, GloVe/Word2Vec conflation, reversed frequency narration, unsupported proprietary details, and categorical claims.
+- Retained `Transformers_Self_Attention_Part2.md` unchanged because its unique material belongs to Weeks 04–05. Retired files remain recoverable from Git history and tag `pre-curriculum-reorg-20260721`.
+
+### Validation
+
+- Clean-executed all 17 code cells in `F:\CODES\AI_Complete\ai-env`; all 72 executable assertions pass, execution counts are sequential, three plots are retained, zero errors remain, and the final signature is `139.80972842`.
+- Repeated clean execution produced the same signature; the final saved post-layout run completed in 12.543 seconds with `FINAL CHECK: PASS`.
+- Parsed and native-size rendered all six original SVGs; verified accessibility metadata, dimensions, visual layout, and corrected every review finding.
+- Reverified external visual sizes and SHA-1 hashes: word embedding `7d1280536ab089c6921424a1f6734af4e4179dd4`; absolute position `3140c1484847687ee6419474ad1f14fba4a9210c`.
+- Completed independent Q&A and asset/control reviews plus full primary-agent notes/code/visual review; checked local links, notebook boundaries, source records, and diff whitespace.
+
+### Resume point
+
+- Pause after the committed Week 03 checkpoint. On “continue,” begin with the Week 04 re-audit and control-file reread; do not start Week 05 or later content.
+
 ## 2026-07-21 23:09:22 +05:30 — First-three-unit consistency checkpoint
 
 ### Changed

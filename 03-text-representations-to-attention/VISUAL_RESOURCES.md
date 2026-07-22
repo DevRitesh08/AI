@@ -1,0 +1,33 @@
+# Week 03 Visual Resources
+
+[Previous: Neural networks](../02-neural-networks-from-scratch/README.md) · [Curriculum home](../README.md) · [Module guide](README.md) · [Notes](text-representations-to-attention-notes.md) · [Lab](text-representations-to-attention-lab.ipynb) · [Interview guide](text-representations-to-attention-interview-qna.md) · [Next: Self-attention](../04-self-attention-from-scratch/README.md)
+
+The module uses six original, accessible SVG diagrams, two unmodified Creative Commons reference visuals localized from Wikimedia Commons, and three deterministic notebook plots. External visuals are supplementary: the surrounding notes supply the technical qualifications and accessible alt text that the images themselves do not carry.
+
+| Visual | Concept explained | Local filename / source | Intended placement | License or recreation status | Selection reason |
+|---|---|---|---|---|---|
+| Text-unit ladder | UTF-8 bytes, Unicode code points, grapheme clusters, words, and tokenizer-specific subwords | [`assets/text-unit-ladder.svg`](assets/text-unit-ladder.svg) | Notes §1 | Original; based on Unicode UAX #29 terminology | Prevents “character” from silently changing meaning, especially for Devanagari text. |
+| Token-granularity trade-offs | Vocabulary size, sequence length, coverage, and assumptions for bytes, graphemes, words, and subwords | [`assets/token-granularity-tradeoffs.svg`](assets/token-granularity-tradeoffs.svg) | Notes §3 | Original | Replaces the misleading claim that one unit is universally best with measurable engineering trade-offs. |
+| Sparse-to-dense ladder | One-hot, bag-of-words, TF–IDF, dense lookup, and unigram order loss | [`assets/sparse-to-dense-representations.svg`](assets/sparse-to-dense-representations.svg) | Notes §2 | Original | Keeps strong sparse baselines visible and distinguishes compression from contextualization. |
+| BPE merge trace | Count, select, merge, recount, and replay ordered merge rules | [`assets/bpe-merge-trace.svg`](assets/bpe-merge-trace.svg) | Notes §4 | Original; technical basis is Sennrich et al. (2016) | Makes the algorithm auditable while warning that frequent pieces are not guaranteed morphemes. |
+| Embedding lookup and context gap | `[B,T]` IDs selecting `[V,D]` rows to make `[B,T,D]`, with identical starting rows for polysemous uses | [`assets/embedding-lookup-context-gap.svg`](assets/embedding-lookup-context-gap.svg) | Notes §7–8 | Original | Separates categorical IDs, learned rows, and later contextual hidden states. |
+| Position signal and reordered sequences | Permutation equivariance before position and distinct token–slot pairs after an additive absolute signal | [`assets/positional-order-signal.svg`](assets/positional-order-signal.svg) | Notes §10–11 | Original | States the symmetry precisely and marks the Week 03 handoff without teaching attention early. |
+| Word-embedding relationship illustration | A simple two-dimensional analogy-style relation among four word vectors | [`assets/word-embedding-illustration.svg`](assets/word-embedding-illustration.svg) · [Wikimedia source page](https://commons.wikimedia.org/wiki/File:Word_embedding_illustration.svg) | Notes §8 | Fschwarzentruber, 2025; CC BY-SA 4.0; unmodified local copy; SHA-1 `7d1280536ab089c6921424a1f6734af4e4179dd4` | Useful visual shorthand when paired with the notes’ warning that analogies are approximate, model-, corpus-, metric-, and projection-dependent. |
+| Absolute positional-encoding heatmap | Alternating sinusoidal dimensions across positions | [`assets/absolute-positional-encoding.png`](assets/absolute-positional-encoding.png) · [Wikimedia source page](https://commons.wikimedia.org/wiki/File:Absolute_positional_encoding.png) | Notes §10 | Nils Blümer, 2025; CC BY 4.0; unmodified local copy; SHA-1 `3140c1484847687ee6419474ad1f14fba4a9210c` | Gives a high-resolution overview of multiple frequencies; the notes and lab derive the exact convention used locally. |
+| Multilingual unit-count comparison | UTF-8 byte, code-point, whitespace-unit, and toy-token counts on English, Hindi, and Hinglish | Generated and retained inside [`text-representations-to-attention-lab.ipynb`](text-representations-to-attention-lab.ipynb) | Lab | Notebook-generated original plot | Turns “tokenizer fairness/efficiency” into a measurement habit instead of a slogan. |
+| Toy dense-space projection | PPMI/SVD vectors projected to two dimensions | Generated and retained inside [`text-representations-to-attention-lab.ipynb`](text-representations-to-attention-lab.ipynb) | Lab | Notebook-generated original plot | Demonstrates learned distributional geometry while labelling the tiny corpus and projection limitations. |
+| Sinusoidal position heatmap and frequencies | Position-by-dimension pattern at width 16; the adjacent implementation separately smoke-tests odd width 5 | Generated and retained inside [`text-representations-to-attention-lab.ipynb`](text-representations-to-attention-lab.ipynb) | Lab | Notebook-generated original plot | Connects the equations to an implementation and tests an often-missed odd-dimension edge case. |
+
+## External visual attribution
+
+- **Word embedding illustration:** created by Fschwarzentruber, published 30 March 2025, licensed [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/). The repository copy is the original 20,233-byte SVG downloaded through Wikimedia Commons and is unmodified.
+- **Absolute positional encoding:** created by Nils Blümer, published 8 December 2025, licensed [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). The repository copy is the original 3,200×1,600, 2,980,204-byte PNG downloaded through Wikimedia Commons and is unmodified.
+
+## Visual QA record
+
+- Each original SVG is `1200×700`, has a matching `viewBox`, and includes `<title>`, `<desc>`, `role="img"`, and `aria-labelledby` metadata.
+- Unicode labels and mathematical shapes are duplicated in surrounding prose so the lesson does not depend on image rendering.
+- External images are always embedded with descriptive Markdown alt text; neither image is used as the sole explanation of a claim.
+- XML parsing, raster rendering, notebook-output checks, and visual inspection are recorded in the module QA pass rather than assumed from file creation.
+
+[Previous: Neural networks](../02-neural-networks-from-scratch/README.md) · [Curriculum home](../README.md) · [Module guide](README.md) · [Notes](text-representations-to-attention-notes.md) · [Lab](text-representations-to-attention-lab.ipynb) · [Interview guide](text-representations-to-attention-interview-qna.md) · [Next: Self-attention](../04-self-attention-from-scratch/README.md)

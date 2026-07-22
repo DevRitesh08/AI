@@ -1,0 +1,35 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="700" viewBox="0 0 1200 700" role="img" aria-labelledby="title desc">
+  <title id="title">Position information breaks ambiguity between reordered token sequences</title>
+  <desc id="desc">Two sentences, Aman called Ravi and Ravi called Aman, use the same three token rows in different order. An order-agnostic token mixer with no position signal or order-dependent mask is permutation equivariant. Adding an absolute position vector to each row makes the token-position pairs distinguishable, producing batch by time by dimension inputs while still not adding context.</desc>
+  <defs>
+    <marker id="arrow" markerWidth="10" markerHeight="10" refX="8" refY="5" orient="auto"><path d="M0 0 L10 5 L0 10 Z" fill="#475569"/></marker>
+    <style>.heading{font:700 31px Inter,"Segoe UI",Arial,sans-serif;fill:#17233d}.sub{font:400 18px Inter,"Segoe UI",Arial,sans-serif;fill:#52627a}.label{font:700 20px Inter,"Segoe UI",Arial,sans-serif;fill:#17233d}.math{font:600 20px "Cambria Math",Cambria,serif;fill:#17233d}.token{font:700 18px Inter,"Segoe UI",Arial,sans-serif;fill:#17233d}.small{font:500 16px Inter,"Segoe UI",Arial,sans-serif;fill:#52627a}.arrow{stroke:#475569;stroke-width:3;fill:none;marker-end:url(#arrow)}</style>
+  </defs>
+  <rect width="1200" height="700" fill="#fff"/>
+  <text x="55" y="58" class="heading">Token content says “what”; a position mechanism supplies “where”</text>
+  <text x="55" y="91" class="sub">Without an ordered signal, permuting token rows correspondingly permutes content-only outputs.</text>
+
+  <rect x="55" y="140" width="490" height="258" rx="18" fill="#eff6ff" stroke="#2563eb" stroke-width="2.5"/>
+  <text x="80" y="181" class="label">Before position: same row inventory</text>
+  <rect x="85" y="216" width="125" height="58" rx="12" fill="#dbeafe" stroke="#60a5fa"/><rect x="230" y="216" width="125" height="58" rx="12" fill="#dbeafe" stroke="#60a5fa"/><rect x="375" y="216" width="125" height="58" rx="12" fill="#dbeafe" stroke="#60a5fa"/>
+  <text x="147" y="252" text-anchor="middle" class="token">E[Aman]</text><text x="292" y="252" text-anchor="middle" class="token">E[called]</text><text x="437" y="252" text-anchor="middle" class="token">E[Ravi]</text>
+  <rect x="85" y="302" width="125" height="58" rx="12" fill="#dbeafe" stroke="#60a5fa"/><rect x="230" y="302" width="125" height="58" rx="12" fill="#dbeafe" stroke="#60a5fa"/><rect x="375" y="302" width="125" height="58" rx="12" fill="#dbeafe" stroke="#60a5fa"/>
+  <text x="147" y="338" text-anchor="middle" class="token">E[Ravi]</text><text x="292" y="338" text-anchor="middle" class="token">E[called]</text><text x="437" y="338" text-anchor="middle" class="token">E[Aman]</text>
+
+  <path d="M545 269 H645" class="arrow"/>
+  <text x="595" y="234" text-anchor="middle" class="math">+ P[t]</text>
+
+  <rect x="655" y="140" width="490" height="258" rx="18" fill="#f0fdf4" stroke="#15803d" stroke-width="2.5"/>
+  <text x="680" y="181" class="label">After position: token–slot pairs differ</text>
+  <rect x="685" y="216" width="135" height="58" rx="12" fill="#dcfce7" stroke="#4ade80"/><rect x="835" y="216" width="135" height="58" rx="12" fill="#dcfce7" stroke="#4ade80"/><rect x="985" y="216" width="135" height="58" rx="12" fill="#dcfce7" stroke="#4ade80"/>
+  <text x="752" y="252" text-anchor="middle" class="token">E[A]+P[0]</text><text x="902" y="252" text-anchor="middle" class="token">E[C]+P[1]</text><text x="1052" y="252" text-anchor="middle" class="token">E[R]+P[2]</text>
+  <rect x="685" y="302" width="135" height="58" rx="12" fill="#dcfce7" stroke="#4ade80"/><rect x="835" y="302" width="135" height="58" rx="12" fill="#dcfce7" stroke="#4ade80"/><rect x="985" y="302" width="135" height="58" rx="12" fill="#dcfce7" stroke="#4ade80"/>
+  <text x="752" y="338" text-anchor="middle" class="token">E[R]+P[0]</text><text x="902" y="338" text-anchor="middle" class="token">E[C]+P[1]</text><text x="1052" y="338" text-anchor="middle" class="token">E[A]+P[2]</text>
+
+  <rect x="55" y="445" width="1090" height="137" rx="18" fill="#fff7ed" stroke="#c2410c" stroke-width="2.5"/>
+  <text x="85" y="486" class="label">Week 03 output contract</text>
+  <text x="85" y="529" class="math">input states X₀ [B,T,D] + valid-token mask [B,T] + declared position method</text>
+  <text x="85" y="558" class="small">Position makes order usable; it does not by itself decide who called whom or make a token contextual.</text>
+
+  <text x="600" y="640" text-anchor="middle" class="small">RoPE and score-based relative methods inject position differently; their mechanics belong to later weeks.</text>
+</svg>

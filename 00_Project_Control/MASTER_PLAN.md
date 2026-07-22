@@ -7,7 +7,7 @@
 - Working branch: `codex/curriculum-audit`
 - Audit base commit: `7b3269f`
 - Current phase: **Phase 3/4 — sequential canonicalization and notebook QA**
-- Current checkpoint: **Weeks 01–02 complete; Orientation is the next active unit**
+- Current checkpoint: **Orientation and Weeks 01–03 complete; next authorized unit is the Week 04 re-audit**
 - Approval recorded: 2026-07-21
 - Approved build boundary: through `Training first model` only; later syllabus topics remain audit-only backlog.
 - Safety state: Phase 1 originals are preserved by Git history and safety tag `pre-curriculum-reorg-20260721`; the active canonical copies are now being repaired one week at a time.
@@ -63,12 +63,12 @@ The remaining supplied syllabus topics—including RNN/CNN optional classes, Hug
 | AI history and fundamentals | `00-orientation-ai-history/ai-history-and-foundations-*` | Repair section order, nuance broad claims, add reciprocal navigation and house style. |
 | Tensors and PyTorch | `01-tensors-and-pytorch/tensors-and-pytorch-*` | Preserve as the practical tensor prerequisite; fix math markup and notebook completeness. |
 | Neural networks | `02-neural-networks-from-scratch/neural-networks-from-scratch-*` | Extract any unique value from misspelled root legacy note; correct notebook math and training logic. |
-| Text representations | No current file is canonical; root donor notebook/note remain on hold | Rebuild only after correcting tokenization, embedding, position, syntax, memory, and provenance problems. |
+| Text representations | `03-text-representations-to-attention/text-representations-to-attention-*` | Canonical notes, interview guide, and clean-executed lab now own Unicode-to-position-aware inputs; the reconciled Week 03 root donors were retired. |
 | Simple attention | `04-self-attention-from-scratch/self-attention-from-scratch-lab.ipynb` plus reconciled prose | Add masks, batching, parity tests, residual/norm context, and remove unsupported model specifications. |
 | Transformers end to end | `05-transformers-end-to-end/transformers-end-to-end-*` | Reconcile older root Transformer notes without carrying forward their technical errors. |
 | Modern Transformer upgrades | `06-modern-transformer-upgrades/modern-transformer-upgrades-*` | Keep as a complementary deep dive; improve cache/MHA-MQA-GQA implementation and QA within the approved depth. |
 | Small-model training | `07-training-first-model/small-modern-llm-training-*` | Keep as applied training material; make runtime profiles safe and reproducible. |
-| Text to attention notebook | No file is currently canonical | `from_text_to_attention.ipynb` is syntactically broken and stops before attention; rebuild or merge after an explicit content diff. |
+| Text to attention notebook | `03-text-representations-to-attention/text-representations-to-attention-lab.ipynb` | Rebuilt as a deterministic, download-free, CPU-safe lab ending at position-aware `[B,T,D]`; the broken root donor was retired after content reconciliation. |
 
 No legacy file will be removed merely because it appears duplicated. Unique material must first be identified, corrected, and incorporated into the selected canonical artifact. Git history is the first safety layer; a named pre-reorganization reference will be created before structural changes.
 

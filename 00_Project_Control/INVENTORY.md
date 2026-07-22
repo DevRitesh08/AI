@@ -98,7 +98,8 @@ The original-path table above remains the immutable audit baseline. Current path
 | `what changed since 2017/*` | `06-modern-transformer-upgrades/` | Three canonical files moved; notebook links repaired. |
 | `Training first model/*` | `07-training-first-model/` | Three canonical files moved; notebook links repaired. |
 | Root legacy neural note and six PNGs | Retired from the working tree after Week 02 reconciliation | Useful motivation, numeric example, implementation flow, interview practice, and resources were incorporated in canonical Week 02 artifacts; misleading/unsupported material was excluded. Originals remain recoverable from tag `pre-curriculum-reorg-20260721`. |
-| `Transformers_Text_to_Attention.md`, `Transformers_Self_Attention_Part2.md`, `from_text_to_attention.ipynb` | Unchanged at repository root | Cross-module/unsafe donors; content diff or rebuild required before promotion. |
+| `Transformers_Text_to_Attention.md`, `from_text_to_attention.ipynb` | Retired from the working tree after Week 03 reconciliation | Useful text-unit, BPE, embedding, geometry, and position material was retained in corrected canonical form; unsafe code and inaccurate claims were excluded. Originals remain recoverable from the safety tag. |
+| `Transformers_Self_Attention_Part2.md` | Unchanged at repository root | Its Q/K/V, multi-head, generation, and cache material belongs to Weeks 04–05 and remains pending reconciliation there. |
 
 The empty legacy source folders created by moving canonical files were removed after verifying they contained no files. Pre-existing empty `.agents/` and `docs/` directories were left untouched.
 
@@ -110,6 +111,17 @@ The empty legacy source folders created by moving canonical files were removed a
 | `02-neural-networks-from-scratch/assets/*.svg` | Six original diagrams added | XML parse, accessibility metadata, `1200×700` view box, and rendered layout checks passed. |
 | Canonical Week 02 notes/Q&A/lab | Rebuilt and complete | 24 Q&As with four answer layers; 14/14 clean-executed code cells; 12/12 final assertions. |
 | Misspelled root neural note and six generic PNGs | Removed after reconciliation | Safety tag verified; no remaining learner-facing references; all high-value unique material retained or replaced. |
+
+## Week 03 additions and retirements
+
+| Current path or group | State | Validation |
+|---|---|---|
+| `03-text-representations-to-attention/text-representations-to-attention-notes.md` | Added canonical notes | Unicode through position-aware `[B,T,D]`; sourced and reviewed; stops before attention mechanics. |
+| `03-text-representations-to-attention/text-representations-to-attention-interview-qna.md` | Added canonical interview guide | 20 nonduplicate questions; all short, technical, and layman layers present; six selective desi hooks. |
+| `03-text-representations-to-attention/text-representations-to-attention-lab.ipynb` | Added canonical lab | 32 cells/17 code, 72 assertions, three retained plots, sequential saved counts, zero errors, deterministic signature `139.80972842`. |
+| `03-text-representations-to-attention/VISUAL_RESOURCES.md` and `assets/` | Added canonical visual set | Six original accessible SVGs plus two unmodified, checksum-verified Creative Commons visuals; all local links resolve. |
+| `Transformers_Text_to_Attention.md` and `from_text_to_attention.ipynb` | Removed after reconciliation | Unique high-value concepts retained or replaced; three syntax errors, saved `NameError`, installs/downloads, unsafe allocations, and incorrect claims excluded. |
+| `Transformers_Self_Attention_Part2.md` | Retained at root | Deliberately deferred to the Week 04–05 reconciliation; unchanged in Week 03. |
 
 ## Phase 1 generated control files
 

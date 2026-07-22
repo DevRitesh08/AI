@@ -5,13 +5,13 @@
 | Field | State |
 |---|---|
 | Active phase | Phase 3/4 — sequential canonicalization and notebook QA |
-| Phase status | Paused at a clean committed checkpoint by user request |
-| Active teaching module | None; Orientation and Weeks 01–02 are complete and cross-week audited |
+| Phase status | Paused at a completed Week 03 checkpoint |
+| Active teaching module | None; Orientation and Weeks 01–03 are complete |
 | Working branch | `codex/curriculum-audit` |
 | Audited base commit | `7b3269f` |
 | Original content modified in Phase 1 | No |
 | Approved build boundary | Orientation through Week 07 `Training first model`; later topics are audit-only backlog |
-| Next authorized action | When the user says “continue,” begin the Week 03 re-audit before editing any Week 03 content |
+| Next authorized action | When the user says “continue,” begin the Week 04 re-audit before changing its teaching content |
 
 ## Phase 1 checklist
 
@@ -35,10 +35,10 @@ This percentage covers the audit only. It is not a claim that the curriculum has
 
 | Deliverable group | Complete | Total | Percentage |
 |---|---:|---:|---:|
-| Active teaching units, including orientation | 3 | 8 | 37.5% |
+| Active teaching units, including orientation | 4 | 8 | 50% |
 | Later syllabus modules/projects authorized for authoring | 0 | 0 | Not in scope |
 
-Orientation and Weeks 01–02 are complete. Existing material in Weeks 03–07 remains “QA pending” until its own canonical/source/visual/runtime gates pass.
+Orientation and Weeks 01–03 are complete. Existing material in Weeks 04–07 remains “QA pending” until its own canonical/source/visual/runtime gates pass.
 
 ## Completed actions
 
@@ -53,7 +53,7 @@ Orientation and Weeks 01–02 are complete. Existing material in Weeks 03–07 r
 - Created the required persistent project-control documents.
 - Created and verified Git safety tag `pre-curriculum-reorg-20260721` at the pre-reorganization state.
 - Created the root roadmap and only the approved Orientation–Week 07 module structure.
-- Moved canonical candidates with Git history. Cross-module Transformer donors remain untouched at the root; the neural legacy bundle was retired only after Week 02 reconciliation.
+- Moved canonical candidates with Git history. The neural legacy bundle was retired after Week 02 reconciliation; the Week 03-only Transformer donors were retired after Week 03 reconciliation; the self-attention donor remains at the root for Weeks 04–05.
 - Repaired relative links affected by notebook renames and the Week 05 → Week 06 cross-link.
 - Rebuilt Week 01 notes around the tensor contract, storage semantics, shape operations, broadcasting, dtype/device rules, autograd, module state, and reproducibility.
 - Expanded Week 01 to 18 answered interview questions with technical and layman's explanations.
@@ -69,24 +69,28 @@ Orientation and Weeks 01–02 are complete. Existing material in Weeks 03–07 r
 - Verified the Orientation completion gate: zero broken local links, one clean H1 hierarchy, no detailed post-Week-07 terms, four valid accessible SVGs, and clean diff whitespace.
 - Completed the required first-three-unit consistency audit with independent prose, notebook/math, and asset reviews. Standardized dense-layer weight/bias conventions, optimizer-step order, artifact navigation, runtime labeling, and selective desi-hook use while preserving intentional prerequisite recaps.
 - Added navigation-only Markdown cells to the Week 01 and Week 02 notebooks; their 14 executed code cells, saved outputs, and zero-error execution evidence remain unchanged.
+- Rebuilt Week 03 into sourced Unicode-to-position notes, a 20-question interview guide, a deterministic 17-code-cell lab, a visual manifest, six original accessible SVGs, and two checksum-verified Creative Commons reference visuals.
+- Clean-executed the Week 03 notebook repeatedly in the existing shared environment: all 72 executable assertions pass, three plots are retained, zero errors remain, and the deterministic tensor signature is `139.80972842`.
+- Reconciled and retired `Transformers_Text_to_Attention.md` and `from_text_to_attention.ipynb`; their corrected useful value is now canonical and their originals remain recoverable from Git history and the safety tag.
+- Retained `Transformers_Self_Attention_Part2.md` unchanged for the Week 04–05 reconciliation because Week 03 deliberately stops before attention mechanics.
 
 ## Known failures and limitations discovered
 
-- `from_text_to_attention.ipynb` contains three Python syntax errors and a saved `NameError`; it is not runnable as delivered.
 - The repository has no standalone dependency manifest, but the user-provided shared `F:\CODES\AI_Complete\ai-env` environment is available and verified; do not create another virtual environment.
-- Three active-scope notebooks plus the broken root donor still lack clean-run evidence; Weeks 01 and 02 now have acceptable execution records.
+- The Week 04, Week 06, and Week 07 notebooks still lack their own completion-grade clean-run evidence; Weeks 01–03 now have acceptable execution records.
+- The retained root self-attention donor still contains known probability, masking, head, and KV-cache inaccuracies and must be reconciled only during its owning Week 04–05 passes.
 - Twenty arXiv URL checks were inconclusive because of local TLS certificate verification, and one DataInterview check was rate-limited.
 - The meaning of “DSA” and the scope of “advanced topics” remain unresolved.
 
 ## Exact next actions
 
-1. Wait for the user to say “continue”; do not start Week 03 automatically.
+1. Wait for the user to say “continue”; do not start Week 04 automatically.
 2. On continuation, fully re-read `MASTER_PLAN.md`, `STYLE_GUIDE.md`, `COVERAGE_MATRIX.md`, and this file.
-3. Add the Week 03 re-audit table to `COVERAGE_MATRIX.md` and update the Week 03 README **before** editing its broken text-to-attention donor notebook or Transformer prose.
-4. Reconcile the root Transformer donors with Weeks 03–05, rebuild Week 03 only, and use the existing shared `F:\CODES\AI_Complete\ai-env` environment without installing packages or creating a virtual environment.
+3. Re-audit the Week 04 notebook and the self-attention sections of the retained root donor; update the Week 04 coverage decisions and README before content edits.
+4. Rebuild and clean-execute Week 04 only in `F:\CODES\AI_Complete\ai-env`; preserve the boundaries into Week 05 blocks/generation and Week 06 modern position/attention upgrades.
 
 ## Stop condition
 
 Work must stop after Week 07 `Training first model`. Later syllabus rows remain in the audit but no notes, notebooks, visuals, interview guides, projects, or empty module folders may be auto-created for them.
 
-**Current pause point:** immediately before the Week 03 re-audit. No Week 03 teaching content has been edited in this checkpoint.
+**Current checkpoint:** Week 03 is complete and ready for its committed checkpoint. Resume at the Week 04 re-audit, not at content implementation.

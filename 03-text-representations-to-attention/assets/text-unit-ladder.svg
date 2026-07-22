@@ -1,0 +1,40 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="700" viewBox="0 0 1200 700" role="img" aria-labelledby="title desc">
+  <title id="title">The same text viewed as bytes, code points, grapheme clusters, words, and subwords</title>
+  <desc id="desc">A five-rung ladder shows that the Devanagari example क्षि can be one visible grapheme made from four Unicode code points and twelve UTF-8 bytes. Higher rungs show word and model-specific subword boundaries. A warning says unit choice is an engineering contract, not a property of text alone.</desc>
+  <defs>
+    <style>
+      .heading{font:700 31px Inter,"Segoe UI",Arial,sans-serif;fill:#17233d}.sub{font:400 18px Inter,"Segoe UI",Arial,sans-serif;fill:#52627a}.label{font:700 21px Inter,"Segoe UI",Arial,sans-serif;fill:#17233d}.body{font:500 18px Inter,"Segoe UI",Arial,sans-serif;fill:#25324a}.mono{font:600 18px Consolas,"Courier New",monospace;fill:#17233d}.small{font:500 16px Inter,"Segoe UI",Arial,sans-serif;fill:#52627a}.box{stroke-width:2.3}
+    </style>
+  </defs>
+  <rect width="1200" height="700" fill="#fff"/>
+  <text x="55" y="58" class="heading">Text has several valid units — choose the one you mean</text>
+  <text x="55" y="91" class="sub">Example string: “kal क्षि chai” · boundaries depend on Unicode rules and the tokenizer contract.</text>
+
+  <rect x="65" y="135" width="1070" height="82" rx="16" fill="#f8fafc" stroke="#64748b" class="box"/>
+  <text x="92" y="169" class="label">UTF-8 bytes</text>
+  <text x="285" y="169" class="mono">E0 A4 95 · E0 A5 8D · E0 A4 B7 · E0 A4 BF</text>
+  <text x="285" y="197" class="small">“क्षि” → 12 bytes; bytes guarantee a finite 256-symbol base alphabet.</text>
+
+  <rect x="65" y="230" width="1070" height="82" rx="16" fill="#eff6ff" stroke="#2563eb" class="box"/>
+  <text x="92" y="264" class="label">Code points</text>
+  <text x="285" y="264" class="mono">U+0915  U+094D  U+0937  U+093F</text>
+  <text x="285" y="292" class="small">क + ् + ष + ि → four assigned Unicode values, not four visible characters.</text>
+
+  <rect x="65" y="325" width="1070" height="82" rx="16" fill="#f0fdf4" stroke="#15803d" class="box"/>
+  <text x="92" y="359" class="label">Graphemes</text>
+  <text x="285" y="359" class="mono">[ क्षि ]</text>
+  <text x="285" y="387" class="small">One extended grapheme cluster under Unicode text-segmentation rules.</text>
+
+  <rect x="65" y="420" width="1070" height="82" rx="16" fill="#fff7ed" stroke="#c2410c" class="box"/>
+  <text x="92" y="454" class="label">Words</text>
+  <text x="285" y="454" class="mono">[ kal ] [ क्षि ] [ chai ]</text>
+  <text x="285" y="482" class="small">Word boundaries are language- and rule-dependent; whitespace is only a heuristic.</text>
+
+  <rect x="65" y="515" width="1070" height="82" rx="16" fill="#f5f3ff" stroke="#7c3aed" class="box"/>
+  <text x="92" y="549" class="label">Subwords</text>
+  <text x="285" y="549" class="mono">[ k ] [ al ] [ ▁क्षि ] [ ▁chai ]</text>
+  <text x="285" y="577" class="small">Illustrative only: the actual pieces depend on vocabulary, normalization, and pre-tokenization.</text>
+
+  <rect x="65" y="625" width="1070" height="47" rx="12" fill="#fff1f2" stroke="#be123c" stroke-width="2"/>
+  <text x="600" y="655" text-anchor="middle" class="body">Normalization and segmentation are explicit pipeline decisions; save them with the checkpoint.</text>
+</svg>

@@ -11,7 +11,7 @@ The active build deliberately stops after **Week 07 — Training First Model**. 
 | 00 | [AI history and foundations](00-orientation-ai-history/README.md) | Place neural networks and Transformers in the wider AI timeline | Complete |
 | 01 | [Tensors and PyTorch](01-tensors-and-pytorch/README.md) | Track shapes, storage, devices, operations, and autograd | Complete |
 | 02 | [Neural networks from scratch](02-neural-networks-from-scratch/README.md) | Derive the forward pass, loss, backpropagation, and optimization | Complete |
-| 03 | [Text representations to attention](03-text-representations-to-attention/README.md) | Connect tokenization, embeddings, and position information | Canonical rebuild pending |
+| 03 | [Text representations to attention](03-text-representations-to-attention/README.md) | Connect tokenization, embeddings, and position information | Complete |
 | 04 | [Self-attention from scratch](04-self-attention-from-scratch/README.md) | Implement Q/K/V, masking, and multi-head attention | Notebook QA pending |
 | 05 | [Transformers end to end](05-transformers-end-to-end/README.md) | Follow the complete path from tokens to autoregressive generation | Canonical prose selected; QA pending |
 | 06 | [Modern Transformer upgrades](06-modern-transformer-upgrades/README.md) | Understand RMSNorm, RoPE, GQA, SwiGLU, and cache trade-offs | Strong base; QA pending |
@@ -43,7 +43,7 @@ Use the existing shared environment at `..\ai-env`; do not create another enviro
 ..\ai-env\Scripts\Activate.ps1
 ```
 
-Week 01 was clean-executed with Python 3.12.10, PyTorch 2.6.0+cu124, NumPy 2.4.4, Matplotlib 3.11.0, nbformat 5.10.4, and nbclient 0.11.0. CUDA was available, while the canonical default remains CPU-safe. Treat each later notebook's status label literally until its own clean-run evidence is recorded.
+Weeks 01–03 were clean-executed with the shared environment; the latest Week 03 run used Python 3.12.10, PyTorch 2.6.0+cu124, NumPy 2.4.4, Matplotlib 3.11.0, nbformat 5.10.4, and nbclient 0.11.0. CUDA was available, while the canonical default remains CPU-safe. Treat each later notebook's status label literally until its own clean-run evidence is recorded.
 
 Canonical notebooks will use:
 

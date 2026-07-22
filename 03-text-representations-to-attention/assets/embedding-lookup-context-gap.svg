@@ -1,0 +1,45 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="700" viewBox="0 0 1200 700" role="img" aria-labelledby="title desc">
+  <title id="title">Embedding lookup shapes and the remaining context gap</title>
+  <desc id="desc">Token IDs with shape batch by time select rows from an embedding table with vocabulary by dimension shape, producing batch by time by dimension vectors. Two uses of the same token bank retrieve the same initial row in river bank and bank account, demonstrating why contextual mixing is still needed next week.</desc>
+  <defs>
+    <marker id="arrow" markerWidth="10" markerHeight="10" refX="8" refY="5" orient="auto"><path d="M0 0 L10 5 L0 10 Z" fill="#475569"/></marker>
+    <style>.heading{font:700 31px Inter,"Segoe UI",Arial,sans-serif;fill:#17233d}.sub{font:400 18px Inter,"Segoe UI",Arial,sans-serif;fill:#52627a}.label{font:700 21px Inter,"Segoe UI",Arial,sans-serif;fill:#17233d}.math{font:600 21px "Cambria Math",Cambria,serif;fill:#17233d}.mono{font:600 17px Consolas,"Courier New",monospace;fill:#17233d}.small{font:500 16px Inter,"Segoe UI",Arial,sans-serif;fill:#52627a}.arrow{stroke:#475569;stroke-width:3;fill:none;marker-end:url(#arrow)}</style>
+  </defs>
+  <rect width="1200" height="700" fill="#fff"/>
+  <text x="55" y="58" class="heading">Embedding lookup: categorical IDs select rows; magnitude means nothing</text>
+  <text x="55" y="91" class="sub">Like a PNR, an ID locates a record. ID 900 is not “more semantic” than ID 9.</text>
+
+  <rect x="55" y="145" width="250" height="220" rx="18" fill="#eff6ff" stroke="#2563eb" stroke-width="2.5"/>
+  <text x="180" y="187" text-anchor="middle" class="label">Token IDs</text>
+  <text x="180" y="232" text-anchor="middle" class="math">ids ∈ N<tspan baseline-shift="super" font-size="15">B×T</tspan></text>
+  <text x="180" y="277" text-anchor="middle" class="mono">[[4, 9, 2],</text><text x="180" y="308" text-anchor="middle" class="mono"> [7, 9, 0]]</text>
+  <text x="180" y="341" text-anchor="middle" class="small">0 may be PAD</text>
+  <path d="M305 255 H405" class="arrow"/>
+  <text x="355" y="235" text-anchor="middle" class="small">row select</text>
+
+  <rect x="415" y="128" width="320" height="254" rx="18" fill="#fff7ed" stroke="#c2410c" stroke-width="2.5"/>
+  <text x="575" y="170" text-anchor="middle" class="label">Embedding table</text>
+  <text x="575" y="211" text-anchor="middle" class="math">E ∈ R<tspan baseline-shift="super" font-size="15">V×D</tspan></text>
+  <text x="575" y="253" text-anchor="middle" class="mono">row 0  [0.0 … 0.0]</text>
+  <text x="575" y="286" text-anchor="middle" class="mono">row 1  [ … D values … ]</text>
+  <text x="575" y="319" text-anchor="middle" class="mono">row 9  [0.2 … −0.7]</text>
+  <text x="575" y="354" text-anchor="middle" class="small">parameters = V × D</text>
+  <path d="M735 255 H835" class="arrow"/>
+  <text x="785" y="235" text-anchor="middle" class="small">gather</text>
+
+  <rect x="845" y="145" width="300" height="220" rx="18" fill="#f0fdf4" stroke="#15803d" stroke-width="2.5"/>
+  <text x="995" y="187" text-anchor="middle" class="label">Starting vectors</text>
+  <text x="995" y="232" text-anchor="middle" class="math">X_tok ∈ R<tspan baseline-shift="super" font-size="15">B×T×D</tspan></text>
+  <text x="995" y="277" text-anchor="middle" class="mono">X_tok[b,t] = E[id]</text>
+  <text x="995" y="311" text-anchor="middle" class="small">equivalent to one_hot(id)E,</text>
+  <text x="995" y="338" text-anchor="middle" class="small">without materializing one-hot</text>
+
+  <rect x="55" y="432" width="1090" height="176" rx="18" fill="#f5f3ff" stroke="#7c3aed" stroke-width="2.5"/>
+  <text x="85" y="473" class="label">Same initial row, different intended sense</text>
+  <text x="85" y="521" class="mono">“sat by the [bank]”     id=9 → E[9]</text>
+  <text x="85" y="560" class="mono">“opened a [bank] account” id=9 → E[9]</text>
+  <text x="1105" y="521" text-anchor="end" class="small">equal before contextual layers</text>
+  <text x="1105" y="560" text-anchor="end" class="small">Week 04 asks how context can mix</text>
+
+  <text x="600" y="660" text-anchor="middle" class="small">Gradients normally touch selected rows; padding_idx can keep a dedicated padding row fixed.</text>
+</svg>

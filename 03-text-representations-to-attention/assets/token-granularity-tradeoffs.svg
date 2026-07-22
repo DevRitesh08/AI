@@ -1,0 +1,37 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="700" viewBox="0 0 1200 700" role="img" aria-labelledby="title desc">
+  <title id="title">Token-unit trade-offs across bytes, graphemes, words, and subwords</title>
+  <desc id="desc">Four columns compare base vocabulary size, sequence length, input coverage, and linguistic assumptions. Bytes offer universal byte coverage and longer sequences; words offer short sequences but large fragile vocabularies; subwords occupy a tunable middle rather than being universally best.</desc>
+  <defs><style>
+    .heading{font:700 31px Inter,"Segoe UI",Arial,sans-serif;fill:#17233d}.sub{font:400 18px Inter,"Segoe UI",Arial,sans-serif;fill:#52627a}.col{font:700 23px Inter,"Segoe UI",Arial,sans-serif;fill:#17233d}.row{font:700 17px Inter,"Segoe UI",Arial,sans-serif;fill:#334155}.cell{font:500 16px Inter,"Segoe UI",Arial,sans-serif;fill:#25324a}.small{font:500 16px Inter,"Segoe UI",Arial,sans-serif;fill:#52627a}
+  </style></defs>
+  <rect width="1200" height="700" fill="#fff"/>
+  <text x="55" y="58" class="heading">Token granularity is a budget trade-off, not a ranking</text>
+  <text x="55" y="91" class="sub">Measure on your language mix and task: vocabulary memory, sequence length, coverage, latency, and reversibility.</text>
+
+  <rect x="55" y="128" width="170" height="426" rx="16" fill="#f8fafc" stroke="#94a3b8" stroke-width="2"/>
+  <text x="78" y="194" class="row">Base vocabulary</text><text x="78" y="284" class="row">Sequence length</text><text x="78" y="374" class="row">Coverage*</text><text x="78" y="464" class="row">Assumptions</text>
+
+  <rect x="240" y="128" width="215" height="426" rx="16" fill="#eff6ff" stroke="#2563eb" stroke-width="2"/>
+  <text x="348" y="170" text-anchor="middle" class="col">Bytes</text>
+  <text x="348" y="216" text-anchor="middle" class="cell">256 symbols</text><text x="348" y="306" text-anchor="middle" class="cell">Usually longest</text><text x="348" y="396" text-anchor="middle" class="cell">Any byte string</text><text x="348" y="486" text-anchor="middle" class="cell">No script lexicon</text>
+  <text x="348" y="521" text-anchor="middle" class="small">More steps for model</text>
+
+  <rect x="470" y="128" width="215" height="426" rx="16" fill="#f0fdf4" stroke="#15803d" stroke-width="2"/>
+  <text x="578" y="170" text-anchor="middle" class="col">Graphemes</text>
+  <text x="578" y="216" text-anchor="middle" class="cell">Large / open set</text><text x="578" y="306" text-anchor="middle" class="cell">Long</text><text x="578" y="396" text-anchor="middle" class="cell">Rule dependent</text><text x="578" y="486" text-anchor="middle" class="cell">Unicode segmentation</text>
+  <text x="578" y="521" text-anchor="middle" class="small">Closer to visible units</text>
+
+  <rect x="700" y="128" width="215" height="426" rx="16" fill="#fff7ed" stroke="#c2410c" stroke-width="2"/>
+  <text x="808" y="170" text-anchor="middle" class="col">Words</text>
+  <text x="808" y="216" text-anchor="middle" class="cell">Huge / fragile</text><text x="808" y="306" text-anchor="middle" class="cell">Usually shortest</text><text x="808" y="396" text-anchor="middle" class="cell">OOV without fallback</text><text x="808" y="486" text-anchor="middle" class="cell">Boundary + lexicon</text>
+  <text x="808" y="521" text-anchor="middle" class="small">Names and inflections hurt</text>
+
+  <rect x="930" y="128" width="215" height="426" rx="16" fill="#f5f3ff" stroke="#7c3aed" stroke-width="2"/>
+  <text x="1038" y="170" text-anchor="middle" class="col">Subwords</text>
+  <text x="1038" y="216" text-anchor="middle" class="cell">Tunable</text><text x="1038" y="306" text-anchor="middle" class="cell">Middle, corpus-specific</text><text x="1038" y="396" text-anchor="middle" class="cell">Depends on base/fallback</text><text x="1038" y="486" text-anchor="middle" class="cell">Learned merge/model</text>
+  <text x="1038" y="521" text-anchor="middle" class="small">Common compromise</text>
+
+  <rect x="55" y="584" width="1090" height="82" rx="16" fill="#f8fafc" stroke="#64748b" stroke-width="2"/>
+  <text x="80" y="615" class="small">* “Coverage” must name the contract. Byte coverage is finite; a finite character or subword vocabulary can still need UNK or fallback.</text>
+  <text x="80" y="646" class="small">Hinglish example: “UPI fail ho gaya” may be compact or fragmented depending on training data — benchmark the exact tokenizer.</text>
+</svg>

@@ -22,13 +22,13 @@ No original teaching artifact was modified during this audit.
 | Repository safety | Originals unchanged; dedicated audit branch active | Pass | Complete for Phase 1 |
 | File inventory | 34 files and two empty directories classified | Pass | Complete for Phase 1 |
 | Curriculum mapping | Orientation + 20 numbered modules + four projects mapped | Pass with inference | Awaiting structure approval |
-| Relative Markdown links | Every syntactically valid relative link resolved | Pass with one markup defect | Malformed legacy image remains pending |
+| Relative Markdown links | Every syntactically valid relative link resolved | Pass | Legacy malformed-image bundle retired in Week 02; sequential rechecks remain clean |
 | External URL reachability | 55 HTTP 200; one rate limit; 20 arXiv TLS-inconclusive | Limited | Recheck per module/source |
-| Notebook syntax | One notebook has three syntax errors | Critical | Pending Module 04 repair |
-| Notebook correctness | Neural notebook has math/backprop logic defects | Critical | Pending Module 01 repair |
-| Notebook reproducibility | No environment manifest or acceptable clean-run evidence | High | Pending Phase 2/Module work |
-| Visual integrity | Six unique local PNGs; provenance absent and quality mixed | High | Recreate/attribute during relevant modules |
-| Content canonicality | Canonical candidates identified; legacy duplicates remain | Medium–high | Pending approved reconciliation |
+| Notebook syntax | Phase 1 donor had three syntax errors | Critical historical finding | Resolved for Week 03 by canonical rebuild and donor retirement |
+| Notebook correctness | Neural notebook had math/backprop logic defects | Critical historical finding | Resolved in Week 02 |
+| Notebook reproducibility | No Phase 1 environment manifest or acceptable clean-run evidence | High historical finding | Existing shared environment verified; Weeks 01–03 now have clean-run evidence |
+| Visual integrity | Six Phase 1 PNGs lacked provenance and quality was mixed | High historical finding | Bundle retired in Week 02; each completed unit now has a verified manifest |
+| Content canonicality | Canonical candidates identified; legacy duplicates remain | Medium–high | Orientation and Weeks 01–03 complete; later reconciliation remains sequential |
 | Syllabus completeness | Strong early foundations; most later modules/projects absent | High | Pending phased authoring |
 | House style | Strong examples exist but application is inconsistent | Medium | Style contract now defined |
 
@@ -160,9 +160,56 @@ Pass. Three independent read-only reviews covered prose/curriculum flow, math/no
 - Licensed Week 01 SVG SHA-1 remains `b4a2bddfcbc307d8140f621cc4a8fbadd073040e`.
 - `git diff --check` passed apart from informational Windows line-ending notices.
 
-### Resume gate
+### Resume gate closed
 
-No Week 03 teaching content was changed. The next session must begin with the Week 03 re-audit and control-file reread recorded in `PROGRESS.md`.
+The required control-file reread, donor re-audit, coverage decisions, and Week 03 README update were completed before canonical Week 03 content edits began.
+
+## Week 03 completion QA — Text Representations to Attention-Ready Inputs
+
+### Result
+
+Pass. Week 03 now has canonical notes, a 20-question interview guide, a deterministic CPU lab, a licensed visual manifest, six original accessible SVGs, and two unmodified Creative Commons reference visuals. It ends at position-aware `[B,T,D]` plus validity metadata and does not implement attention mechanics.
+
+### Content and scope evidence
+
+- Notes cover Unicode bytes/code points/graphemes, normalization and offsets, one-hot/BoW/TF–IDF, tokenizer stages and checkpoint coupling, unit trade-offs, deterministic BPE, multilingual/code-mixed measurement, batching/truncation, embedding lookup and gradient flow, PPMI/SVD geometry, bias/projection caveats, static-versus-contextual representations, permutation equivariance, and learned/sinusoidal absolute positions.
+- Five selective desi intuition boxes reinforce Unicode, bag-of-words order loss, multilingual token cost, ID-as-address, and context-dependent `kal`; they remain secondary to the mechanism.
+- The interview guide has 20 nonduplicate questions. Every question includes short, technical, and layman's answer layers; six selective desi hooks, traps, likely follow-ups, and implementation checks are distributed where useful.
+- The cutoff is explicit: no Q/K/V derivation, attention-score calculation, normalized value mixing, multi-head implementation, Transformer block, generation, or cache is taught here.
+- Primary sources and official documentation are cited near claims and registered in `SOURCES.md`; optional CS224N, Illustrated Word2vec, and Lilian Weng material is labelled supplementary intuition.
+
+### Notebook evidence
+
+- Existing environment only: `F:\CODES\AI_Complete\ai-env`; no environment or package installation was created.
+- Saved runtime: Python 3.12.10, PyTorch 2.6.0+cu124, NumPy 2.4.4, Matplotlib 3.11.0; selected device CPU; seed 7.
+- 32 total cells, 17 code cells, 32 unique semantic IDs, and sequential saved execution counts `1..17`.
+- 72 executable assertions, 19 saved outputs, three retained PNG plots, and zero saved errors.
+- Clean saved run after final visual corrections: 12.543 seconds. Earlier two-run verification produced matching deterministic signature `139.80972842`; the final saved run retained the same signature and `FINAL CHECK: PASS`.
+- Final handoff shapes are IDs `[3,13]`, validity metadata `[3,13]`, and model inputs `[3,13,8]`.
+- Static scan found no installs, downloads, file writes, input widgets, or attention-mechanics implementation.
+
+The outer shell emitted Windows ZMQ transport warnings while starting local kernels. They were not notebook outputs and did not affect execution or determinism.
+
+### Visual and source evidence
+
+- Six original SVGs parse as XML, use `1200×700`/`viewBox="0 0 1200 700"`, and include a title, detailed description, `role="img"`, and valid ARIA linkage.
+- All six were rendered at native size and visually inspected. Reading-order, false sparse-to-dense sequencing, BPE count/tie-rule, positional-label overlap, and accessible-description issues found during review were corrected.
+- `word-embedding-illustration.svg`: Fschwarzentruber, CC BY-SA 4.0, 20,233 bytes, SHA-1 `7d1280536ab089c6921424a1f6734af4e4179dd4`.
+- `absolute-positional-encoding.png`: Nils Blümer, CC BY 4.0, 3,200×1,600, 2,980,204 bytes, SHA-1 `3140c1484847687ee6419474ad1f14fba4a9210c`.
+- Notebook plots were inspected after the clean run. Missing Devanagari display glyphs were replaced only in plot labels with explicit transliterations; the underlying computation retains the real Devanagari text. Crowded projection annotations were separated.
+
+### Independent review and corrections
+
+- A cross-agent interview review found no blockers or duplicated questions, then tightened pipeline-stage wording, fair tokenizer comparison, upstream-gradient conditions, causal/local contextual scope, odd-width sinusoid handling, and a position-aligned ambiguity example.
+- A separate asset/control review verified XML, dimensions, links, file hashes, Commons attribution, source-table structure, and static notebook boundaries. Its four actionable diagram/manifest wording findings were resolved.
+- The primary agent reviewed every notes section and all 17 notebook code cells, corrected the external positional-image attribution, aligned the BPE figure and worked example, clarified the tokenizer lifecycle versus the four encoding stages, and visually inspected every original diagram and retained plot.
+
+### Donor reconciliation
+
+- `Transformers_Text_to_Attention.md` and `from_text_to_attention.ipynb` were retired only after their useful learning sequence and examples were incorporated or replaced in corrected canonical form.
+- Excluded defects include three syntax errors, a saved out-of-order `NameError`, package installation and remote downloads, unsafe `50,000×768` float64 allocations, reversed sinusoidal-frequency narration, GloVe/Word2Vec conflation, unsupported proprietary-model claims, and categorical tokenizer/embedding/position statements.
+- `Transformers_Self_Attention_Part2.md` remains unchanged at the root because its unique content belongs to Weeks 04–05.
+- Every retired file remains recoverable through Git history and tag `pre-curriculum-reorg-20260721`.
 
 ## Critical and high-priority notebook findings
 
@@ -178,7 +225,7 @@ No Week 03 teaching content was changed. The next session must begin with the We
 - Its explanation of sinusoidal frequency direction is reversed.
 - It has no fixed seed and includes slide-process wording.
 
-Disposition: do not patch superficially. Compare its useful learning sequence with Module 04 needs, then rebuild or merge under a canonical scope.
+Disposition: **resolved in the Week 03 rebuild.** The useful text-to-position sequence was incorporated in corrected form, the replacement notebook passed repeated clean execution, and the broken donor was retired. Attention mechanics remain in Week 04.
 
 ### `02-neural-networks-from-scratch/neural-networks-from-scratch-lab.ipynb` — critical/high
 

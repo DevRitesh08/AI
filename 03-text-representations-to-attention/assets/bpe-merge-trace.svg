@@ -1,0 +1,52 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="700" viewBox="0 0 1200 700" role="img" aria-labelledby="title desc">
+  <title id="title">A deterministic byte-pair encoding merge trace on a toy corpus</title>
+  <desc id="desc">A three-step storyboard begins with character pieces for chai, wala, and chaiwala. It counts adjacent pairs, uses a declared first-seen tie break to merge c plus h, and repeats until chai is reusable. A caution says BPE follows frequency and does not guarantee linguistic morphemes or arbitrary input coverage.</desc>
+  <defs>
+    <marker id="arrow" markerWidth="10" markerHeight="10" refX="8" refY="5" orient="auto"><path d="M0 0 L10 5 L0 10 Z" fill="#475569"/></marker>
+    <style>.heading{font:700 31px Inter,"Segoe UI",Arial,sans-serif;fill:#17233d}.sub{font:400 18px Inter,"Segoe UI",Arial,sans-serif;fill:#52627a}.label{font:700 21px Inter,"Segoe UI",Arial,sans-serif;fill:#17233d}.mono{font:600 17px Consolas,"Courier New",monospace;fill:#17233d}.small{font:500 16px Inter,"Segoe UI",Arial,sans-serif;fill:#52627a}.arrow{stroke:#475569;stroke-width:3;fill:none;marker-end:url(#arrow)}</style>
+  </defs>
+  <rect width="1200" height="700" fill="#fff"/>
+  <text x="55" y="58" class="heading">BPE learns frequent pair merges — one small, auditable trace</text>
+  <text x="55" y="91" class="sub">Toy word-frequency corpus: chai×4, wala×3, chaiwala×2 · tie-break: first pair encountered.</text>
+
+  <rect x="55" y="135" width="330" height="410" rx="18" fill="#eff6ff" stroke="#2563eb" stroke-width="2.5"/>
+  <text x="80" y="178" class="label">1 · Start from base pieces</text>
+  <text x="80" y="230" class="mono">c h a i &lt;/w&gt;       ×4</text>
+  <text x="80" y="270" class="mono">w a l a &lt;/w&gt;       ×3</text>
+  <text x="80" y="310" class="mono">c h a i w a l a &lt;/w&gt; ×2</text>
+  <text x="80" y="373" class="small">Count every adjacent pair,</text>
+  <text x="80" y="399" class="small">weighted by word frequency.</text>
+  <rect x="80" y="444" width="270" height="66" rx="12" fill="#fff" stroke="#93c5fd" stroke-width="2"/>
+  <text x="215" y="471" text-anchor="middle" class="small">Example: (c, h) occurs 6×</text>
+  <text x="215" y="496" text-anchor="middle" class="small">across chai and chaiwala</text>
+
+  <path d="M385 335 H430" class="arrow"/>
+
+  <rect x="440" y="135" width="320" height="410" rx="18" fill="#fff7ed" stroke="#c2410c" stroke-width="2.5"/>
+  <text x="465" y="178" class="label">2 · Merge the winner</text>
+  <text x="465" y="225" class="mono">selected: (c, h)</text>
+  <text x="465" y="278" class="mono">ch a i ...  (6 uses)</text>
+  <text x="465" y="333" class="small">Replace all matching adjacent</text>
+  <text x="465" y="359" class="small">pairs, then recount globally.</text>
+  <rect x="465" y="414" width="270" height="96" rx="12" fill="#fff" stroke="#fdba74" stroke-width="2"/>
+  <text x="600" y="445" text-anchor="middle" class="small">Next winner is computed</text>
+  <text x="600" y="471" text-anchor="middle" class="small">from the updated corpus,</text>
+  <text x="600" y="497" text-anchor="middle" class="small">not guessed linguistically.</text>
+
+  <path d="M760 335 H805" class="arrow"/>
+
+  <rect x="815" y="135" width="330" height="410" rx="18" fill="#f0fdf4" stroke="#15803d" stroke-width="2.5"/>
+  <text x="840" y="178" class="label">3 · Store ordered rules</text>
+  <text x="840" y="225" class="mono">merge_1 = (c, h) → ch</text>
+  <text x="840" y="265" class="mono">merge_2 = (ch, a) → cha</text>
+  <text x="840" y="305" class="mono">merge_3 = (cha, i) → chai</text>
+  <text x="840" y="363" class="small">Encoding replays rules in order.</text>
+  <text x="840" y="398" class="small">Vocabulary + rule order +</text>
+  <text x="840" y="424" class="small">normalization are one contract.</text>
+  <rect x="840" y="459" width="280" height="51" rx="12" fill="#dcfce7" stroke="#86efac" stroke-width="2"/>
+  <text x="980" y="491" text-anchor="middle" class="small">Round-trip tests catch drift.</text>
+
+  <rect x="55" y="582" width="1090" height="84" rx="16" fill="#fff1f2" stroke="#be123c" stroke-width="2"/>
+  <text x="600" y="616" text-anchor="middle" class="small">BPE optimizes corpus-frequency compression; pieces are not guaranteed morphemes.</text>
+  <text x="600" y="645" text-anchor="middle" class="small">“No unknown token” requires a complete base alphabet or explicit byte/character fallback — not BPE alone.</text>
+</svg>

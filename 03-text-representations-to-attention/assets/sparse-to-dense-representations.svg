@@ -1,0 +1,47 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="700" viewBox="0 0 1200 700" role="img" aria-labelledby="title desc">
+  <title id="title">Sparse text baselines compared with learned dense embeddings</title>
+  <desc id="desc">Four parallel columns compare one-hot token identity, bag of words counts, TF-IDF weighting, and a separate learned dense token-lookup path. They are not presented as one sequential computation. The diagram also shows that unigram bag of words gives the same counts to two differently ordered sentences, while dense embeddings are compact but do not contain context before contextual layers.</desc>
+  <defs>
+    <marker id="arrow" markerWidth="10" markerHeight="10" refX="8" refY="5" orient="auto"><path d="M0 0 L10 5 L0 10 Z" fill="#475569"/></marker>
+    <style>.heading{font:700 31px Inter,"Segoe UI",Arial,sans-serif;fill:#17233d}.sub{font:400 18px Inter,"Segoe UI",Arial,sans-serif;fill:#52627a}.label{font:700 21px Inter,"Segoe UI",Arial,sans-serif;fill:#17233d}.mono{font:600 17px Consolas,"Courier New",monospace;fill:#17233d}.small{font:500 16px Inter,"Segoe UI",Arial,sans-serif;fill:#52627a}.arrow{stroke:#475569;stroke-width:3;fill:none;marker-end:url(#arrow)}</style>
+  </defs>
+  <rect width="1200" height="700" fill="#fff"/>
+  <text x="55" y="58" class="heading">Representation ladder: preserve identity, count evidence, then learn geometry</text>
+  <text x="55" y="91" class="sub">Sparse baselines remain valuable: cheap, inspectable, and often surprisingly strong.</text>
+
+  <rect x="55" y="138" width="245" height="255" rx="18" fill="#f8fafc" stroke="#64748b" stroke-width="2.5"/>
+  <text x="177" y="181" text-anchor="middle" class="label">One-hot token</text>
+  <text x="177" y="231" text-anchor="middle" class="mono">[0, 0, 1, 0, 0]</text>
+  <text x="177" y="273" text-anchor="middle" class="small">Exact category address</text>
+  <text x="177" y="302" text-anchor="middle" class="small">dimension = vocabulary</text>
+  <text x="177" y="347" text-anchor="middle" class="small">No learned similarity</text>
+
+  <rect x="350" y="138" width="245" height="255" rx="18" fill="#eff6ff" stroke="#2563eb" stroke-width="2.5"/>
+  <text x="472" y="181" text-anchor="middle" class="label">Bag of words</text>
+  <text x="472" y="231" text-anchor="middle" class="mono">[2, 0, 1, 3, 0]</text>
+  <text x="472" y="273" text-anchor="middle" class="small">Document token counts</text>
+  <text x="472" y="302" text-anchor="middle" class="small">still sparse and lexical</text>
+  <text x="472" y="347" text-anchor="middle" class="small">Unigram order is lost</text>
+
+  <rect x="645" y="138" width="245" height="255" rx="18" fill="#fff7ed" stroke="#c2410c" stroke-width="2.5"/>
+  <text x="767" y="181" text-anchor="middle" class="label">TF–IDF</text>
+  <text x="767" y="231" text-anchor="middle" class="mono">tf(t,d) × idf(t)</text>
+  <text x="767" y="273" text-anchor="middle" class="small">Downweights corpus-common</text>
+  <text x="767" y="302" text-anchor="middle" class="small">terms; fit on train only</text>
+  <text x="767" y="347" text-anchor="middle" class="small">Still order-insensitive</text>
+
+  <rect x="940" y="138" width="205" height="255" rx="18" fill="#f0fdf4" stroke="#15803d" stroke-width="2.5"/>
+  <text x="1042" y="181" text-anchor="middle" class="label">Dense lookup</text>
+  <text x="1042" y="231" text-anchor="middle" class="mono">E[id] ∈ R^D</text>
+  <text x="1042" y="273" text-anchor="middle" class="small">Compact learned row</text>
+  <text x="1042" y="302" text-anchor="middle" class="small">geometry can emerge</text>
+  <text x="1042" y="347" text-anchor="middle" class="small">Still context-free here</text>
+
+  <rect x="55" y="438" width="1090" height="166" rx="18" fill="#f8fafc" stroke="#94a3b8" stroke-width="2"/>
+  <text x="85" y="477" class="label">The collision to remember</text>
+  <text x="85" y="523" class="mono">“Aman called Ravi”  → counts {Aman:1, called:1, Ravi:1}</text>
+  <text x="85" y="562" class="mono">“Ravi called Aman”  → counts {Aman:1, called:1, Ravi:1}</text>
+  <text x="1090" y="544" text-anchor="end" class="small">same unigram vector, different event</text>
+
+  <text x="600" y="654" text-anchor="middle" class="small">Compare alternatives: keep the sparse baseline, then prove the learned dense path earns its extra complexity.</text>
+</svg>
