@@ -58,7 +58,7 @@ Deferred to Week 04: Q/K/V, score scaling, causal and padding **attention** mask
 
 - `Transformers_Text_to_Attention.md`: its useful sequence and examples were retained in corrected form; the superseded root donor was retired after reconciliation.
 - `from_text_to_attention.ipynb`: rebuilt rather than patched because it contained three syntax errors, install/download cells, a saved out-of-order `NameError`, large unsafe allocations, and no attention implementation; the donor was then retired.
-- `Transformers_Self_Attention_Part2.md`: remains untouched because its unique Q/K/V, multi-head, and cache material belongs to Weeks 04–05.
+- `Transformers_Self_Attention_Part2.md`: was retained through Weeks 03–04, then retired after Week 05 reconciled its remaining generation/cache value in corrected form.
 
 All retired originals remain recoverable from Git history and tag `pre-curriculum-reorg-20260721`.
 

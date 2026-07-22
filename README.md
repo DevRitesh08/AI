@@ -13,7 +13,7 @@ The active build deliberately stops after **Week 07 — Training First Model**. 
 | 02 | [Neural networks from scratch](02-neural-networks-from-scratch/README.md) | Derive the forward pass, loss, backpropagation, and optimization | Complete |
 | 03 | [Text representations to attention](03-text-representations-to-attention/README.md) | Connect tokenization, embeddings, and position information | Complete |
 | 04 | [Self-attention from scratch](04-self-attention-from-scratch/README.md) | Implement Q/K/V, masking, and multi-head attention | Complete |
-| 05 | [Transformers end to end](05-transformers-end-to-end/README.md) | Follow the complete path from tokens to autoregressive generation | Canonical prose selected; QA pending |
+| 05 | [Transformers end to end](05-transformers-end-to-end/README.md) | Assemble vanilla blocks, masks, logits, decoding, and a correct layer-wise KV cache | Complete |
 | 06 | [Modern Transformer upgrades](06-modern-transformer-upgrades/README.md) | Understand RMSNorm, RoPE, GQA, SwiGLU, and cache trade-offs | Strong base; QA pending |
 | 07 | [Training the first model](07-training-first-model/README.md) | Train, debug, evaluate, and sample from a small decoder model | Runtime-safety work pending |
 

@@ -1,553 +1,705 @@
-# Transformers End to End: Text → Context → Next Token
+# Transformers End to End: From Residual Stream to Cached Generation
 
-These notes connect the full path from raw text to autoregressive generation. For spoken practice, use the [interview guide](transformers-end-to-end-interview-qna.md).
+[Previous: Self-attention](../04-self-attention-from-scratch/README.md) · [Curriculum home](../README.md) · [Module guide](README.md) · [Visual resources](VISUAL_RESOURCES.md) · [Interview guide](transformers-end-to-end-interview-qna.md) · [Next: Modern upgrades](../06-modern-transformer-upgrades/README.md)
 
-## The entire journey
+Week 04 built one attention sublayer. This week answers the larger AI-engineering question:
 
-The Transformer never receives words directly. It receives token IDs, turns them into vectors, adds position, repeatedly contextualizes those vectors, and predicts the next-token distribution.
+> How do attention, residuals, normalization, feed-forward computation, masks, the vocabulary head, decoding, and the KV cache cooperate as one Transformer system?
 
-```mermaid
-flowchart LR
-    A["Raw text"] --> B["Tokenizer"]
-    B --> C["Token IDs<br/>[B,T]"]
-    C --> D["Embeddings<br/>[B,T,D]"]
-    D --> E["Position signal"]
-    E --> F["N × Transformer blocks"]
-    F --> G["LM head<br/>[B,T,V]"]
-    G --> H["Next-token probabilities"]
-    H -->|"sample and append"| A
-```
+![Week 05 ownership between self-attention, modern upgrades, and training](assets/week05-boundary.svg)
 
-`B` is batch size, `T` sequence length, `D` model width, and `V` vocabulary size. During training, every position predicts its known next token. During generation, the final arrow loops one token at a time.
+## What you should be able to do
 
-### Desi memory scene
+After this module, you should be able to:
 
-Imagine ordering at a busy dhaba:
+1. draw a vanilla decoder block and trace every `[B,T,D]` residual addition;
+2. distinguish original post-norm from pre-norm without mixing in RMSNorm;
+3. follow token IDs through a block stack to vocabulary logits `[B,T,V]`;
+4. choose encoder-only, decoder-only, or encoder–decoder information flow;
+5. separate causal, padding, and loss masks;
+6. explain why training positions can run in parallel but generated tokens cannot;
+7. derive a layer-wise KV cache shape and memory estimate;
+8. compare greedy, temperature, top-k, top-p, and beam decoding;
+9. debug shape, masking, position, dropout, and cache-parity failures.
 
-- The **tokenizer** breaks the spoken order into items the kitchen recognizes.
-- The **embedding** turns each item code into a rich recipe card.
-- **Position** records the order sequence: starter before main course matters.
-- **Attention** checks which earlier instructions affect the current dish.
-- The **KV cache** is the waiter's order slip, so the whole table need not repeat its order.
+The runnable progression stays deliberate: use the [Week 04 lab](../04-self-attention-from-scratch/self-attention-from-scratch-lab.ipynb) for attention mechanics, Week 06 for a modern block, and Week 07 for the full training loop. A duplicate Week 05 notebook would add ceremony, not a missing skill.
 
 ---
 
-## 1. Tokenization chooses the model's alphabet
+## 0. The prerequisite contract in 90 seconds
 
-| Unit | Strength | Weakness |
+The model never receives a word directly.
+
+```text
+raw text
+  ↓ tokenizer (outside the neural network)
+token IDs                       [B,T]
+  ↓ token lookup + position
+initial residual stream x₀      [B,T,D]
+  ↓ L Transformer blocks
+contextual hidden states        [B,T,D]
+  ↓ final norm + LM head
+vocabulary logits               [B,T,V]
+```
+
+- `B`: batch size
+- `T`: token sequence length
+- `D`: model or residual width
+- `V`: vocabulary size
+- `H`: attention heads
+- `D_h = D/H`: head width in standard multi-head attention
+
+Tokenization, byte/character/subword trade-offs, embeddings, and position are covered precisely in [Week 03](../03-text-representations-to-attention/README.md). Scaled dot-product attention, masks, multi-head reshaping, and `W_O` are covered in [Week 04](../04-self-attention-from-scratch/README.md).
+
+High-recall prerequisite:
+
+> IDs choose rows; position marks order; Q asks, K matches, V returns; `W_O` brings all heads back to `[B,T,D]`.
+
+That last shape is important: it lets attention output rejoin the residual stream.
+
+---
+
+## 1. One decoder-only model call
+
+![End-to-end decoder-only language-model flow](assets/end-to-end-lm-flow.svg)
+
+For a decoder-only language model:
+
+$$
+X_0 = E_{token}[ids] + E_{position}
+$$
+
+$$
+X_L = Block_L(\dots Block_2(Block_1(X_0)))
+$$
+
+$$
+Z = \operatorname{LMHead}(\operatorname{FinalNorm}(X_L))
+\in \mathbb{R}^{B\times T\times V}.
+$$
+
+`Z` contains **logits**: real-valued, unnormalized vocabulary scores. At position `t`, `Z[:,t,:]` scores the token that follows the prefix available at that position.
+
+During generation, the outer loop usually uses the final position:
+
+```python
+while not stopped:
+    logits = model(input_ids)          # [B,T,V]
+    next_logits = logits[:, -1, :]     # [B,V]
+    next_id = select(next_logits)      # greedy or sampling
+    input_ids = append(input_ids, next_id)
+```
+
+The selection-and-append loop is not another Transformer layer. It is inference orchestration around repeated model calls.
+
+### Desi recall: live cricket commentary
+
+The model can score the next line from everything written so far. It cannot write the line after that until the current ball—and therefore the current token—has been decided.
+
+---
+
+## 2. The complete vanilla decoder block
+
+An attention-only network is incomplete. A Transformer block alternates:
+
+- **communication across token positions** through attention;
+- **nonlinear computation within each token position** through the FFN;
+- **state preservation** through residual connections;
+- **scale control** through normalization;
+- optional **regularization** through dropout during training.
+
+![Vanilla decoder block with pre-norm and post-norm equations](assets/vanilla-decoder-block.svg)
+
+### 2.1 The residual stream is the block's interface
+
+If `x:[B,T,D]` and a sublayer `F` also returns `[B,T,D]`, then:
+
+$$
+y=x+F(x).
+$$
+
+The addition requires exact shape compatibility. It provides an identity route through depth: the sublayer learns a **change to the current state**, rather than reconstructing the entire state from zero.
+
+The word “residual” does not mean the original embedding is preserved untouched. Every block adds updates, so the stream evolves. The important property is that there is a direct additive path.
+
+**Desi hook:** the residual stream is the main Delhi–Jaipur highway; attention and the FFN are service lanes that process traffic before merging it back. If the service lane is temporarily unhelpful, the highway still carries the state forward.
+
+### 2.2 LayerNorm controls features within each token
+
+For one token vector `x∈R^D`, LayerNorm computes:
+
+$$
+\mu=\frac{1}{D}\sum_{i=1}^{D}x_i,
+\qquad
+\sigma^2=\frac{1}{D}\sum_{i=1}^{D}(x_i-\mu)^2,
+$$
+
+$$
+\operatorname{LN}(x)_i=
+\gamma_i\frac{x_i-\mu}{\sqrt{\sigma^2+\epsilon}}+\beta_i.
+$$
+
+In the usual `[B,T,D]` language-model layout, statistics are computed over the final `D` features separately for every batch/token location. The output shape remains `[B,T,D]`. LayerNorm uses input statistics in both training and evaluation; it does not keep BatchNorm-style running averages ([Layer Normalization](https://arxiv.org/abs/1607.06450), [PyTorch `LayerNorm`](https://docs.pytorch.org/docs/stable/generated/torch.nn.LayerNorm.html)).
+
+### 2.3 Post-norm versus pre-norm
+
+Let `A` be attention, `F` the FFN, and `Drop` dropout.
+
+The **original 2017 Transformer** used post-norm:
+
+$$
+u=\operatorname{LN}(x+\operatorname{Drop}(A(x))),
+$$
+
+$$
+y=\operatorname{LN}(u+\operatorname{Drop}(F(u))).
+$$
+
+A common **pre-norm** layout is:
+
+$$
+u=x+\operatorname{Drop}(A(\operatorname{LN}(x))),
+$$
+
+$$
+y=u+\operatorname{Drop}(F(\operatorname{LN}(u))).
+$$
+
+Pre-norm leaves a cleaner identity route in the residual stream. Xiong et al. analyze how LayerNorm placement affects gradient behavior at initialization and why pre-norm can be easier to optimize in the settings they study ([On Layer Normalization in the Transformer Architecture](https://proceedings.mlr.press/v119/xiong20b.html)). This is evidence for a design trade-off, not a claim that pre-norm universally dominates.
+
+Do not conflate **pre-norm** with **RMSNorm**. One describes *where* normalization occurs; the other changes *which normalization operation* is used. RMSNorm belongs to Week 06.
+
+### 2.4 The position-wise FFN
+
+The original Transformer FFN is:
+
+$$
+\operatorname{FFN}(x)=\operatorname{ReLU}(xW_1+b_1)W_2+b_2,
+$$
+
+with:
+
+```text
+[B,T,D] → [B,T,Dff] → [B,T,D]
+```
+
+The same weights are applied independently at every token position. The FFN does **not** mix tokens; attention already did that. Its wider hidden dimension lets the model form nonlinear feature combinations and then project them back to the residual width. The original architecture used `D_ff=2048` with `D=512`, but the concept is not tied to those numbers ([Attention Is All You Need](https://arxiv.org/abs/1706.03762)).
+
+**Desi hook:** attention is an apartment-society meeting; the FFN is each family going home and privately deciding what to do with the shared information.
+
+### 2.5 Dropout changes behavior by mode
+
+During training, dropout randomly zeros selected activations and rescales survivors according to the framework's convention. During evaluation, dropout becomes the identity function. Therefore:
+
+- cached-vs-full logit comparisons require `eval()` mode;
+- generation in training mode can be randomly inconsistent;
+- calling `no_grad()` does not disable dropout—`eval()` does;
+- calling `eval()` does not disable gradient recording—`no_grad()` or inference mode does.
+
+### 2.6 One-block shape ledger
+
+| Stage | Shape | Responsibility |
 |---|---|---|
-| Character or byte | Represents arbitrary text | Long sequences; basic patterns must be learned |
-| Whole word | Short, readable sequences | Huge vocabulary; rare and new words are awkward |
-| Subword | Reuses frequent pieces and decomposes rare strings | Splits can be unintuitive and language-dependent |
+| residual input `x` | `[B,T,D]` | block state |
+| normalized input | `[B,T,D]` | control feature scale |
+| attention output | `[B,T,D]` | mix information across positions |
+| first residual result `u` | `[B,T,D]` | preserve state plus attention update |
+| normalized `u` | `[B,T,D]` | prepare FFN input |
+| FFN hidden | `[B,T,Dff]` | nonlinear feature expansion |
+| FFN output | `[B,T,D]` | return to residual width |
+| block output `y` | `[B,T,D]` | input contract for the next block |
 
-Subword tokenization lets common strings stay compact while uncommon strings decompose into reusable pieces. BPE was adapted to neural translation so rare words could be represented as subword sequences rather than one unknown symbol ([Sennrich, Haddow & Birch](https://arxiv.org/abs/1508.07909)).
-
-```mermaid
-flowchart TD
-    A["Begin with small symbols"] --> B["Count adjacent pairs"]
-    B --> C["Merge the most useful pair"]
-    C --> D["Add it to the vocabulary"]
-    D --> E{"Budget reached?"}
-    E -->|"No"| B
-    E -->|"Yes"| F["Freeze tokenizer"]
-```
-
-The diagram answers where subwords come from: corpus frequency, not hand-labelled grammar. A merge may resemble a root or suffix, but linguistic purity is not the objective.
-
-> **Precise correction:** BPE alone does not guarantee zero unknown tokens. Byte-level coverage or an explicit character/byte fallback makes arbitrary input representable.
-
-### Desi example: code-mixed text
-
-For `Riya ka UPI payment fail ho gaya`, frequent pieces such as ` payment` may remain whole while a rarer transliterated word splits. A longer split does not prove that the model “doesn't know Hindi.” The real questions are token efficiency, training coverage, and how often those pieces appeared in useful contexts.
-
-Tokenization affects cost and behavior:
-
-- More tokens mean more attention work and less text in a fixed context.
-- A larger vocabulary increases the embedding and output-head size.
-- Names, code, numbers, and multilingual strings fragment differently.
-- Number segmentation can make digit-level rules harder, but tokenization alone does not explain every arithmetic failure.
-- The tokenizer is part of the checkpoint. Changing token-to-ID mappings invalidates learned embedding rows.
-
-### Boundaries, spaces, and contractions
-
-Tokenizers often encode word boundaries explicitly—for example with a leading-space marker—but the exact convention depends on the tokenizer. Therefore `cat` at the start of text and ` cat` after a space may map differently. Contractions may split into reusable pieces, but do not assume every split follows grammar. Always inspect the actual tokenizer when debugging prompts, offsets, or token budgets.
+If a residual addition fails, inspect `W_O`, FFN down-projection, and tensor layout before blaming attention mathematics.
 
 ---
 
-## 2. Embeddings give token IDs a starting meaning
+## 3. From the block stack to vocabulary logits
 
-A token ID is an address, not a meaningful magnitude. ID `900` is not “more semantic” than ID `12`. The trainable matrix `E ∈ R^(V×D)` stores one vector per vocabulary item.
+### 3.1 Final normalization and the LM head
+
+Many pre-norm language models apply a final normalization after the last block. The LM head is a linear projection:
+
+$$
+Z=X_{final}W_{vocab}+b,
+$$
+
+where `X_final:[B,T,D]`, `W_vocab:[D,V]`, and `Z:[B,T,V]`.
+
+The LM head does not “decode tokens into text.” It produces a score for every vocabulary ID. The tokenizer later maps selected IDs back to byte/string pieces.
+
+### 3.2 Logits, probabilities, and loss
+
+At inference, probabilities can be obtained with:
+
+$$
+p(v\mid x_{\le t})=\operatorname{softmax}(Z_t)_v.
+$$
+
+During training, stable cross-entropy consumes logits directly; manually applying softmax first is unnecessary and less stable. Week 07 derives and implements the full loss/optimizer loop. Week 05 only needs the contract:
 
 ```text
-token IDs:       [B,T]
-embedding table: [V,D]
-lookup result:   [B,T,D]
+inputs:   token IDs [B,T]
+targets:  next-token IDs [B,T]
+logits:   [B,T,V]
+loss:     compare each allowed target with its V logits
 ```
 
-During training, used rows receive gradient updates. Tokens appearing in similar predictive contexts often develop related geometry, as demonstrated by learned word vectors ([Mikolov et al.](https://arxiv.org/abs/1301.3781)). Individual dimensions usually do not have clean names; meaning is distributed across the vector.
+### 3.3 Weight tying
 
-Classic embedding analogies such as `king − man + woman ≈ queen` illustrate that some relationships can appear as approximate vector offsets. Treat this as a property observed in particular embedding spaces, not a guaranteed law. The same geometry can expose social bias—an important reminder that embeddings reflect training data rather than objective truth.
+The input embedding table has shape `[V,D]`. The output projection effectively needs `[D,V]`. **Weight tying** reuses the embedding matrix transposed for the output head, reducing parameters and linking the input/output token spaces. It requires compatible dimensions and careful checkpoint construction; it is a design option, not a Transformer law ([Press & Wolf](https://arxiv.org/abs/1608.05859), [Inan et al.](https://arxiv.org/abs/1611.01462)).
 
-The same input row for `bank` is retrieved in:
+### 3.4 Vanilla parameter estimate
 
-- `The bank approved my UPI refund.`
-- `We drank chai on the river bank.`
+Ignoring biases and LayerNorm vectors, standard multi-head attention has approximately:
 
-This is the **polysemy problem**: one surface form has multiple meanings. Attention later produces different contextual representations by mixing different neighbors.
+$$
+W_Q+W_K+W_V+W_O \approx 4D^2.
+$$
 
-> **High-recall line:** IDs choose a row; embeddings supply the starting card; attention rewrites the card using the current sentence.
+A two-matrix FFN has:
 
-Many models tie the input embedding weights to the final vocabulary projection. This saves parameters and connects the input and output spaces, though dimension and scaling details must match.
+$$
+W_1+W_2 \approx 2DD_{ff}.
+$$
+
+So one block is approximately:
+
+$$
+4D^2+2DD_{ff}.
+$$
+
+For `D=768`, `Dff=3072`:
+
+| Component | Approximate parameters |
+|---|---:|
+| attention projections | `4×768² = 2.36M` |
+| FFN projections | `2×768×3072 = 4.72M` |
+| one block | `7.08M` |
+| 12 blocks | `84.93M` |
+| token embedding, `V=50,000` | `38.40M` |
+
+With a tied output head, this rough total is `123.33M` before small biases/norm terms. State assumptions in an interview: gated FFNs, grouped K/V heads, untied heads, and bias choices change the count.
 
 ---
 
-## 3. Position prevents order blindness
+## 4. Encoder-only, decoder-only, and encoder–decoder
 
-Content-only self-attention is **permutation-equivariant**: permuting input tokens permutes the corresponding outputs. It has no independent knowledge that one token was first and another fifth. Yet `dog bites man` and `man bites dog` describe different events.
+“Transformer” describes a family of blocks. The information-flow rule determines the architecture.
 
-The original Transformer added deterministic sinusoidal vectors ([Attention Is All You Need](https://arxiv.org/abs/1706.03762)):
+![Transformer architecture families](assets/architecture-families.svg)
 
-$$PE(pos,2i)=\sin\left(pos/10000^{2i/D}\right)$$
+| Family | Attention permission | Common output pattern | Strong fit |
+|---|---|---|---|
+| encoder-only | bidirectional self-attention | label, span, or representation | classification, extraction, embeddings |
+| decoder-only | causal self-attention | next token in one stream | completion, chat, code |
+| encoder–decoder | bidirectional encoder; causal decoder; cross-attention | target sequence conditioned on source | translation, summarization, structured transformation |
 
-$$PE(pos,2i+1)=\cos\left(pos/10000^{2i/D}\right)$$
+[BERT](https://arxiv.org/abs/1810.04805) is the canonical encoder-style example. A GPT-style model uses a stack of Transformer decoder blocks for autoregressive language modeling ([OpenAI generative pre-training paper](https://cdn.openai.com/research-covers/language-unsupervised/language_understanding_paper.pdf)). [T5](https://www.jmlr.org/papers/v21/20-074.html) is a canonical encoder–decoder text-to-text example.
 
-Different dimension pairs oscillate at different frequencies. The encoding adds no learned parameters. The mathematical function can be evaluated beyond the training length, but that does not guarantee the model will behave well there.
+### Self-attention versus cross-attention
 
-| Method | Where position enters | Main idea |
-|---|---|---|
-| Learned absolute | Added to the residual stream | Learn one vector per position |
-| Sinusoidal | Added to the residual stream | Fixed multi-frequency signal |
-| Relative bias | Added to attention scores | Represent token distance directly |
-| RoPE | Rotates Q and K | Make matching depend on relative offset |
-| ALiBi | Adds distance penalties to scores | Prefer nearby history by head |
+- **Self-attention:** Q, K, and V are projected from one sequence.
+- **Cross-attention:** Q comes from decoder states; K/V come from encoder outputs.
 
-RoPE is described in [RoFormer](https://arxiv.org/abs/2104.09864). During cached decoding, every position method must receive the correct new-token offset.
-
-### Desi example: railway seats
-
-The passenger name is content; coach and berth numbers are position. `RAC 12 in S3` and `RAC 12 in S8` are not interchangeable even though the passenger details are identical.
-
----
-
-## 4. Self-attention is learned soft retrieval
-
-Each token creates three projections:
-
-$$Q=XW_Q, \qquad K=XW_K, \qquad V=XW_V$$
-
-- **Query:** what this position seeks.
-- **Key:** how this position can be matched.
-- **Value:** the content returned if selected.
-
-The memory hook is **Q asks, K matches, V answers**.
-
-### Desi example: UPI support desk
-
-A complaint saying “money deducted but merchant not paid” is the query. Ticket labels such as `deducted`, `pending`, and `merchant` are keys. The actual case details and resolution steps are values. Similar labels receive larger weights, and their resolution content is blended into the answer.
-
-```mermaid
-flowchart LR
-    X["X [B,T,D]"] --> Q["Q [B,H,T,Dh]"]
-    X --> K["K [B,H,T,Dh]"]
-    X --> V["V [B,H,T,Dh]"]
-    Q --> S["QKᵀ / √Dh<br/>[B,H,T,T]"]
-    K --> S
-    S --> M["Apply masks"]
-    M --> P["Row-wise softmax"]
-    P --> O["P × V<br/>[B,H,T,Dh]"]
-    V --> O
-```
-
-The visual shows where the weights originate: Q and K form compatibility scores; masks remove illegal reads; softmax normalizes each query row; the weights retrieve a mixture of V.
-
-$$\operatorname{Attention}(Q,K,V)=\operatorname{softmax}\left(\frac{QK^T}{\sqrt{d_h}}+M\right)V$$
-
-If Q/K components have roughly unit variance, dot-product variance grows with head width `d_h`. Dividing by `sqrt(d_h)` helps prevent softmax saturation.
-
-### Mask before softmax
-
-In a decoder-only model, position `t` may read positions `≤t`, not the future. Blocked logits receive a very negative value before normalization.
+If decoder length is `T_d` and encoder length is `T_e`:
 
 ```text
-Railway-chart memory hook: a passenger may read rows already printed,
-not future allocations.
-
-query 0: ✓ · · ·
-query 1: ✓ ✓ · ·
-query 2: ✓ ✓ ✓ ·
-query 3: ✓ ✓ ✓ ✓
+Q:       [B,H,Td,Dh]
+K,V:     [B,H,Te,Dh]
+scores:  [B,H,Td,Te]
+output:  [B,H,Td,Dh]
 ```
 
-Padding masks serve a different purpose: they block artificial padding positions. Some batches require both masks.
+**Desi hook:** self-attention is solving from your current notebook. Cross-attention is writing an English answer while repeatedly consulting a fully read Hindi passage.
 
-> Attention weights expose one mixing step, not the model's complete explanation. Residual paths, FFNs, other heads, and later layers also carry information.
-
-### Original architecture image
-
-The figure below provides the classical encoder–decoder map. Read each tall stack from bottom to top: embeddings and position enter repeated blocks; attention communicates across positions; the feed-forward sublayer transforms each position; the decoder also uses causal self-attention and cross-attention.
-
-![Original Transformer encoder–decoder architecture with attention and feed-forward stacks](https://commons.wikimedia.org/wiki/Special:Redirect/file/Attention%20Is%20All%20You%20Need%20-%20Encoder-decoder%20Architecture.png?width=960)
-
-*Figure: Transformer architecture from Vaswani et al. Reproduced via [Wikimedia Commons](https://commons.wikimedia.org/wiki/File:Attention_Is_All_You_Need_-_Encoder-decoder_Architecture.png), credited to Google, [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/). The original paper grants scholarly reproduction with attribution.*
+Architecture is not an absolute capability wall. A decoder-only model can translate when source and target are placed in one causal sequence. The question is which information-flow bias and serving/training interface best fits the job.
 
 ---
 
-## 5. Multi-head attention creates multiple matching spaces
+## 5. Mask taxonomy: reading versus grading
 
-With `H` heads and `D` divisible by `H`, each head width is `Dh=D/H`.
+![Causal, padding, and loss mask taxonomy](assets/mask-taxonomy.svg)
 
-```text
-X                    [B,T,D]
-project Q/K/V        [B,T,D]
-split heads          [B,H,T,Dh]
-attention per head   [B,H,T,Dh]
-concat heads         [B,T,D]
-output projection    [B,T,D]
-```
+### 5.1 Causal attention mask
 
-Different learned projections let heads form different similarity spaces. Some may capture local, positional, syntactic, or copying patterns, but roles are not assigned by humans and heads can be redundant.
+For decoder self-attention, query position `t` may read keys `j≤t`. Future logits are blocked **before softmax**.
 
-### Desi example: cricket selection panel
+Purpose: prevent target leakage while preserving parallel computation over known training positions.
 
-One scout checks technique, another fitness, another spin performance. Their reports are combined. More scouts are not automatically better: at fixed total capacity, each scout receives a smaller notebook.
+### 5.2 Key-padding mask
+
+Batches are rectangular, so shorter examples may contain PAD positions. A key-padding mask prevents real queries from retrieving those artificial keys.
+
+Purpose: keep rectangular storage from inventing content.
+
+Whether padded query rows themselves need zeroing is a separate policy. Blocking PAD **keys** does not automatically erase outputs at padded **queries**; downstream loss masking and explicit zeroing may still matter.
+
+### 5.3 Loss mask or `ignore_index`
+
+The loss mask decides which target positions contribute to the objective. It may exclude:
+
+- PAD targets;
+- prompt tokens in response-only supervised training;
+- separator or packed-boundary positions under a chosen objective.
+
+It does not control which tokens attention may read.
+
+### 5.4 Cross-attention and packed examples
+
+An encoder–decoder model may need:
+
+- encoder key-padding mask;
+- decoder causal mask;
+- decoder key-padding mask;
+- cross-attention mask over source keys;
+- loss mask over decoder targets.
+
+Packing several documents into one window improves utilization, but an EOS token alone does not prevent cross-document attention. If isolation is required, use a block-diagonal attention policy or separately constructed examples.
+
+### 5.5 Padding side and position IDs
+
+Left versus right padding can affect:
+
+- which column is the last real token;
+- generated position IDs;
+- cache offsets;
+- batched next-token logit selection.
+
+Follow the checkpoint/tokenizer contract rather than assuming every causal model expects the same padding side.
+
+**Desi recall:** the padding mask tells the bus conductor not to question empty seats. The loss mask tells the examiner not to grade blank answer-sheet rows.
 
 ---
 
-## 6. Attention is only half the block
+## 6. Training computation versus autoregressive decoding
 
-```mermaid
-flowchart TD
-    X["Residual stream x<br/>[B,T,D]"] --> N1["Norm"]
-    N1 --> A["Masked multi-head attention"]
-    A --> R1["Add residual"]
-    X --> R1
-    R1 --> N2["Norm"]
-    N2 --> F["FFN<br/>D → Dff → D"]
-    F --> R2["Add residual"]
-    R1 --> R2
-    R2 --> Y["Next block"]
-```
+![Teacher-forced training versus autoregressive decoding](assets/training-vs-decoding.svg)
 
-This pre-norm diagram shows how information survives depth. Residual paths provide an identity route. Attention communicates across token positions. The FFN performs nonlinear computation independently at each position using shared weights. Stacking blocks alternates **communication across tokens** with **computation within each token**.
-
-### Desi memory hook
-
-Think of an apartment society meeting. Attention is residents exchanging relevant information. The FFN is each resident privately processing what they heard. The residual connection keeps their original notes so useful information is not erased at every meeting.
-
-Modern decoder-only models often use pre-norm, RMSNorm, RoPE, gated FFNs, and GQA. See [modern Transformer upgrades](../06-modern-transformer-upgrades/modern-transformer-upgrades-notes.md).
-
----
-
-## 7. Training and generation use the model differently
-
-For `[z0,z1,...,zT]`:
+For tokens `[z0,z1,…,zT]`:
 
 ```text
 input:  [z0, z1, ..., z(T-1)]
 target: [z1, z2, ..., zT]
 ```
 
-Training uses teacher forcing and a causal mask, so all positions can be computed in parallel without seeing future targets. Generation must choose one next token before the following position exists, so it is sequential.
+### Teacher-forced training
+
+The full correct sequence is already available. A causal mask ensures position `t` cannot read its future, yet matrix operations compute representations and losses for all positions in one forward pass.
+
+“Training is parallel” therefore means **known positions are computed in parallel inside the forward pass**. It does not mean the dependency rule was removed.
+
+### Generation
+
+At inference, the next token is unknown. The model must:
+
+1. produce logits for the current prefix;
+2. select one token;
+3. append it;
+4. repeat until a stopping condition is met.
+
+Work inside one step remains parallel across batch, heads, and matrix dimensions. Future output steps remain sequential.
+
+### Exposure mismatch
+
+Teacher forcing conditions training predictions on true previous tokens. Generation conditions later predictions on the model's own earlier choices. One wrong selection can therefore change the future input distribution. This is often called exposure bias or train–inference mismatch; the phrase identifies a mechanism, not a complete diagnosis of every generation failure.
 
 ---
 
-## 8. KV cache: reuse the prefix, pay with memory
+## 7. KV cache: correct layer-wise reasoning
 
-Past states at a layer cannot change when future tokens are appended in a causal model. Their projected K/V tensors can therefore be stored.
+Without a cache, a naïve generation loop recomputes representations for the full prefix at every step. A KV cache reuses the prefix's projected keys and values.
 
-```mermaid
-sequenceDiagram
-    participant P as Prompt
-    participant C as KV cache
-    participant N as New token
-    P->>C: Prefill and store prompt K,V
-    N->>C: Compute new Q,K,V
-    C-->>N: Return cached history
-    N->>N: Attend and predict
-    N->>C: Append new K,V
-```
+![Layer-wise KV-cache flow](assets/kv-cache-layer-flow.svg)
 
-- **Prefill:** process the prompt and populate the cache. This strongly affects time to first token.
-- **Decode:** read the cache, compute one new token, append its K/V. This affects inter-token latency.
+### 7.1 Why past K/V remain valid
 
-### Desi example: dhaba order slip
+Consider layer `ℓ` and a causal model. The hidden state for an earlier position `i<t` at layer `ℓ−1` can depend only on positions `≤i`. Appending a future token at `t` does not change any of those permitted inputs. With fixed model weights, evaluation-mode behavior, and unchanged positions:
 
-When one cousin adds a lassi, the waiter reads the existing slip and adds one line. Retaking the entire family's order would be prefix recomputation.
+$$
+h_i^{(\ell-1)} \text{ is unchanged for } i<t.
+$$
 
-Approximate cache elements:
+Therefore its layer-specific projections are unchanged:
 
-$$2 \times L \times B \times T \times H_{kv} \times d_h$$
+$$
+k_i^{(\ell)}=h_i^{(\ell-1)}W_K^{(\ell)},
+\qquad
+v_i^{(\ell)}=h_i^{(\ell-1)}W_V^{(\ell)}.
+$$
 
-`2` is K and V, `L` layers, and `H_kv` key/value heads. Multiply by bytes per element. Do not multiply by both `D` and number of heads; `D=H×d_h`, so that double-counts.
+This is the real reason they can be cached. “The token ID is the same” is insufficient: hidden states are contextual, position-sensitive, and different at every layer.
 
-Caching does not make decode attention constant-time: each new query still reads a growing history. GQA reduces cache memory by using fewer K/V than query heads ([GQA](https://arxiv.org/abs/2305.13245)).
+### 7.2 What happens at one decode step
 
----
+At every decoder layer:
 
-## 9. Complexity and production reality
+1. receive only the new position's current hidden state `[B,1,D]`;
+2. compute its fresh Q, K, and V;
+3. combine new K/V with that layer's cached prefix K/V;
+4. use the new Q to attend over cached-plus-new K/V;
+5. produce the new position's layer output;
+6. append new K/V to that layer's cache.
 
-- Full training attention performs roughly `O(T²D)` score/value work.
-- The conceptual score tensor is `[B,H,T,T]`.
-- Fused attention can avoid writing that whole matrix to slow memory without changing the math. PyTorch SDPA can select optimized kernels ([PyTorch SDPA](https://docs.pytorch.org/docs/stable/generated/torch.nn.functional.scaled_dot_product_attention.html)).
-- Cached decode uses one new query against `T` history positions per step.
-- Memory bandwidth, batch size, precision, cache layout, and kernels can dominate theoretical FLOPs.
+Past Q tensors are not required because old positions' outputs are not recomputed. Only the new query asks a new question of history.
 
----
+### 7.3 Cache shape and memory
 
-## 10. Encoder, decoder, and encoder–decoder families
-
-“Transformer” names a building block, not one single model layout. Interviewers often test whether the attention direction and training objective match the architecture.
-
-```mermaid
-flowchart TD
-    T["Transformer family"] --> E["Encoder-only<br/>bidirectional self-attention"]
-    T --> D["Decoder-only<br/>causal self-attention"]
-    T --> ED["Encoder–decoder"]
-    E --> EU["Understand or label complete input<br/>BERT-style masked-token objectives"]
-    D --> DU["Continue a sequence<br/>GPT-style next-token objective"]
-    ED --> EDU["Transform one sequence into another<br/>translation, summarization, T5-style text-to-text"]
-```
-
-The visual's decision is simple: can a position read both sides, only its past, or a separately encoded input?
-
-| Family | Attention pattern | Typical training signal | Strong fit |
-|---|---|---|---|
-| Encoder-only | Bidirectional self-attention | Masked-token or supervised task loss | Classification, extraction, embeddings |
-| Decoder-only | Causal self-attention | Next-token prediction | Completion, chat, code generation |
-| Encoder–decoder | Bidirectional encoder + causal decoder + cross-attention | Conditional next-token prediction | Translation, summarization, structured transformation |
-
-[BERT](https://arxiv.org/abs/1810.04805) is the classic encoder example. [T5](https://arxiv.org/abs/1910.10683) frames many tasks as text-to-text using an encoder–decoder.
-
-### Self-attention versus cross-attention
-
-- **Self-attention:** Q, K, and V come from the same sequence.
-- **Cross-attention:** decoder Q comes from the current decoder states; K and V come from encoder outputs.
-
-**Desi hook:** A student solving from memory uses self-attention. A student writing an answer while consulting a fully read passage uses cross-attention.
-
----
-
-## 11. Padding, special tokens, and masks in real batches
-
-Examples rarely have equal length, but accelerator tensors are rectangular. Padding fills shorter sequences to a common length; truncation cuts sequences that exceed a chosen budget ([Hugging Face padding and truncation](https://huggingface.co/docs/transformers/en/pad_truncation)).
+A common per-layer cache layout is:
 
 ```text
-tokens:
-[BOS, chai, please, EOS, PAD, PAD]
-[BOS, one, masala, dosa, please, EOS]
-
-attention_mask:
-[ 1,    1,      1,   1,   0,   0]
-[ 1,    1,      1,   1,      1,   1]
+K cache: [B,Hkv,T,Dh]
+V cache: [B,Hkv,T,Dh]
 ```
 
-Important distinctions:
+Approximate bytes across all decoder layers:
 
-- A **padding mask** stops real tokens from reading fake padding keys.
-- A **causal mask** stops tokens from reading future positions.
-- A **loss mask** or `ignore_index` prevents padding or prompt-only positions from contributing to the objective.
-- `BOS`, `EOS`, `PAD`, and separator tokens have model-specific meanings. Never assume their IDs.
-- Left versus right padding can change generation position IDs and last-token selection. Follow the model's tokenizer contract.
-- Truncation is semantic data loss. For paired inputs, decide which side may be shortened.
-- Packing several documents into one window improves utilization, but document boundaries need EOS tokens and sometimes block-diagonal attention to prevent unintended cross-document leakage.
+$$
+\text{KV bytes}
+=2\times L\times B\times T\times H_{kv}\times D_h\times \text{bytes/element}.
+$$
 
-**Desi hook:** Padding adds empty seats so every bus row has the same width. The attention mask tells conductors not to ask empty seats for tickets; the loss mask tells the examiner not to grade them.
+The leading `2` is K and V. Do not multiply by both `D` and `Hkv`: for standard MHA, `D=H×D_h`, so that double-counts dimensions.
 
----
+Worked example:
 
-## 12. Parameter and memory accounting
+```text
+L=24 layers, B=4, T=2048,
+Hkv=16, Dh=64, bfloat16=2 bytes
 
-Ignoring biases and grouped-query details, one standard attention layer with model width `D` has approximately:
-
-$$W_Q+W_K+W_V+W_O \approx 4D^2$$
-
-A plain FFN with hidden width `D_ff` has approximately:
-
-$$W_{up}+W_{down} \approx 2D D_{ff}$$
-
-The embedding table has `V×D` parameters. An untied output head adds another `D×V`; weight tying reuses the embedding matrix.
-
-For `D=768`, `D_ff=3072`, and `V=50,000`:
-
-| Component | Approximate parameters |
-|---|---:|
-| Attention per block | `4×768² ≈ 2.36M` |
-| FFN per block | `2×768×3072 ≈ 4.72M` |
-| Embedding table | `50,000×768 = 38.4M` |
-
-This is why the FFN can hold more block parameters than attention even though attention receives more conceptual attention.
-
-Memory has different buckets:
-
-- **Weights:** dominant for single-request inference in large models.
-- **KV cache:** grows with batch and active context.
-- **Activations:** a major training cost because backward needs intermediate values.
-- **Gradients and optimizer states:** training-only; often several times the weight storage depending on precision and optimizer.
-
-**Desi hook:** A wedding budget is not only venue rent. Catering, guest transport, decorations, and emergency cash are separate memory buckets. Optimizing the wrong bucket may change nothing.
-
----
-
-## 13. From logits to text: decoding controls
-
-The LM head returns logits, not probabilities. During training, stable cross-entropy consumes logits directly. During generation, a decoding rule selects a token.
-
-```mermaid
-flowchart LR
-    L["Logits over V tokens"] --> T["Temperature scaling"]
-    T --> F["Optional top-k / top-p filter"]
-    F --> S{"Selection"}
-    S -->|"argmax"| G["Greedy token"]
-    S -->|"sample"| R["Random token from filtered distribution"]
-    S -->|"keep several paths"| B["Beam search"]
+2×24×4×2048×16×64×2
+= 805,306,368 bytes
+= 768 MiB
 ```
 
-- **Greedy:** choose argmax. Deterministic and fast, but locally optimal only.
-- **Temperature:** divide logits by `τ`. Lower than 1 sharpens; greater than 1 flattens. Treat `τ=0` as greedy instead of dividing by zero.
-- **Top-k:** retain the `k` highest-scoring tokens.
-- **Top-p:** retain the smallest sorted set reaching cumulative probability `p`.
-- **Beam search:** keep multiple high-scoring sequences. Common in constrained sequence tasks; it can produce dull text and costs extra memory/compute for open-ended chat.
-- **Stopping:** EOS, maximum new tokens, stop strings, or task-specific constraints must be handled explicitly.
+That is cache memory for the active batch under those assumptions—not parameter memory, not temporary workspace, and not total GPU usage.
 
-These controls change diversity, not knowledge. A low temperature can make a wrong belief consistently wrong. See the official [generation strategies](https://huggingface.co/docs/transformers/en/generation_strategies).
+Week 06 compares MHA, MQA, and GQA by changing `Hkv`. Week 05 keeps the general formula exact.
 
-**Desi hook:** Temperature controls adventurousness at a dhaba. Top-k limits the menu to `k` dishes. Top-p keeps enough popular dishes to cover most demand. None checks whether the kitchen used fresh ingredients—that is an accuracy/evaluation problem.
+### 7.4 Prefill and decode
+
+- **Prefill:** process prompt positions and populate every layer's cache. Long prompts increase this work.
+- **Decode:** process newly generated positions one at a time while reading and extending the cache.
+
+Time to first token (TTFT) includes more than prefill arithmetic: queueing, request transfer, batching/scheduling, kernel launch, and first-token selection can contribute. Time per output token (TPOT) or inter-token latency reflects decode, but cache bandwidth, active batch composition, kernels, and streaming also matter. Official TensorRT-LLM benchmarking documentation separates [TTFT and TPOT/ITL](https://nvidia.github.io/TensorRT-LLM/commands/trtllm-serve/run-benchmark-with-trtllm-serve.html).
+
+**Desi hook:** the first dhaba order fills the entire table's slip. When one cousin adds lassi, the waiter reads the slip and adds one line. The kitchen still has to scan the relevant order history; the slip does not make the next dish appear in constant time.
+
+### 7.5 What the cache does not do
+
+- It does not make future token choices parallel.
+- It does not make attention over a growing prefix constant-time.
+- It does not remove FFN/projection work for the new token.
+- It does not remain valid after changing the prefix, model weights, layer configuration, position scheme, or certain masks.
+- It should normally be used for inference, not ordinary training; official Hugging Face documentation warns that training with caching can cause unexpected behavior ([cache explanation](https://huggingface.co/docs/transformers/main/cache_explanation)).
+
+### 7.6 The highest-value cache correctness test
+
+In evaluation mode and deterministic precision:
+
+1. run the full prefix and record the final-position logits;
+2. run the same prefix incrementally with a cache;
+3. compare logits at every step;
+4. assert close numerical agreement.
+
+A mismatch usually points to position offsets, causal-mask length, cache concatenation axis, head layout, layer ordering, or accidentally stale cache state.
 
 ---
 
-## 14. Efficient attention and serving
+## 8. From logits to the next token
 
-Optimization names solve different bottlenecks; do not mix them together.
+Generation controls modify selection from logits; they do not add knowledge or verify facts.
 
-| Technique | What it changes | What it does **not** promise |
-|---|---|---|
-| FlashAttention | Tiles exact attention to reduce HBM↔SRAM traffic | Does not change dense attention's quadratic arithmetic |
-| MQA | All query heads share one K/V head | May trade some quality/capacity for a much smaller cache |
-| GQA | Groups query heads around fewer K/V heads | Does not remove attention over sequence length |
-| Sliding-window attention | Restricts reads to nearby history | Can lose distant information |
-| PagedAttention | Stores KV cache in non-contiguous blocks | Does not alter model mathematics |
-| Continuous batching | Inserts/removes requests during serving | Adds scheduler and cache-management complexity |
-| Quantization | Stores weights or cache in fewer bits | Can affect quality and may add dequantization overhead |
+### 8.1 Greedy decoding
 
-[FlashAttention](https://arxiv.org/abs/2205.14135) is an IO-aware **exact** attention algorithm. [GQA](https://arxiv.org/abs/2305.13245) uses an intermediate number of K/V heads between MHA and MQA. [PagedAttention](https://arxiv.org/abs/2309.06180) addresses KV-cache fragmentation for serving many variable-length requests.
+$$
+token=\arg\max_v Z_v.
+$$
 
-```mermaid
-flowchart LR
-    R["Incoming requests"] --> B["Continuous batcher"]
-    B --> P["Prefill work"]
-    B --> D["Decode work"]
-    P --> K["Paged / managed KV cache"]
-    D <--> K
-    D --> O["Stream tokens"]
+It is deterministic for fixed logits and locally optimal. It may repeat or miss a better full sequence.
+
+### 8.2 Temperature
+
+Before softmax:
+
+$$
+p(v)=\operatorname{softmax}(Z/\tau)_v.
+$$
+
+- `0<τ<1`: sharper distribution;
+- `τ>1`: flatter distribution;
+- `τ=1`: unchanged;
+- “temperature zero” should be implemented as greedy selection, not division by zero.
+
+Temperature affects relative probability, not the ranking of finite logits.
+
+### 8.3 Top-k and top-p
+
+- **Top-k:** retain the `k` highest-logit tokens, mask the rest, then renormalize and sample.
+- **Top-p (nucleus):** sort tokens by probability and retain the smallest prefix whose cumulative mass reaches `p`, then renormalize and sample.
+
+Top-k fixes candidate count. Top-p adapts candidate count to confidence.
+
+### 8.4 Beam search
+
+Beam search retains several partial sequences and scores their continuations. It can help structured conditional tasks where sequence likelihood matters, but costs additional compute/memory and often produces conservative open-ended text. Length normalization and stopping rules matter.
+
+### 8.5 Stopping and reproducibility
+
+Specify:
+
+- EOS token IDs;
+- maximum new tokens;
+- stop strings or structured constraints;
+- random seed and sampling generator when reproducibility matters;
+- whether repetition penalties or other logit processors run before filtering.
+
+Different libraries may order processors differently. Record the complete generation configuration, not only “temperature 0.7.” See official [Hugging Face generation strategies](https://huggingface.co/docs/transformers/generation_strategies).
+
+**Desi hook:** temperature changes how adventurous the dhaba order is. Top-k limits the menu to `k` dishes. Top-p keeps enough popular dishes to cover most demand. None checks whether the paneer is fresh—that requires evaluation.
+
+---
+
+## 9. Compute, memory, and latency are different ledgers
+
+![Transformer memory buckets and serving latency metrics](assets/memory-latency-accounting.svg)
+
+### 9.1 Dense attention and block compute
+
+For full-sequence standard attention:
+
+- Q/K/V/output projections: roughly `O(BTD²)`;
+- attention score/value work: roughly `O(BT²D)`;
+- vanilla FFN: roughly `O(BTDDff)`.
+
+The conceptual score tensor is `[B,H,T,T]`, so doubling `T` quadruples pair entries. Optimized exact kernels may avoid materializing that full tensor in high-bandwidth memory; that does not change dense attention's pairwise arithmetic.
+
+Cached decode uses one new query against the current prefix, so the attention part of one step scales linearly with current context length. Across many newly generated tokens, the growing-prefix work accumulates.
+
+### 9.2 Memory buckets
+
+- **weights:** model parameters;
+- **activations:** intermediate values, especially expensive in training because backward needs them;
+- **gradients and optimizer states:** training-only state;
+- **attention temporaries:** score or kernel workspace;
+- **KV cache:** inference state growing with active sequence lengths.
+
+Parameter count alone cannot predict peak memory.
+
+### 9.3 Serving clocks
+
+- **TTFT:** request arrival to first output token;
+- **TPOT/ITL:** delay for tokens after the first;
+- **end-to-end latency:** request arrival to completion;
+- **throughput:** total requests or tokens completed per time;
+- **goodput:** useful work meeting a service-level target.
+
+Increasing batching can improve throughput while worsening an individual's latency. Always report workload, input/output lengths, batch/concurrency, precision, hardware, software version, percentiles, and whether network/queue time is included.
+
+**Desi hook:** a wedding budget has venue rent, catering, guest transport, decorations, and emergency cash. Reducing decorations does not help if transport is the real bottleneck.
+
+---
+
+## 10. Debugging the full system
+
+### 10.1 Shape ladder
+
+Assert these before large runs:
+
+```text
+ids                         [B,T]
+residual stream             [B,T,D]
+per-head Q/K/V              [B,H,T,Dh]
+attention output            [B,T,D]
+FFN hidden                  [B,T,Dff]
+block output                [B,T,D]
+logits                      [B,T,V]
+cache K/V per layer         [B,Hkv,Tcache,Dh]
 ```
 
-Read this as a restaurant: the batcher seats new tables without waiting for every existing table to finish; prefill records the initial orders; decode delivers one next item; paged cache organizes order slips without reserving one huge contiguous cupboard per table.
+### 10.2 Symptom → likely cause
 
-Track at least four serving metrics:
-
-- **TTFT:** time to first token; prompt/prefill sensitive.
-- **Inter-token latency or TPS:** decode responsiveness.
-- **Throughput:** total tokens or requests served per unit time.
-- **Memory/cost per active request:** strongly affected by context and cache strategy.
-
-Dynamic, static, offloaded, and quantized caches trade memory, compilation compatibility, and latency differently ([Hugging Face cache strategies](https://huggingface.co/docs/transformers/kv_cache)).
-
----
-
-## 15. Fine-tuning and quantization boundary
-
-Transformer interviews often move from architecture to “how would you adapt this model on limited hardware?”
-
-| Method | Updated during training | Main tradeoff |
-|---|---|---|
-| Full fine-tuning | All model parameters | Highest memory and checkpoint cost; maximum freedom |
-| LoRA | Small low-rank adapter matrices | Much fewer trainable parameters; rank/module choices matter |
-| QLoRA | LoRA adapters over a frozen quantized base | Lower base-memory footprint; extra quantization and kernel constraints |
-
-LoRA represents a weight update as a low-rank product, commonly written `ΔW=BA`, while freezing the original matrix ([LoRA](https://arxiv.org/abs/2106.09685)). QLoRA backpropagates through a frozen quantized model into trainable adapters ([QLoRA](https://arxiv.org/abs/2305.14314)). For deployment, adapters may be loaded separately or merged when compatible with the serving path.
-
-**Desi hook:** Full fine-tuning rebuilds the entire kurta. LoRA stitches a small tailored panel onto it. QLoRA stores the base kurta tightly folded while tailoring only the added panel.
-
-Quantization is not one switch. Weight-only quantization, activation quantization, and KV-cache quantization affect different memory and compute paths. Always report precision, calibration method, hardware/kernel support, latency, memory, and task-quality change.
-
-> **Scope boundary:** These notes now cover the Transformer-specific foundation expected of an AI engineer. RAG design, evaluation, safety, data pipelines, distributed training, and agent/tool systems are separate interview domains and need their own notes.
-
----
-
-## 16. Common traps corrected
-
-| Tempting statement | Better version |
+| Symptom | First checks |
 |---|---|
-| “BPE never produces unknowns.” | Byte coverage or fallback prevents unknowns; BPE is the merge procedure. |
-| “Attention sees an unordered set.” | Content-only attention is permutation-equivariant. |
-| “Every token always gets some weight.” | Masks can force exact zeros. |
-| “Each head has one clear role.” | Specialization is learned; redundancy is common. |
-| “Old K/V stay valid because the ID is unchanged.” | Causal prefix states at that layer are unchanged by future tokens. |
-| “KV cache makes decoding O(1).” | It avoids prefix recomputation; the new query still reads history. |
-| “Attention is the whole Transformer.” | Blocks also need residuals, norms, and FFNs. |
-| “Attention weights explain the prediction.” | They show one operation, not the complete causal path. |
+| suspiciously excellent training loss, terrible generation | causal-mask direction; shifted targets; future leakage |
+| residual-add shape error | head merge; `W_O`; FFN down-projection |
+| padding changes real-token output | key-padding mask broadcasting; position IDs; last-real-token selection |
+| cached logits differ from full-prefix logits | cache offset, append axis, layer/head order, train/eval mode |
+| first cached step works, later steps drift | cache length/mask growth; position index; stale cache mutation |
+| generation differs every identical greedy run | dropout still active; nondeterministic kernel; changed prompt formatting |
+| all-NaN attention row | fully masked row without an explicit policy |
+| NaN logits/loss | invalid mask values, unstable manual softmax, dtype overflow, corrupt weights |
+| coherent tokens but wrong architecture behavior | accidental bidirectional attention or missing cross-attention |
+
+### 10.3 Six checks worth memorizing
+
+1. **Residual contract:** every sublayer returns `[B,T,D]`.
+2. **Mask location:** block illegal logits before softmax.
+3. **Mask meaning:** read permission is separate from loss permission.
+4. **Mode:** `eval()` controls dropout; gradient context is separate.
+5. **Cache parity:** incremental and full-prefix final-position logits must match closely.
+6. **Positions:** cached token `t` must receive position `t`, not position `0`.
 
 ---
 
-## 17. Implementation skeleton and checks
+## 11. The 90-second interview explanation
 
-```python
-# x: [B,T,D]
-qkv = qkv_proj(norm1(x))
-q, k, v = qkv.chunk(3, dim=-1)
-q, k, v = split_heads(q), split_heads(k), split_heads(v)
-q, k = apply_position_method(q, k)
-a = scaled_dot_product_attention(q, k, v, is_causal=True)
-x = x + out_proj(merge_heads(a))
-x = x + ffn(norm2(x))
-```
-
-Five high-value tests:
-
-1. Assert every intermediate shape on a tiny batch.
-2. Verify unmasked attention rows sum to approximately one.
-3. Verify future-token weights are zero.
-4. Compare cached token-by-token logits with full-prefix logits in evaluation mode.
-5. Overfit one tiny sequence to validate the entire training path.
+> Text is tokenized into IDs `[B,T]`; token and position representations produce `[B,T,D]`. Each decoder block first uses masked multi-head self-attention to communicate across allowed earlier positions, then an FFN to compute within each position. Residual connections keep an identity path and LayerNorm controls feature scale; dropout is active only during training. After `L` blocks and a final norm, the LM head maps `[B,T,D]` to logits `[B,T,V]`. Training uses shifted targets and a causal mask so known positions run in parallel. Generation selects one next token at a time. A per-layer KV cache stores earlier contextual K/V tensors because causal future tokens cannot change earlier prefix states; cache memory is `2·L·B·T·Hkv·Dh·bytes`. Greedy or sampling rules convert the final logits into a token, and correctness is checked with shapes, mask tests, and cached-versus-full logit parity.
 
 ---
 
-## 18. One-page recall map
+## 12. High-recall map
 
-| Stage | Shape change | Job | Desi hook |
-|---|---|---|---|
-| Tokenizer | text → `[B,T]` | Choose discrete units | Kitchen-recognized order items |
-| Embedding | `[B,T]` → `[B,T,D]` | Starting vectors | Item code → recipe card |
-| Position | shape unchanged | Encode order | Coach and berth number |
-| Q/K/V | residual → heads | Search, match, content | UPI complaint desk |
-| Attention | scores → mixed V | Contextualize | Ask, match, answer |
-| FFN | `D→Dff→D` | Per-token computation | Resident thinks privately |
-| LM head | `[B,T,D]→[B,T,V]` | Next-token logits | Menu of next choices |
-| KV cache | stores past K/V | Avoid recomputation | Waiter's order slip |
-| Model family | choose attention direction | Match task and objective | Read passage vs write continuation |
-| Padding/masks | rectangular safe batches | Block fake/future positions | Empty bus seats |
-| Decoding | logits → selected token | Control diversity and stopping | Dhaba menu filtering |
-| Serving | schedule and manage cache | Balance latency/throughput | Seat many restaurant tables |
-| LoRA/QLoRA | train small adapters | Adapt under memory limits | Tailor a panel, not whole kurta |
+| Question | Technical answer | Recall hook |
+|---|---|---|
+| What survives through depth? | residual stream `[B,T,D]` | main highway |
+| What mixes positions? | masked attention | society meeting |
+| What computes per position? | FFN `D→Dff→D` | family thinks privately |
+| What controls feature scale? | LayerNorm over `D` | reset speaking volume |
+| What produces token scores? | LM head `D→V` | full menu of IDs |
+| What blocks future reads? | causal mask before softmax | no tomorrow's answer key |
+| What blocks PAD reads? | key-padding mask | empty bus seats |
+| What blocks loss contribution? | loss mask / `ignore_index` | ungraded rows |
+| Why is generation sequential? | next prefix depends on selected token | live ball-by-ball commentary |
+| Why are K/V cacheable? | earlier causal layer states cannot change | retained dhaba order slip |
+| Why can long context be costly? | pairwise attention and linearly growing cache | longer chart to scan/store |
+| What changes creativity? | logits selection policy | menu adventurousness |
 
-Reconstruct everything from four lines:
+Reconstruct the system from four verbs:
 
-1. **Tokenizer chooses the alphabet.**
-2. **Embedding gives a starting vector; position says where it sits.**
-3. **Q asks, K matches, V answers; multiple heads do this in different spaces.**
-4. **Residual blocks refine the sequence; the LM head and decoding rule choose the next token; cache and serving systems make repeated decoding practical.**
+> **Embed → communicate → compute → score; then select, append, and cache.**
 
-## Primary references
+---
+
+## 13. Boundary and next steps
+
+Week 05 is complete when you can reason about the vanilla system and its cache without hiding behind library calls.
+
+Continue to [Week 06](../06-modern-transformer-upgrades/README.md) for:
+
+- RMSNorm;
+- RoPE and cached position offsets;
+- MHA versus MQA versus GQA;
+- SwiGLU;
+- optimized attention paths and a complete modern block.
+
+Continue to Week 07 only after that for data windows, cross-entropy implementation, optimizer steps, evaluation, checkpointing, and training the first small model.
+
+Fine-tuning methods, LoRA/QLoRA, quantization, RAG, and serving schedulers are later topics. They are not required to understand this vanilla end-to-end contract.
+
+## Primary and official references
 
 - [Attention Is All You Need](https://arxiv.org/abs/1706.03762)
-- [Neural Machine Translation of Rare Words with Subword Units](https://arxiv.org/abs/1508.07909)
-- [Efficient Estimation of Word Representations in Vector Space](https://arxiv.org/abs/1301.3781)
-- [RoFormer: Rotary Position Embedding](https://arxiv.org/abs/2104.09864)
-- [GQA: Training Generalized Multi-Query Transformer Models](https://arxiv.org/abs/2305.13245)
-- [PyTorch scaled dot-product attention](https://docs.pytorch.org/docs/stable/generated/torch.nn.functional.scaled_dot_product_attention.html)
+- [Layer Normalization](https://arxiv.org/abs/1607.06450)
+- [On Layer Normalization in the Transformer Architecture](https://proceedings.mlr.press/v119/xiong20b.html)
 - [BERT](https://arxiv.org/abs/1810.04805)
-- [T5](https://arxiv.org/abs/1910.10683)
-- [FlashAttention](https://arxiv.org/abs/2205.14135)
-- [PagedAttention](https://arxiv.org/abs/2309.06180)
-- [LoRA](https://arxiv.org/abs/2106.09685)
-- [QLoRA](https://arxiv.org/abs/2305.14314)
+- [OpenAI generative pre-training paper](https://cdn.openai.com/research-covers/language-unsupervised/language_understanding_paper.pdf)
+- [T5](https://www.jmlr.org/papers/v21/20-074.html)
+- [Using the Output Embedding to Improve Language Models](https://arxiv.org/abs/1608.05859)
+- [PyTorch `Transformer`](https://docs.pytorch.org/docs/stable/generated/torch.nn.Transformer.html)
+- [PyTorch `LayerNorm`](https://docs.pytorch.org/docs/stable/generated/torch.nn.LayerNorm.html)
+- [Hugging Face cache explanation](https://huggingface.co/docs/transformers/main/cache_explanation)
+- [Hugging Face cache strategies](https://huggingface.co/docs/transformers/kv_cache)
+- [Hugging Face generation strategies](https://huggingface.co/docs/transformers/generation_strategies)
+- [TensorRT-LLM serving benchmark metrics](https://nvidia.github.io/TensorRT-LLM/commands/trtllm-serve/run-benchmark-with-trtllm-serve.html)
+
+[Previous: Self-attention](../04-self-attention-from-scratch/README.md) · [Curriculum home](../README.md) · [Module guide](README.md) · [Visual resources](VISUAL_RESOURCES.md) · [Interview guide](transformers-end-to-end-interview-qna.md) · [Next: Modern upgrades](../06-modern-transformer-upgrades/README.md)

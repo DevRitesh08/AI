@@ -5,13 +5,13 @@
 | Field | State |
 |---|---|
 | Active phase | Phase 3/4 — sequential canonicalization and notebook QA |
-| Phase status | Paused at a completed Week 04 checkpoint |
-| Active teaching module | None; Orientation and Weeks 01–04 are complete |
+| Phase status | Paused at a completed Week 05 checkpoint |
+| Active teaching module | None; Orientation and Weeks 01–05 are complete |
 | Working branch | `codex/curriculum-audit` |
 | Audited base commit | `7b3269f` |
 | Original content modified in Phase 1 | No |
 | Approved build boundary | Orientation through Week 07 `Training first model`; later topics are audit-only backlog |
-| Next authorized action | When the user says “continue,” begin the Week 05 re-audit before changing its teaching content |
+| Next authorized action | When the user says “continue,” begin the Week 06 re-audit before changing its teaching content |
 
 ## Phase 1 checklist
 
@@ -35,10 +35,10 @@ This percentage covers the audit only. It is not a claim that the curriculum has
 
 | Deliverable group | Complete | Total | Percentage |
 |---|---:|---:|---:|
-| Active teaching units, including orientation | 5 | 8 | 62.5% |
+| Active teaching units, including orientation | 6 | 8 | 75% |
 | Later syllabus modules/projects authorized for authoring | 0 | 0 | Not in scope |
 
-Orientation and Weeks 01–04 are complete. Existing material in Weeks 05–07 remains “QA pending” until its own canonical/source/visual/runtime gates pass.
+Orientation and Weeks 01–05 are complete. Existing material in Weeks 06–07 remains “QA pending” until its own canonical/source/visual/runtime gates pass.
 
 ## Completed actions
 
@@ -77,24 +77,27 @@ Orientation and Weeks 01–04 are complete. Existing material in Weeks 05–07 r
 - Clean-executed Week 04 in the existing shared environment: all 16 final checks pass, two plots are retained, zero errors remain, and the deterministic tensor signature is `29.0732881936`.
 - Verified exact-weight PyTorch parity: functional SDPA and `nn.MultiheadAttention` outputs differ from the reference by at most `2.220e-16`; per-head weights differ by at most `1.110e-16`.
 - Reconciled the donor's useful Week 04 Q/K/V and multi-head material in corrected form while retaining the root file for its Week 05 generation/KV-cache ownership.
+- Rebuilt Week 05 into a sourced 4,146-word end-to-end Transformer guide, a 24-question interview guide with complete answer layers and eight selective desi hooks, a visual manifest, and eight original accessible SVGs.
+- Corrected the retained donor's cache reasoning: past K/V are reusable because earlier causal layer states cannot depend on future tokens, and cache bytes are `2·L·B·T·Hkv·Dh·bytes` without double-counting model width and heads.
+- Reconciled and retired `Transformers_Self_Attention_Part2.md`; its corrected unique value is now canonical, while the original remains recoverable from Git history and the safety tag.
+- Verified Week 05 local links, one-H1 structure, all 24 answer schemas, worked parameter/cache arithmetic, primary/official source reachability, eight SVG XML/accessibility contracts, native renders, and visual inspection.
 
 ## Known failures and limitations discovered
 
 - The repository has no standalone dependency manifest, but the user-provided shared `F:\CODES\AI_Complete\ai-env` environment is available and verified; do not create another virtual environment.
-- The Week 06 and Week 07 notebooks still lack their own completion-grade clean-run evidence; Weeks 01–04 now have acceptable execution records. Week 05's end-to-end bundle also remains QA pending.
-- The retained root self-attention donor's Week 04 material is reconciled, but its generation/KV-cache sections and known cache inaccuracies still require the Week 05 pass.
+- The Week 06 and Week 07 notebooks still lack their own completion-grade clean-run evidence; Weeks 01–04 have acceptable execution records, and Week 05 deliberately has no separate notebook because adjacent labs own the implementation progression.
 - Twenty arXiv URL checks were inconclusive because of local TLS certificate verification, and one DataInterview check was rate-limited.
 - The meaning of “DSA” and the scope of “advanced topics” remain unresolved.
 
 ## Exact next actions
 
-1. Wait for the user to say “continue”; do not start Week 05 automatically.
+1. Wait for the user to say “continue”; do not start Week 06 automatically.
 2. On continuation, fully re-read `MASTER_PLAN.md`, `STYLE_GUIDE.md`, `COVERAGE_MATRIX.md`, and this file.
-3. Re-audit the Week 05 notes, interview guide, any notebook ownership, and the generation/KV-cache sections of the retained root donor; update Week 05 coverage decisions and README before teaching edits.
-4. Rebuild and QA Week 05 only; preserve the boundary into Week 06 modern Transformer upgrades.
+3. Re-audit the Week 06 notes, interview guide, notebook, and modern-upgrade ownership; update Week 06 coverage decisions and README before teaching edits.
+4. Rebuild, clean-execute, and QA Week 06 only; preserve the boundary into Week 07 training.
 
 ## Stop condition
 
 Work must stop after Week 07 `Training first model`. Later syllabus rows remain in the audit but no notes, notebooks, visuals, interview guides, projects, or empty module folders may be auto-created for them.
 
-**Current checkpoint:** Week 04 is complete and ready for its committed checkpoint. Resume at the Week 05 re-audit, not at content implementation.
+**Current checkpoint:** Week 05 is complete and ready for its committed checkpoint. Resume at the Week 06 re-audit, not at content implementation.

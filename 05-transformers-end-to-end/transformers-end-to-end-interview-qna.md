@@ -1,325 +1,362 @@
 # Transformers End to End — AI Engineering Interview Guide
 
-Use this for spoken practice after reading the [end-to-end notes](transformers-end-to-end-notes.md). The questions reflect recurring Transformer themes in the [Machine Learning Interviews Book](https://huyenchip.com/ml-interviews-book/) and [Deep Learning Interviews](https://arxiv.org/abs/2201.00650); technical details are grounded in primary papers and official framework documentation.
+[Previous: Self-attention interview guide](../04-self-attention-from-scratch/self-attention-from-scratch-interview-qna.md) · [Module guide](README.md) · [Notes](transformers-end-to-end-notes.md) · [Visual resources](VISUAL_RESOURCES.md) · [Next: Modern upgrades](../06-modern-transformer-upgrades/README.md)
 
-## Answer pattern: **Purpose → Mechanism → Shape → Tradeoff**
+These questions focus on recurring **how, why, when, shape, cost, and failure** themes. The selection is informed by the [Machine Learning Interviews Book](https://huyenchip.com/ml-interviews-book/)—whose questions emphasize how/why/when and real failure cases—and [Deep Learning Interviews](https://arxiv.org/abs/2201.00650). Technical answers are checked against primary papers and official framework documentation.
 
-Start with the problem being solved. Explain the data flow. State one useful shape. End with a limitation or production check.
+Week 03 owns tokenization/embedding depth. Week 04 owns the Q/K/V derivation and attention implementation. This guide tests whether you can assemble and operate the complete vanilla Transformer system.
+
+## Answer framework: **Purpose → Mechanism → Shape → Cost → Check**
+
+A strong spoken answer usually does five things:
+
+1. names the problem the component solves;
+2. explains the data flow;
+3. gives one decisive tensor shape;
+4. states a trade-off or cost;
+5. ends with a correctness test.
 
 ---
 
-## Q1. Explain the complete Transformer language-model pipeline.
+## Q1. Walk me through a decoder-only language model from text to the next token.
 
-**Technical answer:** Raw text is tokenized into IDs `[B,T]`. An embedding lookup produces `[B,T,D]`, and a position method injects order. Repeated Transformer blocks use self-attention to communicate across positions and an FFN to transform each position; residual connections and normalization stabilize depth. A final projection creates logits `[B,T,V]`. Training compares shifted targets with these logits; generation samples one token and repeats.
+**Short answer — say this:** A tokenizer maps text to IDs `[B,T]`. Token and position representations create `[B,T,D]`. `L` causal Transformer blocks contextualize the sequence without changing that residual shape. A final norm and LM head produce logits `[B,T,V]`; a decoding rule selects from the final position, appends one token, and repeats.
 
-**Layman's answer:** The model first turns text into kitchen item codes, expands each code into a recipe card, writes where it appeared in the order, lets every card consult relevant cards, and finally chooses the most likely next menu item.
+**Build it out:** Each block contains masked multi-head self-attention for cross-token communication, an FFN for per-token nonlinear computation, residual additions, normalization, and training-time dropout. The LM head scores vocabulary IDs; it does not directly output text. Training can score all known positions together, while generation creates unknown positions sequentially.
 
-**Desi example:** `UPI payment pending` becomes token IDs, then vectors. Attention connects `payment` with `pending`; the final head may assign high probability to `since`, `for`, or a number depending on context.
+**Layman's model:** Convert each order item into a kitchen code, let all allowed parts of the order coordinate, privately process each item, then score the full menu for what should be added next.
 
-**Likely follow-up:** Where does context dependence appear? Input embeddings are starting vectors; repeated attention and FFN blocks produce contextual hidden states.
+**Desi recall:** A live cricket commentator reads the scorecard, predicts the next line, writes it, and only then has the prefix for the following line.
 
-## Q2. Why use subword tokenization instead of characters or whole words?
+**Trap / likely follow-up:** “The Transformer outputs probabilities.” Better: it outputs logits; softmax or stable cross-entropy interprets them later.
 
-**Technical answer:** Characters or bytes provide broad coverage but create long sequences. Whole words shorten sequences but require a huge vocabulary and handle rare forms badly. Subwords keep common patterns compact while decomposing rare strings into reusable pieces. BPE learns merges from pair frequency; byte-level coverage or fallback—not BPE alone—prevents unknown inputs ([subword NMT](https://arxiv.org/abs/1508.07909)).
+---
 
-**Layman's answer:** Do not spell every dish letter by letter, and do not require a separate menu entry for every possible spelling. Reuse meaningful-sized pieces.
+## Q2. What exactly is inside one vanilla decoder block?
 
-**Desi example:** `chaiwala`, `doodhwala`, and `rickshawwala` may share a reusable `wala`-like piece if corpus statistics support it, while a rare name can split further.
+**Short answer — say this:** A vanilla decoder block has causally masked multi-head self-attention, a position-wise FFN, two residual additions, two normalization sites, and usually dropout. Every sublayer returns `[B,T,D]` so it can rejoin the residual stream.
 
-**Likely follow-up:** What system metric changes with the tokenizer? Tokens per document, context usage, embedding/output-head parameters, latency, and language coverage.
+**Build it out:** Attention mixes information across permitted token positions. The FFN applies the same `D→Dff→D` nonlinear map independently at each position. Residuals provide additive identity paths, normalization controls feature scale, and dropout regularizes training. Ordering may be post-norm or pre-norm.
 
-## Q3. Why can tokenization affect arithmetic and multilingual performance?
+**Layman's model:** First the class discusses relevant earlier notes; then every student thinks privately; both results are written as additions into the student's existing notebook.
 
-**Technical answer:** The tokenizer determines sequence length and which regularities are explicit. Numbers may split inconsistently, so digit-level operations require learning across different token patterns. Lower-resource scripts or code-mixed text can require more tokens for the same content, increasing compute and reducing effective context. These effects contribute to performance differences but do not alone determine reasoning ability.
+**Trap / likely follow-up:** Attention is not the whole Transformer. Omitting the FFN, residuals, or normalization changes the architecture substantially.
 
-**Layman's answer:** If one student sees `10000` as one object and another sees `1 + 00 + 00`, they must learn different routes to the same number.
+---
 
-**Desi example:** The same sentence written in English, Devanagari, or Romanized Hindi can consume different token counts even when it expresses the same chai order.
+## Q3. Why are residual connections important, and what shape invariant do they impose?
 
-**Likely follow-up:** Can you compare perplexity across different tokenizers? Not cleanly, because the prediction units and sequence lengths differ.
+**Short answer — say this:** Residuals let a sublayer learn an update `F(x)` while preserving an identity path `x+F(x)`. The two terms must have the same shape, normally `[B,T,D]`.
 
-## Q4. What is an embedding, and why not feed token IDs directly?
+**Build it out:** The direct additive route helps information and gradients move through depth. It does not freeze the original embedding; every layer can keep modifying the stream. Attention therefore needs its output projection back to `D`, and the FFN needs a down-projection from `Dff` to `D`.
 
-**Technical answer:** A token ID is a categorical index. Treating it as a scalar would invent false ordering and distance. An embedding table `E∈R^(V×D)` maps each ID to a learned dense vector. The output is `[B,T,D]`, and rows used in training receive gradients. Related usage patterns can produce useful geometry, but the input embedding is still context-free.
+**Layman's model:** The main highway continues while a service lane processes some traffic and merges its changes back.
 
-**Layman's answer:** A railway booking number only locates the passenger record; its numerical size says nothing about the passenger. The embedding is the full record.
+**Desi recall:** If the Delhi–Jaipur service lane returns with the wrong road width, the merge fails—exactly like a residual shape error.
 
-**Desi example:** UPI category ID `47` is only an address. Its vector can learn features related to refunds, merchants, delays, and payment contexts.
+**Trap / likely follow-up:** “Residuals prevent information loss.” Too absolute. They provide a route that can preserve information; learned updates may still alter or cancel it.
 
-**Likely follow-up:** What is weight tying? Reuse the embedding matrix for the final vocabulary projection, saving parameters and linking input/output representations.
+---
 
-## Q5. Why do Transformers require position information?
+## Q4. How does LayerNorm operate on `[B,T,D]`, and why not use BatchNorm here?
 
-**Technical answer:** Content-only self-attention is permutation-equivariant: permuting input tokens permutes corresponding outputs. It has no separate signal for order. Position can be added through learned or sinusoidal embeddings, relative biases, RoPE rotations, or ALiBi score biases. The method must also remain correct under cached decoding offsets ([original Transformer](https://arxiv.org/abs/1706.03762)).
+**Short answer — say this:** Standard language-model LayerNorm computes mean and variance across the final `D` features separately for each batch/token position, then applies learned per-feature gain and bias. Input and output remain `[B,T,D]`.
 
-**Layman's answer:** A passenger name without coach and berth numbers does not tell you where the passenger belongs.
+**Build it out:** `LN(x)=γ⊙(x−μ)/sqrt(σ²+eps)+β`. Its statistics do not depend on other examples in the batch, and the operation is the same in training and evaluation. This fits variable sequence/batch conditions better than batch-dependent normalization and avoids running-statistics behavior ([Layer Normalization](https://arxiv.org/abs/1607.06450), [PyTorch docs](https://docs.pytorch.org/docs/stable/generated/torch.nn.LayerNorm.html)).
 
-**Desi example:** `dog bites man` and `man bites dog` use the same words but reverse who did what. Position carries that difference.
+**Layman's model:** Adjust each speaker's feature mix using that speaker's own average and spread—not the average loudness of everyone in the hall.
 
-**Likely follow-up:** Do sinusoidal encodings guarantee unlimited extrapolation? No. The function extends, but learned behavior outside the training range can still fail.
+**Trap / likely follow-up:** LayerNorm does not normalize across token positions when `normalized_shape=D`.
 
-## Q6. Explain Q, K, and V without jargon.
+---
 
-**Technical answer:** Learned projections create three views of every hidden state. Q represents the features a position seeks, K represents features against which it can be matched, and V contains the information returned. `QKᵀ` creates query-specific compatibility scores; normalized weights mix V. Separating these roles lets the model learn retrieval criteria different from returned content.
+## Q5. Compare post-norm and pre-norm Transformers.
 
-**Layman's answer:** **Q asks, K matches, V answers.**
+**Short answer — say this:** Post-norm applies normalization after the residual addition, as in the original Transformer. Pre-norm normalizes before the attention or FFN and then adds the result to an unnormalized residual path.
 
-**Desi example:** At a UPI help desk, the complaint is Q, searchable ticket labels are K, and the actual case details and resolution are V.
+**Build it out:** Post-norm: `u=LN(x+A(x))`. Pre-norm: `u=x+A(LN(x))`, ignoring dropout for brevity. Pre-norm creates a cleaner identity route and often eases deep optimization; Xiong et al. analyze better-behaved initialization gradients in their setting. That is not a universal quality guarantee ([Xiong et al.](https://proceedings.mlr.press/v119/xiong20b.html)).
 
-**Likely follow-up:** Why not use X directly for all three? Separate projections learn different spaces for searching, indexing, and content.
+**Layman's model:** Post-norm checks the merged traffic after the service lane. Pre-norm checks cars before they enter the service lane while leaving the main highway untouched.
 
-## Q7. Walk through scaled dot-product attention.
+**Trap / likely follow-up:** Pre-norm is an ordering decision. RMSNorm is a different normalization operation and belongs to Week 06.
 
-**Technical answer:** For each head, compute `S=QKᵀ/sqrt(d_h)`, add masks, apply row-wise softmax, then compute `A=softmax(S+M)V`. With Q/K/V shaped `[B,H,T,Dh]`, scores are `[B,H,T,T]` and output returns to `[B,H,T,Dh]`. Scaling controls logit variance; softmax makes a normalized mixture; multiplication by V retrieves content ([Attention Is All You Need](https://arxiv.org/abs/1706.03762)).
+---
 
-**Layman's answer:** Score every candidate, disqualify illegal candidates, convert scores into shares totaling 100%, then blend their contributions using those shares.
+## Q6. What does the FFN contribute if attention already mixed the context?
 
-**Desi example:** A cricket selector scores players, removes ineligible players, normalizes the remaining scores, and combines their reports into a team recommendation.
+**Short answer — say this:** Attention moves and combines information across positions; the FFN performs a nonlinear feature transformation independently within each position.
 
-**Likely follow-up:** What does a score-matrix row mean? One query position's compatibility with every key position.
+**Build it out:** A vanilla FFN is `W2 activation(W1x+b1)+b2` with `[B,T,D]→[B,T,Dff]→[B,T,D]`. The same parameters are shared across positions. Ignoring biases, it has about `2D·Dff` parameters—often more than the attention projections when `Dff≈4D`.
 
-## Q8. Why divide attention logits by `sqrt(d_h)`?
+**Layman's model:** After a society meeting shares facts, each family privately decides what those facts mean for its own house.
 
-**Technical answer:** With roughly independent unit-variance Q/K components, a dot product sums `d_h` products, so its variance grows with `d_h`. Large-magnitude logits make softmax extremely peaked and gradients small. Division by `sqrt(d_h)` normalizes the scale approximately across head widths.
+**Desi recall:** Discussion is attention; ghar jaake decision lena is the FFN.
 
-**Layman's answer:** A 100-question exam naturally produces bigger raw totals than a 10-question exam; scale marks before comparing confidence.
+**Trap / likely follow-up:** The FFN is position-wise, not sequence-wise. Token mixing already occurred in attention.
 
-**Desi example:** Comparing cricket scores from a 20-over and a 50-over match needs normalization; raw totals alone exaggerate the longer format.
+---
 
-**Likely follow-up:** Why not divide by `d_h`? Standard-deviation scale grows as `sqrt(d_h)`, not `d_h`, under the usual variance assumption.
+## Q7. What is the difference among `eval()`, `no_grad()`, and dropout behavior?
 
-## Q9. How does a causal mask work, and why apply it before softmax?
+**Short answer — say this:** `eval()` changes module behavior such as dropout to inference mode. `no_grad()` disables gradient recording. They solve different problems and are commonly used together for deterministic inference.
 
-**Technical answer:** For autoregressive modeling, query position `t` may read keys only at positions `≤t`. Future logits receive negative infinity or a sufficiently negative value before softmax, producing zero probability after normalization. Masking after softmax would remove probability mass without correctly renormalizing. Padding and causal masks solve different problems.
+**Build it out:** Running cached-vs-full parity in training mode can fail because separate calls sample different dropout masks. Conversely, `eval()` alone still builds autograd graphs unless gradient tracking is disabled. LayerNorm itself uses input statistics in both modes.
 
-**Layman's answer:** Hide future answers before distributing marks.
+**Layman's model:** `eval()` tells the student “exam rules now”; `no_grad()` tells the clerk “do not keep correction paperwork.”
 
-**Desi example:** A railway reservation chart may show allocations printed so far, but the clerk cannot consult rows that will only be generated tomorrow.
+**Trap / likely follow-up:** `no_grad()` does not automatically turn dropout off.
 
-**Likely follow-up:** If generation is causal, how is training parallel? The triangular mask encodes dependencies while matrix operations compute all training positions together.
+---
 
-## Q10. Why use multiple attention heads?
+## Q8. What is the LM head, and why should cross-entropy receive logits rather than probabilities?
 
-**Technical answer:** Each head has learned Q/K/V projections and therefore a distinct matching space. Heads can capture different local, positional, syntactic, or copying patterns. At fixed model width `D`, `Dh=D/H`; increasing head count shrinks each head and does not automatically increase projection parameters. Some heads can be redundant.
+**Short answer — say this:** The LM head linearly maps `[B,T,D]` to vocabulary logits `[B,T,V]`. Stable cross-entropy combines log-softmax and negative log-likelihood internally, so passing already-softmaxed probabilities is unnecessary and can reduce numerical stability.
 
-**Layman's answer:** Use several scouts who inspect different aspects, then combine their reports.
+**Build it out:** At inference, `softmax(logits)` creates a vocabulary distribution. At training, each allowed target position supplies an integer ID to compare against its `V` logits. Week 07 implements the exact reshape and loss call.
 
-**Desi example:** A cricket panel checks technique, fitness, fielding, and spin performance separately. Twenty scouts with tiny notebooks are not automatically better than eight capable scouts.
+**Layman's model:** The LM head writes raw marks for every menu item; the loss machinery converts marks into a stable penalty for the observed answer.
 
-**Likely follow-up:** Are roles assigned to heads? No. Any specialization emerges through training.
+**Trap / likely follow-up:** Logits need not be positive or sum to one.
 
-## Q11. Trace shapes through multi-head attention.
+---
 
-**Technical answer:** Begin with `X:[B,T,D]`. Project to Q/K/V, reshape each to `[B,H,T,Dh]`, and form `[B,H,T,T]` scores. Multiplication by V returns `[B,H,T,Dh]`. Transpose and merge to `[B,T,D]`, then apply the output projection. Residual addition requires the final dimension to return to `D`.
+## Q9. What is weight tying, and what does it save?
 
-**Layman's answer:** Split one highway into H lanes, let each lane process its traffic, then merge back to the original road width.
+**Short answer — say this:** Weight tying reuses the input embedding matrix `[V,D]` as the transpose of the output vocabulary projection, avoiding a separate `D×V` matrix.
 
-**Desi example:** Passengers split from one platform into multiple coaches and regroup on a platform of the same width before the next train.
+**Build it out:** It reduces parameters and connects input and output token representations. Dimensions must match, and the tying relationship must be recreated consistently when building the optimizer or loading checkpoints ([Press & Wolf](https://arxiv.org/abs/1608.05859)).
 
-**Likely follow-up:** Where do bugs happen? Head transpose order, non-contiguous reshaping, mask broadcasting, and incorrect GQA head expansion.
+**Layman's model:** The same bilingual dictionary is used to look up a word on input and score candidate words on output.
 
-## Q12. What else is inside a Transformer block besides attention?
+**Trap / likely follow-up:** Tying is optional; it does not mean the input embedding vector already contains the final contextual meaning.
 
-**Technical answer:** A block includes attention, a position-wise FFN, residual connections, and normalization; dropout may be used during training. Attention communicates across tokens. The FFN performs nonlinear feature transformation independently at each token. Residuals preserve an identity path, and norms control activation scale. Modern decoder-only models commonly use pre-norm variants.
+---
 
-**Layman's answer:** Attention is the society meeting; the FFN is each resident privately thinking; residuals preserve the original notebook; normalization keeps everyone at a workable volume.
+## Q10. When would you choose encoder-only, decoder-only, or encoder–decoder?
 
-**Desi example:** After neighbours share water-supply updates, each family decides its own plan without losing the notes it brought into the meeting.
+**Short answer — say this:** Choose encoder-only when each input position may use both directions and the output is a label or representation. Choose decoder-only for one-stream autoregressive continuation. Choose encoder–decoder when a complete source conditions a separately generated target.
 
-**Likely follow-up:** Why does the FFN expand and contract dimensions? The wider hidden space supports richer nonlinear feature combinations before returning to residual width.
+**Build it out:** BERT-style encoders fit classification/extraction; GPT-style causal LMs fit completion/chat; T5-style encoder–decoders fit translation and structured source-to-target tasks. This is an inductive and interface fit, not an absolute capability boundary ([BERT](https://arxiv.org/abs/1810.04805), [T5](https://www.jmlr.org/papers/v21/20-074.html)).
 
-## Q13. Compare an encoder, decoder, and decoder-only model.
+**Layman's model:** Read the whole paper and label it; write one line at a time; or read one document fully and write another while consulting it.
 
-**Technical answer:** An encoder uses bidirectional self-attention to contextualize a complete input. An autoregressive decoder uses causal self-attention and, in encoder–decoder models, cross-attention over encoder outputs. A decoder-only language model stacks causal blocks and predicts the next token from a single stream. The architecture choice follows the task: understanding, conditional sequence generation, or open-ended continuation.
+**Desi recall:** Swiggy-review sentiment → encoder; chat continuation → decoder; Hindi-to-English translation → encoder–decoder.
 
-**Layman's answer:** An encoder may read the entire exam passage; a decoder writes answers left to right; encoder–decoder translation lets the writer repeatedly consult the fully read passage.
+**Trap / likely follow-up:** A decoder-only model can translate by placing source and target in one causal stream.
 
-**Desi example:** For Hindi-to-English translation, the encoder reads the Hindi sentence; the decoder writes English while consulting it. A chat LLM commonly treats prompt and response as one causal stream.
+---
 
-**Likely follow-up:** Is BERT decoder-only? No. BERT is an encoder-style bidirectional model; GPT-style models are decoder-only causal models.
+## Q11. Self-attention versus cross-attention: what changes in the tensors?
 
-## Q14. Training versus generation: why is one parallel and the other sequential?
+**Short answer — say this:** Self-attention projects Q/K/V from one sequence. Cross-attention uses decoder states for Q and encoder outputs for K/V.
 
-**Technical answer:** Training knows the full target sequence, so shifted inputs/targets and a causal mask allow all positions to compute losses simultaneously through teacher forcing. Generation does not know the next token until it is selected, so positions must be created sequentially. Computation inside one decode step remains parallel across heads and matrix dimensions.
+**Build it out:** With decoder length `Td` and encoder length `Te`, cross-attention Q is `[B,H,Td,Dh]`, K/V are `[B,H,Te,Dh]`, scores are `[B,H,Td,Te]`, and output returns to the decoder length. Encoder K/V can often be reused across decoder steps.
 
-**Layman's answer:** A teacher can grade all known answer positions together; a storyteller must choose the next line before writing the following one.
+**Layman's model:** Self-attention consults your current notebook; cross-attention writes while consulting a separate reference book.
 
-**Desi example:** Recorded cricket commentary can be analyzed across the whole match at once. Live commentary must wait for the next ball.
+**Trap / likely follow-up:** A standard GPT-style decoder-only block normally has no encoder cross-attention.
 
-**Likely follow-up:** What is exposure bias? Training conditions on true previous tokens; generation conditions on its own sampled history, so mistakes can alter later inputs.
+---
 
-## Q15. What is a KV cache, and why is it valid?
+## Q12. Explain causal masks, padding masks, and loss masks without mixing them up.
 
-**Technical answer:** In causal decoding, future tokens cannot alter earlier hidden states at a given layer. Therefore previous K/V tensors can be stored and reused. Each step computes the new token's Q/K/V, attends its Q over cached plus new K/V, and appends the new K/V. Approximate elements are `2×L×B×T×Hkv×Dh`. This trades memory for lower recomputation.
+**Short answer — say this:** A causal mask blocks future keys in attention. A key-padding mask blocks artificial PAD keys in attention. A loss mask or `ignore_index` removes selected target positions from grading.
 
-**Layman's answer:** The waiter keeps the family's existing order slip and only adds the new item.
+**Build it out:** The first two modify attention logits before softmax and may be combined. The third acts on per-token loss and does not change read permissions. Padding side also affects position IDs and selection of the last real token.
 
-**Desi example:** When one cousin orders lassi, the waiter does not ask all 20 relatives to repeat every dosa and chai order.
+**Layman's model:** Hide tomorrow's answer key, ignore empty bus seats during discussion, and do not grade blank rows.
 
-**Likely follow-up:** Why not cache Q? Past queries are not needed to compute the new token's output; the new query reads past keys and values.
+**Desi recall:** Future answer sheet, empty bus seat, examiner's red pen—three different permissions.
 
-## Q16. Why is the first token slower than later tokens?
+**Trap / likely follow-up:** Masking PAD keys does not automatically zero outputs for padded query rows.
 
-**Technical answer:** Prefill processes the whole prompt and builds per-layer K/V caches, heavily influencing time to first token. Decode reuses that cache and adds one token at a time, influencing inter-token latency or tokens per second. Long prompts can make prefill expensive; long active sequences make cache reads expensive.
+---
 
-**Layman's answer:** Writing the full table order takes time; adding one extra chai is quick.
+## Q13. Why is causal language-model training parallel while generation is sequential?
 
-**Desi example:** The first railway chart requires processing the whole passenger list. Updating it with one confirmed berth is a smaller operation.
+**Short answer — say this:** During training the entire correct sequence is known, so a triangular mask enforces causality while matrix operations compute all positions together. During generation, token `t+1` cannot be formed until token `t` has been selected and appended.
 
-**Likely follow-up:** Does the KV cache make each decode step constant-time? No. The new query still attends over the growing history.
+**Build it out:** Parallelism remains inside each generation step across batch, heads, and matrix dimensions. The dependency across unknown output positions is sequential. Teacher forcing uses true previous targets; generation uses the model's own prior choices.
 
-## Q17. What are the time and memory costs of attention?
+**Layman's model:** Analyze a recorded cricket match in parallel; commentate a live match ball by ball.
 
-**Technical answer:** Full attention forms conceptual pairwise scores, giving roughly `O(T²D)` arithmetic and `[B,H,T,T]` score structure. Fused kernels reduce memory traffic by avoiding full score materialization. Cached decode processes one new query against `T` cached positions, but repeated generation stays sequential. Practical bottlenecks include cache bandwidth, batching, precision, and kernel layout ([PyTorch SDPA](https://docs.pytorch.org/docs/stable/generated/torch.nn.functional.scaled_dot_product_attention.html)).
+**Trap / likely follow-up:** Causality does not imply a Python loop over training positions.
 
-**Layman's answer:** A full wedding seating plan compares many guests with many seats. Adding one late guest is smaller, but you still scan the available chart.
+---
 
-**Desi example:** Comparing every student with every project in a college placement drive grows quadratically with batch size.
+## Q14. Why are old K/V tensors valid in a KV cache?
 
-**Likely follow-up:** How do GQA and sliding windows help? GQA reduces K/V heads and cache size; sliding windows limit how far each query reads, trading global context for bounded cost.
+**Short answer — say this:** In a causal model, appending future tokens cannot change an earlier position's hidden state at any layer. With fixed weights, positions, masks, and evaluation behavior, that earlier layer's K/V projections therefore remain unchanged.
 
-## Q18. How would you debug a from-scratch attention implementation?
+**Build it out:** `k_i^(ℓ)=h_i^(ℓ−1)W_K^(ℓ)` and `v_i^(ℓ)=h_i^(ℓ−1)W_V^(ℓ)`. Since `h_i` can depend only on positions `≤i`, a new position `t>i` is outside its dependency set. Cache validity is layer-specific and contextual.
 
-**Technical answer:** Start with tiny deterministic tensors. Assert Q/K/V and score shapes, verify mask orientation, ensure unmasked rows sum to one, check future weights are zero, and compare against a trusted attention implementation. Disable dropout, use float32, inspect transposes/contiguity, and compare cached token-by-token logits with full-prefix logits. Finally overfit a tiny sequence.
+**Layman's model:** The already-written order slip stays valid because a later item cannot rewrite what the waiter heard earlier under the established order rules.
 
-**Layman's answer:** Test one pressure-cooker whistle before catering a wedding.
+**Desi recall:** Add lassi to the dhaba slip; do not retake every cousin's dosa order.
 
-**Desi example:** Verify four passengers and four berths on a hand-written chart before running the reservation system for all Indian Railways.
+**Trap / likely follow-up:** “Because the token ID is unchanged” is wrong. The cached K/V came from contextual hidden states, not the raw ID alone.
 
-**Likely follow-up:** What common symptom indicates a mask-direction bug? Suspiciously low training loss with poor generation, because training leaked future tokens.
+---
 
-## Q19. Self-attention versus cross-attention: what changes?
+## Q15. What is computed and stored during one cached decode step?
 
-**Technical answer:** In self-attention, Q, K, and V are projected from the same sequence. In cross-attention, Q comes from decoder states while K and V come from encoder outputs, letting each output position retrieve information from the encoded input. Cross-attention score shape is `[B,H,T_decoder,T_encoder]`, so the two sequence axes may differ.
+**Short answer — say this:** At each layer, compute fresh Q/K/V for the new position, attend its Q over cached-plus-new K/V, produce the new hidden state, and append the new K/V to that layer's cache.
 
-**Layman's answer:** Self-attention means thinking using your own notes. Cross-attention means writing while consulting a separate reference book.
+**Build it out:** Past Q is unnecessary because past outputs are not recomputed. A common cache tensor per layer is `[B,Hkv,Tcache,Dh]` for K and the same for V. The new token's hidden state changes as it moves through layers, so every layer produces its own new projections.
 
-**Desi example:** A translator writing English queries a fully read Hindi passage: the current English state supplies Q, while Hindi representations supply K and V.
+**Layman's model:** Each floor has its own filing cabinet. The new form receives a fresh label and contents at every floor before that floor stores its copy.
 
-**Likely follow-up:** Does a GPT-style decoder-only model contain encoder cross-attention? Normally no; it uses causal self-attention over one combined token stream.
+**Trap / likely follow-up:** There is not one global K/V cache shared across all layers.
 
-## Q20. When would you choose encoder-only, decoder-only, or encoder–decoder?
+---
 
-**Technical answer:** Choose encoder-only when every input position may use both left and right context and the output is a label or representation. Choose decoder-only for autoregressive continuation and flexible text generation. Choose encoder–decoder when a complete source sequence conditions a separately generated target, especially structured transformations such as translation. BERT, GPT-style LMs, and T5 are canonical examples ([BERT](https://arxiv.org/abs/1810.04805), [T5](https://arxiv.org/abs/1910.10683)).
+## Q16. Derive KV-cache memory and do a worked estimate.
 
-**Layman's answer:** Encoder: read the whole question. Decoder: write one word at a time. Encoder–decoder: read one document completely, then write another while referring back.
+**Short answer — say this:** Cache bytes are approximately `2·L·B·T·Hkv·Dh·bytes_per_element`; the leading two is K and V.
 
-**Desi example:** Sentiment classification of a Swiggy review suits an encoder. Chat completion suits a decoder. Hindi-to-English translation naturally suits encoder–decoder.
+**Build it out:** For `L=24`, `B=4`, `T=2048`, `Hkv=16`, `Dh=64`, and two-byte values, memory is `805,306,368` bytes or `768 MiB`. This excludes weights, workspace, and allocator overhead.
 
-**Likely follow-up:** Can decoder-only models perform translation? Yes, by placing source and target in one causal prompt; architecture fit is not an absolute capability boundary.
+**Layman's model:** Count two ledgers per layer, entries per active table, lines per context, fields per head, and bytes per field.
 
-## Q21. Explain padding masks, causal masks, and loss masks.
+**Trap / likely follow-up:** Do not multiply by both `D` and the number of heads when `D=H·Dh`; that double-counts.
 
-**Technical answer:** Padding masks prevent queries from reading artificial PAD keys. Causal masks prevent position `t` from reading future keys. Loss masks or `ignore_index` prevent selected target positions—padding or sometimes prompt tokens—from contributing to the objective. They act at different stages and may be combined. Padding side must agree with position IDs and generation logic ([padding and truncation](https://huggingface.co/docs/transformers/en/pad_truncation)).
+---
 
-**Layman's answer:** One rule blocks empty chairs from conversation, one hides future answers, and one tells the examiner which rows not to grade.
+## Q17. Explain prefill, decode, TTFT, TPOT, and throughput.
 
-**Desi example:** In a half-full bus row, PAD marks empty seats. A student cannot read tomorrow's answer key because of the causal mask. Blank answer-sheet rows receive no marks because of the loss mask.
+**Short answer — say this:** Prefill processes the prompt and builds the cache; decode extends it one output token at a time. TTFT measures request-to-first-token delay, TPOT/ITL measures later-token delay, and throughput measures total work served per time.
 
-**Likely follow-up:** What happens if padding is not masked? Real tokens can mix meaningless PAD content, and loss on PAD positions can dominate training.
+**Build it out:** Prompt length strongly affects prefill, but TTFT can also include queueing, transfer, scheduling, and first selection. Decode reads a growing cache and is sensitive to memory bandwidth and active batching. Throughput can improve while an individual request's latency worsens ([TensorRT-LLM metrics](https://nvidia.github.io/TensorRT-LLM/commands/trtllm-serve/run-benchmark-with-trtllm-serve.html)).
 
-## Q22. Estimate Transformer parameters on a whiteboard.
+**Layman's model:** First record the entire table's order; then add dishes one by one. Restaurant throughput and one family's waiting time are different metrics.
 
-**Technical answer:** Ignoring biases, standard MHA is about `4D²`: Q, K, V, and output projections. A plain FFN is `2D×Dff`; SwiGLU is roughly `3D×Dff` before width adjustment. Embeddings use `V×D`, and an untied LM head adds `D×V`. Multiply per-block counts by layer count and add embeddings/norms. State assumptions because GQA, biases, tied weights, and gated FFNs change the result.
+**Trap / likely follow-up:** TTFT is not “only prompt matrix multiplication,” and TPS is not a model-only constant.
 
-**Layman's answer:** Price the kitchen counters, storage shelves, and every repeated floor separately before quoting the building cost.
+---
 
-**Desi example:** For `D=768`, attention is about `2.36M` parameters and a `Dff=3072` plain FFN about `4.72M`; the FFN is the larger per-block budget.
+## Q18. Does a KV cache make decoding constant-time?
 
-**Likely follow-up:** Does parameter count determine runtime? No. Sequence length, memory traffic, batch, kernels, precision, and hardware utilization matter.
+**Short answer — say this:** No. It avoids recomputing old prefix representations, but each new query still attends over a cache whose sequence axis grows with context.
 
-## Q23. Compare greedy, temperature, top-k, top-p, and beam search.
+**Build it out:** For dense attention, one new query's attention work is linear in current prefix length. The new token still needs per-layer projections, attention, FFN, residuals, and normalization. Across many generated tokens, growing-prefix work accumulates.
 
-**Technical answer:** Greedy selects argmax. Temperature rescales logits before softmax; lower values sharpen and higher values flatten. Top-k keeps the best `k` tokens. Top-p keeps the smallest sorted set reaching cumulative probability `p`. Beam search keeps several high-scoring sequences and is common for constrained sequence tasks, but costs more memory/compute and can be bland for open-ended text. These methods control selection, not factual correctness ([generation strategies](https://huggingface.co/docs/transformers/en/generation_strategies)).
+**Layman's model:** Keeping the railway chart avoids rewriting it, but adding a passenger may still require scanning the existing chart.
 
-**Layman's answer:** Greedy orders the favourite dish. Temperature changes adventurousness. Top-k allows only `k` dishes. Top-p keeps enough popular dishes to cover most demand. Beam search carries several possible full orders before choosing.
+**Trap / likely follow-up:** Lower recomputation is not the same as `O(1)` decode attention.
 
-**Desi example:** At a dhaba, low temperature repeatedly picks dal-chawal; higher temperature may try baingan bharta. Neither checks whether the ingredients are fresh.
+---
 
-**Likely follow-up:** What is temperature zero? Implement greedy argmax; do not literally divide logits by zero.
+## Q19. How would you test a KV-cache implementation?
 
-## Q24. What is FlashAttention, and does it make attention linear?
+**Short answer — say this:** In evaluation mode, compare each incremental cached step's logits with the same position's full-prefix logits and assert close agreement.
 
-**Technical answer:** FlashAttention is an IO-aware exact algorithm that tiles Q/K/V blocks so the large attention matrix need not be repeatedly materialized in high-bandwidth memory. It reduces memory reads/writes and usually activation-memory pressure while preserving the dense-attention result up to numerical differences. It does not change dense attention's quadratic arithmetic in sequence length ([FlashAttention](https://arxiv.org/abs/2205.14135)).
+**Build it out:** Use a tiny deterministic batch and fixed precision. Check cache lengths, per-layer shapes, append axis, head order, causal-mask size, and position offsets. Reuse no stale cache across changed prefixes. Compare several steps, because an off-by-one bug may pass the first step.
 
-**Layman's answer:** It cooks the same biryani recipe but organizes ingredients between cupboard and stove more efficiently; it does not remove the number of servings.
+**Layman's model:** Recalculate a four-entry bill from scratch and compare it line by line with the running-total method.
 
-**Desi example:** A chai stall keeps the next batch's cups and masala beside the stove instead of walking to the storeroom for every cup.
+**Desi recall:** Match the dhaba's final handwritten bill against every saved order-slip update.
 
-**Likely follow-up:** Why can fewer FLOPs still be slower than FlashAttention? GPU runtime can be limited by memory traffic rather than arithmetic count.
+**Trap / likely follow-up:** A generated string match is too weak; different logits can accidentally choose the same greedy token.
 
-## Q25. Compare MHA, MQA, and GQA.
+---
 
-**Technical answer:** MHA gives every query head its own K/V heads. MQA shares one K/V head across all query heads, greatly shrinking KV cache. GQA uses an intermediate number of K/V heads, with groups of query heads sharing each pair, balancing capacity and cache size ([GQA](https://arxiv.org/abs/2305.13245)). Usually `Hq` must be divisible by `Hkv`.
+## Q20. Compare greedy, temperature, top-k, and top-p sampling.
 
-**Layman's answer:** MHA gives everyone a private notebook, MQA gives the whole class one notebook, and GQA gives one notebook per study group.
+**Short answer — say this:** Greedy takes argmax. Temperature rescales logits by `1/τ`. Top-k retains a fixed number of highest candidates. Top-p retains the smallest sorted set whose probability mass reaches `p`; sampling then renormalizes the retained set.
 
-**Desi example:** A joint family can keep one ration ledger per person, one for the whole building, or one per floor. Per-floor ledgers are GQA.
+**Build it out:** Lower temperature sharpens and higher temperature flattens without changing finite-logit ranking. Top-k has fixed candidate count; top-p adapts to distribution shape. These controls change diversity, not knowledge or factuality ([Hugging Face generation strategies](https://huggingface.co/docs/transformers/generation_strategies)).
 
-**Likely follow-up:** Does repeating K/V in code preserve memory savings? Only if broadcasting or a native kernel avoids physically materializing all repeated heads.
+**Layman's model:** Always order the favourite; change adventurousness; keep only `k` dishes; or keep enough popular dishes to cover most demand.
 
-## Q26. What do PagedAttention and continuous batching solve?
+**Trap / likely follow-up:** Implement temperature zero as greedy; never divide logits by zero.
 
-**Technical answer:** Variable-length requests create KV-cache allocation and fragmentation problems. PagedAttention stores cache in fixed-size non-contiguous blocks addressed through a block table, improving memory utilization. Continuous batching allows finished sequences to leave and new requests to join between decode iterations, increasing utilization under online traffic. They change serving and memory management, not learned model weights ([PagedAttention](https://arxiv.org/abs/2309.06180)).
+---
 
-**Layman's answer:** Store order slips in reusable cupboard compartments and seat a new table whenever another finishes instead of closing the restaurant until every table leaves.
+## Q21. When would you use beam search instead of sampling?
 
-**Desi example:** A railway platform admits the next train when one track clears; it does not wait for every train in the station to complete its full route.
+**Short answer — say this:** Beam search keeps several high-scoring partial sequences and fits tasks where sequence likelihood and structured conditional output matter. Sampling fits open-ended diversity.
 
-**Likely follow-up:** What metric can worsen while throughput improves? Per-request latency, especially under aggressive batching or queueing.
+**Build it out:** Beam search costs memory/compute proportional to beam count and needs careful length/stopping normalization. It can produce conservative or repetitive text in open-ended chat. Sampling is stochastic and needs seed/configuration capture for reproducibility.
 
-## Q27. Compare full fine-tuning, LoRA, and QLoRA.
+**Layman's model:** Beam search carries several complete route plans before choosing; sampling deliberately rolls among allowed next turns.
 
-**Technical answer:** Full fine-tuning updates all model parameters and optimizer state. LoRA freezes the base and learns low-rank updates such as `ΔW=BA` in selected modules, greatly reducing trainable state ([LoRA](https://arxiv.org/abs/2106.09685)). QLoRA keeps a frozen quantized base and backpropagates into LoRA adapters, reducing base-weight memory further ([QLoRA](https://arxiv.org/abs/2305.14314)). Adapter rank, target modules, data, and serving support remain design choices.
+**Trap / likely follow-up:** Beam search does not guarantee the globally best sequence unless exhaustive conditions are met.
 
-**Layman's answer:** Full fine-tuning remakes the complete kurta. LoRA stitches a tailored panel onto it. QLoRA keeps the original kurta tightly folded while tailoring the panel.
+---
 
-**Desi example:** For a small legal-Hindi assistant, LoRA can adapt terminology without storing a separate fully updated copy of every base weight.
+## Q22. Estimate vanilla Transformer parameters on a whiteboard.
 
-**Likely follow-up:** Can LoRA always match full fine-tuning? No. It constrains updates to selected low-rank subspaces; task, rank, target modules, and data decide the gap.
+**Short answer — say this:** Standard MHA is about `4D²`; a two-matrix FFN is about `2D·Dff`; embeddings are `V·D`; an untied LM head adds another `D·V`.
 
-## Q28. What does quantization trade away?
+**Build it out:** Multiply the per-block sum by layer count, then add embedding/head and small normalization/bias terms. With `D=768,Dff=3072`, attention is `2.36M`, FFN `4.72M`, one block `7.08M`. State whether weights are tied and whether K/V heads or gated FFNs differ.
 
-**Technical answer:** Quantization represents weights, activations, or KV cache with fewer bits, reducing memory and sometimes increasing throughput when kernels support the format. Error can reduce quality, and dequantization or unsupported kernels can hurt latency. Weight-only, activation, and cache quantization target different bottlenecks. A valid evaluation reports precision, scheme/granularity, calibration, hardware, memory, latency, and task metrics.
+**Layman's model:** Price one repeated floor, multiply by floor count, then add the shared lobby and storage.
 
-**Layman's answer:** Compressing a photo saves storage, but aggressive compression may blur small text and can take work to decode.
+**Trap / likely follow-up:** Parameter count does not determine runtime; sequence length, batch, precision, kernels, and memory traffic matter.
 
-**Desi example:** A compressed railway timetable fits on a small card, but if station abbreviations become ambiguous, memory savings have damaged the actual job.
+---
 
-**Likely follow-up:** Why might KV-cache quantization help only at long context? At short context, cache memory may not be the bottleneck and quantize/dequantize overhead can dominate ([cache strategies](https://huggingface.co/docs/transformers/kv_cache)).
+## Q23. Explain Transformer compute and memory without saying only “attention is quadratic.”
+
+**Short answer — say this:** Projections are about `O(BTD²)`, full attention pair work is `O(BT²D)`, and the vanilla FFN is `O(BTDDff)`. Memory also includes weights, activations, training state, temporaries, and inference KV cache.
+
+**Build it out:** The conceptual score tensor is `[B,H,T,T]`. Exact fused kernels can reduce materialization and memory traffic without removing dense pairwise arithmetic. Training activations/optimizer state and inference cache scale differently, so name the workload before naming the bottleneck.
+
+**Layman's model:** Venue capacity, guest-to-seat comparisons, food preparation, and transport storage are separate wedding costs.
+
+**Desi recall:** “Shaadi expensive hai” is not a diagnosis; identify whether venue, catering, transport, or guest list is dominant.
+
+**Trap / likely follow-up:** Quadratic attention does not imply total runtime is always attention-dominated; short sequences may be projection/FFN heavy.
+
+---
+
+## Q24. A model trains well but generation is nonsense. How do you debug it?
+
+**Short answer — say this:** First test for future leakage, shifted-target errors, train/eval mismatch, wrong final-token selection, position/cache offsets, and tokenizer/checkpoint mismatch.
+
+**Build it out:** Use a tiny deterministic sequence. Verify causal and padding mask semantics, logits `[B,T,V]`, target shift, PAD loss masking, EOS/stopping, and greedy output without cache. Then compare cached versus full-prefix logits. Overfit one tiny batch only in Week 07's training workflow; if loss collapses suspiciously fast, assume leakage until disproved.
+
+**Layman's model:** If practice answers look perfect but the live exam fails, check whether the answer key was visible during practice and whether the final answer sheet uses the same numbering system.
+
+**Trap / likely follow-up:** Lower temperature cannot repair a broken causal mask, tokenizer mismatch, or stale cache.
 
 ---
 
 ## Rapid-recall table
 
-| Cue | One-line answer | Desi hook |
+| Cue | One-line answer | Production check |
 |---|---|---|
-| Tokenizer | Chooses discrete units and token budget | Kitchen item vocabulary |
-| Embedding | ID lookup into a learned vector | Booking ID → passenger record |
-| Position | Adds order/distance information | Coach and berth number |
-| Q/K/V | Search, match, returned content | UPI support desk |
-| Scaling | Controls dot-product variance | Normalize match scores |
-| Causal mask | Blocks future keys before softmax | No future reservation rows |
-| Multi-head | Multiple learned matching spaces | Cricket scouting panel |
-| FFN | Nonlinear per-token computation | Family thinks after meeting |
-| KV cache | Store past K/V per layer | Waiter's order slip |
-| Prefill/decode | Build cache / extend it | Full order / one added chai |
-| Model family | Match attention direction to task | Read, write, or read-then-write |
-| Padding masks | Ignore fake rectangular-batch positions | Empty bus seats |
-| FlashAttention | Same math with less memory traffic | Ingredients kept near stove |
-| GQA | Share K/V within query groups | One notebook per study group |
-| PagedAttention | Block-managed KV allocation | Reusable cupboard compartments |
-| LoRA/QLoRA | Small trainable low-rank adapters | Tailored kurta panel |
+| residual | `x+F(x)`, same `[B,T,D]` contract | output/down-projection shape |
+| LayerNorm | normalize features within each token | final axis and `eps` |
+| pre/post-norm | norm before/after residual sublayer | state exact equation |
+| FFN | nonlinear `D→Dff→D` per position | same weights across tokens |
+| LM head | `[B,T,D]→[B,T,V]` logits | do not softmax before CE |
+| family | bidirectional / causal / source-conditioned | match information flow to task |
+| masks | future reads / PAD reads / loss grading | do not reuse one name for all |
+| teacher forcing | known targets, causal parallel forward | no future access |
+| KV cache | per-layer past K/V reuse | full-prefix logit parity |
+| cache bytes | `2LBTHkvDh·bytes` | no head-width double count |
+| prefill/decode | build cache / extend one token | report TTFT and TPOT |
+| decoding | logits manipulation and selection | record full generation config |
+| memory | weights ≠ activations ≠ cache | measure the owning workload |
 
-## Whiteboard drills
+## Whiteboard and coding drills
 
-1. Trace `[B,T,D]` through 8 heads and back; choose numbers and calculate `Dh`.
-2. Draw a `T=4` causal mask and explain why masking happens before softmax.
-3. Compute KV-cache bytes from layers, batch, context, KV heads, head width, and dtype.
-4. Explain `bank` in financial and river contexts using Q/K/V.
-5. Design a cached-versus-full decoding equivalence test.
-6. Compare character, word, and subword tokenization for Romanized Hindi.
+1. Draw pre-norm and post-norm equations without looking.
+2. Trace `[2,16,768]` through an FFN with `Dff=3072` and back.
+3. Draw cross-attention shapes for `Td=6`, `Te=20`, `H=8`, `Dh=64`.
+4. Construct causal, key-padding, and loss masks for two unequal sequences.
+5. Compute cache MiB for a stated `L,B,T,Hkv,Dh,dtype`.
+6. Design a cached-versus-full logit parity test that catches position off-by-one errors.
+7. Estimate parameters for a 12-layer vanilla model with tied and untied LM heads.
+8. Given a latency regression, separate TTFT, TPOT, queue time, and throughput evidence.
+9. Explain why the same greedy output does not prove cache correctness.
+10. Diagnose “training loss is almost zero immediately, generation is terrible.”
 
 ## Final interview rule
 
-Do not stop at “Transformers use attention.” Explain **what problem each component solves, how the tensors move, what the cost is, and how you would test correctness**.
+Do not answer “Transformers use attention.” Answer:
+
+> **What moves across tokens, what computes within a token, what shape must survive, what information is forbidden, what is reused during decode, what it costs, and how you would prove correctness.**
+
+[Previous: Self-attention interview guide](../04-self-attention-from-scratch/self-attention-from-scratch-interview-qna.md) · [Module guide](README.md) · [Notes](transformers-end-to-end-notes.md) · [Visual resources](VISUAL_RESOURCES.md) · [Next: Modern upgrades](../06-modern-transformer-upgrades/README.md)

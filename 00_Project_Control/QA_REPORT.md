@@ -28,7 +28,7 @@ No original teaching artifact was modified during this audit.
 | Notebook correctness | Neural notebook had math/backprop logic defects | Critical historical finding | Resolved in Week 02 |
 | Notebook reproducibility | No Phase 1 environment manifest or acceptable clean-run evidence | High historical finding | Existing shared environment verified; Weeks 01–04 now have clean-run evidence |
 | Visual integrity | Six Phase 1 PNGs lacked provenance and quality was mixed | High historical finding | Bundle retired in Week 02; each completed unit now has a verified manifest |
-| Content canonicality | Canonical candidates identified; legacy duplicates remain | Medium–high | Orientation and Weeks 01–04 complete; later reconciliation remains sequential |
+| Content canonicality | Canonical candidates identified; legacy duplicates remain | Medium–high | Orientation and Weeks 01–05 complete; later reconciliation remains sequential |
 | Syllabus completeness | Strong early foundations; most later modules/projects absent | High | Pending phased authoring |
 | House style | Strong examples exist but application is inconsistent | Medium | Style contract now defined |
 
@@ -260,6 +260,44 @@ The outer shell emitted the same Windows ZMQ transport warnings seen in prior no
 - Assets: seven accessible SVGs; XML, dimensions, native renders, and visual inspection pass.
 - Repository: zero broken local links; source register and visual manifest complete; no external image reused.
 
+## Week 05 completion QA — Transformers End to End
+
+### Result
+
+Pass. Week 05 now has a canonical 4,146-word notes file, a 24-question interview guide, a visual manifest, and eight original accessible SVGs. It assembles the vanilla Transformer from the Week 04 attention output through residual/norm/FFN blocks, logits, decoding, and correct layer-wise KV-cache reasoning, then stops before Week 06 modernization and Week 07 training.
+
+### Content and scope evidence
+
+- Notes cover the complete `[B,T,D]` residual contract; LayerNorm equations/axes; original post-norm versus pre-norm; position-wise `D→Dff→D` FFNs; dropout mode; final norm/LM head/logits; optional weight tying; vanilla parameter estimates; encoder-only, decoder-only, and encoder–decoder information flow; self/cross-attention shapes; causal, key-padding, and loss masks; teacher forcing versus generation; per-layer cache validity/layout/memory; prefill/decode metrics; decoding controls; systems accounting; and a full-system debug ladder.
+- Week 03–04 mechanics are summarized as a 90-second prerequisite contract rather than rederived. Fine-tuning, LoRA/QLoRA, quantization, optimized serving, RMSNorm, RoPE, MQA/GQA, SwiGLU, and the training loop are absent or explicitly handoff-only.
+- The cache explanation derives invariance from earlier causal layer states, not unchanged token identity. Formula is `2·L·B·T·Hkv·Dh·bytes`; worked values produce exactly `805,306,368` bytes or `768 MiB`.
+- Vanilla parameter examples were independently recalculated: attention `2,359,296`, FFN `4,718,592`, 12 blocks `84,934,656`, and tied embedding/model rough total `123,334,656` under the stated assumptions.
+- The interview guide contains 24 nonduplicate system-integration questions. All 24 include short, build, layman's, and trap/follow-up layers; eight selective desi hooks reinforce residual, FFN, family, masks, cache, parity, and accounting concepts.
+- Primary/official sources for the Transformer, LayerNorm/pre-LN, BERT, GPT-style generative pretraining, T5, weight tying, PyTorch contracts, Hugging Face cache/generation behavior, and TensorRT-LLM latency metrics were reached and registered in `SOURCES.md`.
+
+### Visual, link, and structure evidence
+
+- Eight original SVGs use `1200×700`, a matching view box, `<title>`, `<desc>`, `role="img"`, and ARIA linkage; all parse as XML.
+- All eight were rendered at native size with installed headless Chrome and visually inspected. Text clipping, one label collision, and one loop-path collision found in initial renders were corrected and re-rendered.
+- Learner-facing Markdown counts: README 311 words, notes 4,146, interview guide 3,580, visual manifest 535; every file has exactly one H1.
+- All 24 answer-schema counts match; all Week 05 local Markdown/image links resolve; `git diff --check` reports no content whitespace error.
+- No separate notebook was created: Weeks 04, 06, and 07 already own the hands-on progression, and the deliberate decision is recorded in the README and coverage matrix.
+
+### Donor reconciliation
+
+- `Transformers_Self_Attention_Part2.md` supplied the remaining intuition around autoregressive generation, prefix recomputation, K/V reuse, TTFT/TPOT, cache growth, and revision prompts.
+- Canonical Week 05 retains that value while correcting word/token conflation, the “same token therefore same K/V” rationale, double-counted cache dimensions, unsupported proprietary model dimensions/context limits, absolute latency claims, and the claim that cache makes decode constant-time.
+- The donor was retired only after this reconciliation and remains recoverable from Git history and safety tag `pre-curriculum-reorg-20260721`.
+
+### Completion checks
+
+- Notes/guide/manifest/README: one H1 each; 24/24 complete answer structures; eight selective desi hooks.
+- Assets: eight accessible original SVGs; XML, dimensions, native renders, and visual inspection pass.
+- Arithmetic: parameter and cache examples independently match.
+- Sources: primary/official claim authorities reached; optional visual explainers are linked but not copied.
+- Scope: Week 06 terms are handoff-only; zero Week 07 training-loop implementation.
+- Repository: zero broken Week 05 local links; donor retired after reconciliation; no environment/package created.
+
 ## Critical and high-priority notebook findings
 
 ### `from_text_to_attention.ipynb` — critical
@@ -293,11 +331,11 @@ Disposition: **resolved in the Week 02 rebuild.** Equations, update order, capac
 | Notebook | Strengths | Required work |
 |---|---|---|
 | Tensor/PyTorch foundations | Strong static fundamentals; no network dependency | Add reshape/view, dtype/device, detach/inference, assertions, cell IDs, meaningful outputs, and clean-run evidence. |
-| Self-attention from scratch | Rebuilt canonical notes/Q&A/lab with full attention-sublayer boundary | Complete: batching, masks, failure cases, exact framework parity, corrected claims, outputs, cell IDs, visual QA, and clean execution all pass; residual/norm remains correctly deferred to Week 05. |
+| Self-attention from scratch | Rebuilt canonical notes/Q&A/lab with full attention-sublayer boundary | Complete: batching, masks, failure cases, exact framework parity, corrected claims, outputs, cell IDs, and visual QA pass; residual/norm handoff lands in completed Week 05. |
 | Modern Transformer upgrades | Strongest component lab; static syntax clean | Add MHA/MQA/GQA comparison, real KV cache, MLA/DSA after clarification, optimized SDPA, pre/post norm, device-safe code, memory-aware repeat behavior, and execution proof. |
 | Small modern LLM training | Useful end-to-end educational model | Add fast/standard/long opt-in profiles; pin/checksum data; avoid uncontrolled cwd writes; preserve train/eval RNG/mode; make generation device-safe; validate input/top-k; use sensible weight decay groups, schedule/warmup, resume, optional AMP, and KV cache. |
 
-Historical notebook-format observation: five of six Phase 1 notebooks lacked cell IDs and saved runs. Weeks 01–04 now have completion-grade IDs, outputs, and clean-execution evidence; Weeks 06–07 still require their own passes, and Week 05's current notebook/prose bundle remains QA pending.
+Historical notebook-format observation: five of six Phase 1 notebooks lacked cell IDs and saved runs. Weeks 01–04 now have completion-grade IDs, outputs, and clean-execution evidence; Weeks 06–07 still require their own passes. Week 05 is complete without a new notebook by deliberate adjacent-lab ownership.
 
 ## Prose accuracy and canonicality findings
 
@@ -318,11 +356,9 @@ Disposition: **resolved in the Orientation rebuild.** Ordering, history, taxonom
 
 ### Transformers
 
-- `05-transformers-end-to-end/transformers-end-to-end-*` is the strongest and most complete canonical pair. The misleading `HTML/` folder has been retired; the notes still need char/byte precision, GQA/code alignment, and final source/claim QA.
-- The older root Transformer notes contain several unreliable absolutes about tokenization, positional encoding, attention invariance, masking, head counts, KV caching, throughput, and proprietary GPT-4 details.
-- One illustrative softmax row in the older self-attention note does not sum to one, and a decoder example leaks a future token.
-- The end-to-end interview guide has an analogy that incorrectly frames quadratic attention scaling in terms of batch size; the relevant dimension is sequence length/pairwise token comparisons.
-- The modern-upgrades pair should remain a complementary deep dive, not be flattened into the end-to-end narrative.
+- Week 05's former char/byte precision, duplicate attention depth, cache formula/rationale, batch-versus-sequence analogy, source, remote-visual, and later-topic leakage issues are resolved in the canonical rebuild.
+- The older root Transformer donors were retired only after Weeks 03–05 incorporated corrected unique value; fabricated softmax values, future leakage, unsupported proprietary specifications, and unreliable absolutes were excluded.
+- The modern-upgrades pair remains a separate Week 06 deep dive rather than being flattened into the vanilla end-to-end narrative.
 
 ### Training material
 

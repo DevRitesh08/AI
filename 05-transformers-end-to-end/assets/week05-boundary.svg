@@ -1,0 +1,38 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="700" viewBox="0 0 1200 700" role="img" aria-labelledby="title desc">
+  <title id="title">Week 05 Transformer system boundary</title>
+  <desc id="desc">A dependency flow from Week 04 attention output through Week 05 vanilla Transformer block, model stack, logits, decoding, and KV cache, then two separate handoffs to Week 06 modern upgrades and Week 07 training.</desc>
+  <rect width="1200" height="700" fill="#f8fafc"/>
+  <text x="60" y="68" font-family="Segoe UI,Arial" font-size="34" font-weight="700" fill="#172554">Week 05 assembles the system</text>
+  <text x="60" y="105" font-family="Segoe UI,Arial" font-size="19" fill="#475569">Start with a correct attention sublayer; finish with logits and cached token-by-token generation.</text>
+  <rect x="55" y="175" width="245" height="265" rx="24" fill="#e0f2fe" stroke="#0284c7" stroke-width="3"/>
+  <text x="82" y="218" font-family="Segoe UI,Arial" font-size="23" font-weight="700" fill="#075985">Week 04 hands over</text>
+  <text x="82" y="275" font-family="Consolas,monospace" font-size="22" fill="#0f172a">attn(x) [B,T,D]</text>
+  <text x="82" y="325" font-family="Segoe UI,Arial" font-size="18" fill="#334155">Q/K/V · masks</text>
+  <text x="82" y="357" font-family="Segoe UI,Arial" font-size="18" fill="#334155">multi-head · Wₒ</text>
+  <text x="82" y="400" font-family="Segoe UI,Arial" font-size="17" fill="#075985">One sublayer, verified</text>
+  <path d="M310 305 H365" fill="none" stroke="#64748b" stroke-width="5" marker-end="url(#arrow)"/>
+  <rect x="375" y="140" width="450" height="335" rx="28" fill="#fff7ed" stroke="#f97316" stroke-width="4"/>
+  <text x="410" y="186" font-family="Segoe UI,Arial" font-size="26" font-weight="700" fill="#9a3412">Week 05 owns the vanilla system</text>
+  <text x="425" y="240" font-family="Segoe UI,Arial" font-size="20" fill="#431407">1  residual + LayerNorm + dropout</text>
+  <text x="425" y="280" font-family="Segoe UI,Arial" font-size="20" fill="#431407">2  attention + FFN = complete block</text>
+  <text x="425" y="320" font-family="Segoe UI,Arial" font-size="20" fill="#431407">3  stack → final norm → LM head → logits</text>
+  <text x="425" y="360" font-family="Segoe UI,Arial" font-size="20" fill="#431407">4  family choice + mask responsibilities</text>
+  <text x="425" y="400" font-family="Segoe UI,Arial" font-size="20" fill="#431407">5  decode controls + layer-wise KV cache</text>
+  <text x="600" y="446" text-anchor="middle" font-family="Segoe UI,Arial" font-size="15" font-weight="700" fill="#9a3412">Dhaba memory: assemble the kitchen, not one counter.</text>
+  <path d="M835 260 H885" fill="none" stroke="#64748b" stroke-width="5" marker-end="url(#arrow)"/>
+  <path d="M835 380 H885" fill="none" stroke="#64748b" stroke-width="5" marker-end="url(#arrow)"/>
+  <rect x="895" y="160" width="250" height="190" rx="22" fill="#ede9fe" stroke="#7c3aed" stroke-width="3"/>
+  <text x="922" y="205" font-family="Segoe UI,Arial" font-size="23" font-weight="700" fill="#5b21b6">Week 06 modernizes</text>
+  <text x="922" y="250" font-family="Segoe UI,Arial" font-size="18" fill="#334155">RMSNorm · RoPE</text>
+  <text x="922" y="282" font-family="Segoe UI,Arial" font-size="18" fill="#334155">MQA/GQA · SwiGLU</text>
+  <text x="922" y="314" font-family="Segoe UI,Arial" font-size="18" fill="#334155">optimized attention</text>
+  <rect x="895" y="375" width="250" height="190" rx="22" fill="#dcfce7" stroke="#16a34a" stroke-width="3"/>
+  <text x="922" y="420" font-family="Segoe UI,Arial" font-size="23" font-weight="700" fill="#166534">Week 07 trains</text>
+  <text x="922" y="465" font-family="Segoe UI,Arial" font-size="18" fill="#334155">data · loss · optimizer</text>
+  <text x="922" y="497" font-family="Segoe UI,Arial" font-size="18" fill="#334155">evaluation · checkpoint</text>
+  <text x="922" y="529" font-family="Segoe UI,Arial" font-size="18" fill="#334155">runnable first model</text>
+  <rect x="170" y="585" width="860" height="70" rx="18" fill="#fee2e2" stroke="#dc2626" stroke-width="2"/>
+  <text x="600" y="616" text-anchor="middle" font-family="Segoe UI,Arial" font-size="20" font-weight="700" fill="#991b1b">Stop line: no modern-block implementation and no training loop in Week 05.</text>
+  <text x="600" y="642" text-anchor="middle" font-family="Segoe UI,Arial" font-size="16" fill="#7f1d1d">Clear ownership prevents confident but shallow repetition.</text>
+  <defs><marker id="arrow" markerUnits="userSpaceOnUse" markerWidth="12" markerHeight="12" refX="11" refY="6" orient="auto"><path d="M0,0 L0,12 L12,6 z" fill="#64748b"/></marker></defs>
+</svg>

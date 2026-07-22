@@ -2,6 +2,37 @@
 
 This file records repository-changing work performed by the curriculum rebuild. Read-only audit observations belong in `QA_REPORT.md`; future content changes should name exact files and validation performed.
 
+## 2026-07-22 23:33:30 +05:30 — Week 05 Transformers end-to-end completion
+
+### Added
+
+- Added `VISUAL_RESOURCES.md` and eight original accessible SVGs covering the Week boundary, end-to-end language-model flow, vanilla block anatomy, architecture families, mask taxonomy, training versus decoding, layer-wise KV caching, and memory/latency accounting.
+
+### Changed
+
+- Rebuilt `transformers-end-to-end-notes.md` into a 4,146-word vanilla-system guide covering residuals, LayerNorm, pre/post-norm, FFNs, dropout, the block-to-logit path, weight tying, architecture families, masks, generation, exact cache reasoning, decoding controls, accounting, and debugging.
+- Rebuilt `transformers-end-to-end-interview-qna.md` from 28 overlapping questions into 24 Week-05-owned AI-engineering questions. Every question has short, build, layman's, and trap/follow-up layers; eight use selective desi recall hooks.
+- Replaced the remote architecture image and Mermaid-heavy presentation with offline local visuals; popular visual notes remain optional links rather than copied assets.
+- Updated root/module navigation and master, coverage, progress, inventory, sources, QA, and changelog controls to the completed Week 05 checkpoint.
+
+### Donor disposition
+
+- Reconciled the remaining useful generation, autoregressive-loop, cache, TTFT/TPOT, memory, and revision value from `Transformers_Self_Attention_Part2.md`.
+- Corrected its token-ID-based cache explanation, double-counted cache formula, word/token conflation, absolute latency claims, and unsupported proprietary model dimensions.
+- Retired the donor after reconciliation; it remains recoverable from Git history and safety tag `pre-curriculum-reorg-20260721`.
+
+### Validation
+
+- Verified one H1 per learner-facing Markdown file, 24/24 complete interview-answer schemas, eight desi hooks, 4,146 notes words, 3,580 guide words, and zero broken Week 05 local links.
+- Recalculated attention/FFN/tied-model parameter examples and the `805,306,368`-byte (`768 MiB`) cache example.
+- Reached and checked the primary/official sources for the Transformer, LayerNorm/pre-LN, BERT, GPT-style generative pretraining, T5, caching, generation, and TTFT/TPOT definitions.
+- Parsed all eight SVGs as XML, verified `1200×700` dimensions and accessibility metadata, rendered them at native size with installed headless Chrome, visually inspected them, corrected clipping/collisions, and re-rendered.
+- Scope scan confirms modern upgrades appear only as Week 06 handoffs and no Week 07 training loop was implemented. No new environment or package was created.
+
+### Resume point
+
+- Pause after the committed Week 05 checkpoint. On “continue,” begin with the Week 06 re-audit and control-file reread; do not start Week 07.
+
 ## 2026-07-22 22:17:56 +05:30 — Week 04 self-attention completion
 
 ### Added

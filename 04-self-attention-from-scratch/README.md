@@ -51,7 +51,7 @@ The week ends at the multi-head attention output projection. Residual paths, nor
 
 The old lab's useful manual arithmetic has been retained in a batched, mask-aware implementation. Its duplicated preprocessing, unsupported model dimensions, unbatched helpers, probability/explanation overclaims, and incorrect scaling narration were replaced rather than carried forward.
 
-The root donor `Transformers_Self_Attention_Part2.md` remains in place. Its useful Week 04 Q/K/V, scaled-attention, and multi-head value has been incorporated here in corrected form, but its generation and KV-cache material belongs to Week 05, so the donor cannot be retired during this week.
+The root donor `Transformers_Self_Attention_Part2.md` was deliberately retained during the Week 04 pass because its generation and KV-cache material belonged to Week 05. Week 05 has now reconciled that value in corrected form and retired the donor; the original remains recoverable from Git history and the safety tag.
 
 ## Revision checklist
 

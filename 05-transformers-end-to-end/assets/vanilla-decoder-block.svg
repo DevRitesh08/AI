@@ -1,0 +1,55 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="700" viewBox="0 0 1200 700" role="img" aria-labelledby="title desc">
+  <title id="title">Vanilla decoder block anatomy and pre-norm versus post-norm</title>
+  <desc id="desc">A central pre-normalized decoder block shows residual stream, LayerNorm, masked multi-head attention, dropout, feed-forward network and residual additions, with a compact equation comparison to the original post-normalized ordering.</desc>
+  <rect width="1200" height="700" fill="#f8fafc"/>
+  <text x="55" y="65" font-family="Segoe UI,Arial" font-size="34" font-weight="700" fill="#172554">A block alternates communication and private computation</text>
+  <text x="55" y="102" font-family="Segoe UI,Arial" font-size="19" fill="#475569">Every residual addition returns to the same contract: [B,T,D].</text>
+  <rect x="55" y="145" width="720" height="485" rx="28" fill="#ffffff" stroke="#cbd5e1" stroke-width="3"/>
+  <text x="85" y="187" font-family="Segoe UI,Arial" font-size="24" font-weight="700" fill="#5b21b6">Pre-norm decoder block (common modern ordering)</text>
+  <path d="M135 565 V245" fill="none" stroke="#2563eb" stroke-width="10" marker-end="url(#blueArrow)"/>
+  <text x="92" y="595" font-family="Consolas,monospace" font-size="19" fill="#1e40af">x</text>
+  <text x="82" y="225" font-family="Consolas,monospace" font-size="19" fill="#1e40af">out</text>
+  <rect x="220" y="465" width="130" height="62" rx="16" fill="#ede9fe" stroke="#7c3aed" stroke-width="3"/>
+  <text x="285" y="503" text-anchor="middle" font-family="Segoe UI,Arial" font-size="20" font-weight="700" fill="#5b21b6">LayerNorm</text>
+  <path d="M140 520 H210" fill="none" stroke="#64748b" stroke-width="4" marker-end="url(#arrow)"/>
+  <rect x="390" y="440" width="220" height="110" rx="18" fill="#e0f2fe" stroke="#0284c7" stroke-width="3"/>
+  <text x="500" y="480" text-anchor="middle" font-family="Segoe UI,Arial" font-size="20" font-weight="700" fill="#075985">Masked MHA</text>
+  <text x="500" y="515" text-anchor="middle" font-family="Segoe UI,Arial" font-size="17" fill="#334155">mix across token positions</text>
+  <path d="M355 496 H380" fill="none" stroke="#64748b" stroke-width="4" marker-end="url(#arrow)"/>
+  <rect x="640" y="465" width="92" height="62" rx="16" fill="#fef3c7" stroke="#d97706" stroke-width="3"/>
+  <text x="686" y="503" text-anchor="middle" font-family="Segoe UI,Arial" font-size="18" fill="#92400e">dropout</text>
+  <path d="M615 496 H630" fill="none" stroke="#64748b" stroke-width="4" marker-end="url(#arrow)"/>
+  <path d="M686 455 V380 H145" fill="none" stroke="#f97316" stroke-width="5" marker-end="url(#orangeArrow)"/>
+  <circle cx="145" cy="380" r="20" fill="#fff7ed" stroke="#f97316" stroke-width="4"/>
+  <text x="145" y="387" text-anchor="middle" font-family="Segoe UI,Arial" font-size="25" font-weight="700" fill="#9a3412">+</text>
+  <rect x="220" y="335" width="130" height="62" rx="16" fill="#ede9fe" stroke="#7c3aed" stroke-width="3"/>
+  <text x="285" y="373" text-anchor="middle" font-family="Segoe UI,Arial" font-size="20" font-weight="700" fill="#5b21b6">LayerNorm</text>
+  <path d="M165 380 H210" fill="none" stroke="#64748b" stroke-width="4" marker-end="url(#arrow)"/>
+  <rect x="390" y="310" width="220" height="110" rx="18" fill="#dcfce7" stroke="#16a34a" stroke-width="3"/>
+  <text x="500" y="350" text-anchor="middle" font-family="Segoe UI,Arial" font-size="20" font-weight="700" fill="#166534">FFN: D → Dff → D</text>
+  <text x="500" y="385" text-anchor="middle" font-family="Segoe UI,Arial" font-size="17" fill="#334155">compute within each token</text>
+  <path d="M355 366 H380" fill="none" stroke="#64748b" stroke-width="4" marker-end="url(#arrow)"/>
+  <rect x="640" y="335" width="92" height="62" rx="16" fill="#fef3c7" stroke="#d97706" stroke-width="3"/>
+  <text x="686" y="373" text-anchor="middle" font-family="Segoe UI,Arial" font-size="18" fill="#92400e">dropout</text>
+  <path d="M615 366 H630" fill="none" stroke="#64748b" stroke-width="4" marker-end="url(#arrow)"/>
+  <path d="M686 325 V255 H145" fill="none" stroke="#f97316" stroke-width="5" marker-end="url(#orangeArrow)"/>
+  <circle cx="145" cy="255" r="20" fill="#fff7ed" stroke="#f97316" stroke-width="4"/>
+  <text x="145" y="262" text-anchor="middle" font-family="Segoe UI,Arial" font-size="25" font-weight="700" fill="#9a3412">+</text>
+  <rect x="815" y="145" width="330" height="485" rx="28" fill="#fff7ed" stroke="#f97316" stroke-width="3"/>
+  <text x="845" y="190" font-family="Segoe UI,Arial" font-size="24" font-weight="700" fill="#9a3412">Ordering comparison</text>
+  <text x="845" y="245" font-family="Segoe UI,Arial" font-size="20" font-weight="700" fill="#431407">Original post-norm</text>
+  <text x="845" y="282" font-family="Consolas,monospace" font-size="18" fill="#0f172a">u = LN(x + Drop(A(x)))</text>
+  <text x="845" y="317" font-family="Consolas,monospace" font-size="18" fill="#0f172a">y = LN(u + Drop(F(u)))</text>
+  <text x="845" y="372" font-family="Segoe UI,Arial" font-size="20" font-weight="700" fill="#431407">Pre-norm</text>
+  <text x="845" y="409" font-family="Consolas,monospace" font-size="18" fill="#0f172a">u = x + Drop(A(LN(x)))</text>
+  <text x="845" y="444" font-family="Consolas,monospace" font-size="18" fill="#0f172a">y = u + Drop(F(LN(u)))</text>
+  <rect x="845" y="485" width="270" height="105" rx="18" fill="#e0f2fe" stroke="#0284c7" stroke-width="2"/>
+  <text x="980" y="520" text-anchor="middle" font-family="Segoe UI,Arial" font-size="18" font-weight="700" fill="#075985">Highway memory hook</text>
+  <text x="980" y="550" text-anchor="middle" font-family="Segoe UI,Arial" font-size="16" fill="#334155">residual = main highway</text>
+  <text x="980" y="576" text-anchor="middle" font-family="Segoe UI,Arial" font-size="16" fill="#334155">sublayer = service lane</text>
+  <defs>
+    <marker id="arrow" markerUnits="userSpaceOnUse" markerWidth="11" markerHeight="11" refX="10" refY="5.5" orient="auto"><path d="M0,0 L0,11 L11,5.5 z" fill="#64748b"/></marker>
+    <marker id="blueArrow" markerUnits="userSpaceOnUse" markerWidth="11" markerHeight="11" refX="10" refY="5.5" orient="auto"><path d="M0,0 L0,11 L11,5.5 z" fill="#2563eb"/></marker>
+    <marker id="orangeArrow" markerUnits="userSpaceOnUse" markerWidth="11" markerHeight="11" refX="10" refY="5.5" orient="auto"><path d="M0,0 L0,11 L11,5.5 z" fill="#f97316"/></marker>
+  </defs>
+</svg>
