@@ -26,9 +26,9 @@ No original teaching artifact was modified during this audit.
 | External URL reachability | 55 HTTP 200; one rate limit; 20 arXiv TLS-inconclusive | Limited | Recheck per module/source |
 | Notebook syntax | Phase 1 donor had three syntax errors | Critical historical finding | Resolved for Week 03 by canonical rebuild and donor retirement |
 | Notebook correctness | Neural notebook had math/backprop logic defects | Critical historical finding | Resolved in Week 02 |
-| Notebook reproducibility | No Phase 1 environment manifest or acceptable clean-run evidence | High historical finding | Existing shared environment verified; Weeks 01–03 now have clean-run evidence |
+| Notebook reproducibility | No Phase 1 environment manifest or acceptable clean-run evidence | High historical finding | Existing shared environment verified; Weeks 01–04 now have clean-run evidence |
 | Visual integrity | Six Phase 1 PNGs lacked provenance and quality was mixed | High historical finding | Bundle retired in Week 02; each completed unit now has a verified manifest |
-| Content canonicality | Canonical candidates identified; legacy duplicates remain | Medium–high | Orientation and Weeks 01–03 complete; later reconciliation remains sequential |
+| Content canonicality | Canonical candidates identified; legacy duplicates remain | Medium–high | Orientation and Weeks 01–04 complete; later reconciliation remains sequential |
 | Syllabus completeness | Strong early foundations; most later modules/projects absent | High | Pending phased authoring |
 | House style | Strong examples exist but application is inconsistent | Medium | Style contract now defined |
 
@@ -211,6 +211,55 @@ The outer shell emitted Windows ZMQ transport warnings while starting local kern
 - `Transformers_Self_Attention_Part2.md` remains unchanged at the root because its unique content belongs to Weeks 04–05.
 - Every retired file remains recoverable through Git history and tag `pre-curriculum-reorg-20260721`.
 
+## Week 04 completion QA — Self-Attention from Scratch
+
+### Result
+
+Pass. Week 04 now has canonical notes, a 22-question interview guide, a deterministic CPU lab, a visual manifest, seven original accessible SVGs, and two retained notebook plots. It starts from Week 03's position-aware `[B,T,D]` contract and ends after the multi-head output projection `W_O`.
+
+### Content and scope evidence
+
+- Notes derive Q/K/V, directed query-key compatibility, square-root scaling, stable softmax, value mixing, padding/causal/combined masks, all-masked rows, multi-head split/merge, `W_O`, parameter count, cross-attention shapes, explicit full-attention complexity, PyTorch contracts, and a systematic debug ladder.
+- Replaced donor overclaims: attention is a learned mixer rather than guaranteed understanding/reference resolution; weights are normalized mixing coefficients rather than calibrated explanation probabilities; `QK^T` is not automatically a symmetric similarity metric; scaling controls variance/saturation rather than merely overflow or “vanishing gradients”; heads are neither preassigned nor guaranteed unique.
+- Six selective desi hooks reinforce Q/K/V roles, score axes, mask timing, value mixing, pairwise growth, and inverse API mask conventions without replacing the technical explanation.
+- The interview guide has 22 nonduplicate questions. All 22 include short, build, and layman's layers, and the guide ends with 14 rapid implementation checks.
+- Primary papers and official PyTorch documentation are cited near claims and registered in `SOURCES.md`; 3Blue1Brown, Illustrated Transformer, and Annotated Transformer are marked optional intuition/implementation companions, and none of their images was copied.
+- Scope scan of executable cells found no residual/norm/FFN, complete-block, generation, KV-cache, RoPE, GQA, or FlashAttention implementation. These remain explicitly owned by Weeks 05–06.
+
+### Notebook evidence
+
+- Existing environment only: `F:\CODES\AI_Complete\ai-env`; no environment, package installation, or download was created.
+- Saved runtime: Python 3.12.10, PyTorch 2.6.0+cu124, NumPy 2.4.4, Matplotlib 3.11.0; selected device CPU; deterministic float64 checks.
+- 26 total cells, 16 code cells, 26 unique semantic IDs, and sequential saved execution counts `1..16`.
+- Two saved PNG plots, zero error outputs, no network/file-write/input side effects, and 16/16 final checks.
+- Manual query-key dot product and manual weighted-value row match their vectorized forms.
+- Raw-score variances `3.976, 16.342, 63.735, 250.864` track head widths `4,16,64,256`; scaled variances remain `0.994,1.021,0.996,0.980`.
+- The mask cell proves both wrong orders: zeroing logits leaks blocked mass `0.0900`; masking after softmax leaves row sum `0.3348`. An ordinary all-`-inf` row returns NaNs while the explicit safe policy returns zeros.
+- Functional SDPA output matches the reference implementation to `2.220e-16`. Exact-weight `nn.MultiheadAttention` matches reference outputs to `2.220e-16` and per-head weights to `1.110e-16`.
+- Saved deterministic tensor signature is `29.0732881936`; final output is `WEEK 04 LAB: PASS` and records the Week 05 stopping point.
+
+The outer shell emitted the same Windows ZMQ transport warnings seen in prior notebook execution. They are not notebook outputs and did not affect the saved run.
+
+### Visual and link evidence
+
+- Seven original SVGs use `1200×700` with `viewBox="0 0 1200 700"`, parse as XML, and include one title, one description, `role="img"`, valid ARIA linkage, and unique IDs.
+- All seven were raster-rendered at native size and visually inspected. Oversized marker arrowheads, unintended default path fills, and one mask-example text overlap found in the first renders were corrected and re-rendered.
+- The saved score-variance/softmax-sharpness plot and three-panel mask heatmap were extracted and visually inspected; labels, legends, axes, and blocked-cell behavior are readable.
+- All repository Markdown and notebook Markdown were rescanned: zero broken relative links.
+
+### Donor reconciliation
+
+- Corrected useful Week 04 value from `Transformers_Self_Attention_Part2.md` is now canonical: motivation, learned Q/K/V roles, the core equation, value mixing, multi-head projections, concatenation, and `W_O`.
+- Excluded or corrected its fabricated/non-normalized weights, universal-positive-weight claim, over-literal semantic stories, pure-numerical-stability claim, one-relationship-per-head claim, universal head-count advice, unsupported proprietary model specifications, and attention-as-guaranteed-resolution language.
+- The donor remains at the repository root because its generation and KV-cache sections belong to Week 05 and have not yet been reconciled. No donor was deleted early.
+
+### Completion checks
+
+- Notes and interview guide: one H1 each; 22/22 Q&A structures present; six selective desi hooks.
+- Notebook: 26 cells/16 code; unique IDs; counts `1..16`; two plots; zero errors; 16 final passes.
+- Assets: seven accessible SVGs; XML, dimensions, native renders, and visual inspection pass.
+- Repository: zero broken local links; source register and visual manifest complete; no external image reused.
+
 ## Critical and high-priority notebook findings
 
 ### `from_text_to_attention.ipynb` — critical
@@ -244,11 +293,11 @@ Disposition: **resolved in the Week 02 rebuild.** Equations, update order, capac
 | Notebook | Strengths | Required work |
 |---|---|---|
 | Tensor/PyTorch foundations | Strong static fundamentals; no network dependency | Add reshape/view, dtype/device, detach/inference, assertions, cell IDs, meaningful outputs, and clean-run evidence. |
-| Self-attention from scratch | Good small canonical base; static syntax clean | Add batch dimension, causal/padding masks, mask-before-softmax failure case, residual/norm context, PyTorch parity, accurate head-count/scaling claims, outputs, and cell IDs. |
+| Self-attention from scratch | Rebuilt canonical notes/Q&A/lab with full attention-sublayer boundary | Complete: batching, masks, failure cases, exact framework parity, corrected claims, outputs, cell IDs, visual QA, and clean execution all pass; residual/norm remains correctly deferred to Week 05. |
 | Modern Transformer upgrades | Strongest component lab; static syntax clean | Add MHA/MQA/GQA comparison, real KV cache, MLA/DSA after clarification, optimized SDPA, pre/post norm, device-safe code, memory-aware repeat behavior, and execution proof. |
 | Small modern LLM training | Useful end-to-end educational model | Add fast/standard/long opt-in profiles; pin/checksum data; avoid uncontrolled cwd writes; preserve train/eval RNG/mode; make generation device-safe; validate input/top-k; use sensible weight decay groups, schedule/warmup, resume, optional AMP, and KV cache. |
 
-Notebook-format observation: five of six notebooks use nbformat 4.5 but lack cell IDs. Five have no saved execution counts or outputs. None can be credited as cleanly executed.
+Historical notebook-format observation: five of six Phase 1 notebooks lacked cell IDs and saved runs. Weeks 01–04 now have completion-grade IDs, outputs, and clean-execution evidence; Weeks 06–07 still require their own passes, and Week 05's current notebook/prose bundle remains QA pending.
 
 ## Prose accuracy and canonicality findings
 

@@ -2,6 +2,38 @@
 
 This file records repository-changing work performed by the curriculum rebuild. Read-only audit observations belong in `QA_REPORT.md`; future content changes should name exact files and validation performed.
 
+## 2026-07-22 22:17:56 +05:30 — Week 04 self-attention completion
+
+### Added
+
+- Added `self-attention-from-scratch-notes.md`, covering the exact `[B,T,D]` input contract through Q/K/V, directed compatibility, scaling, masks, safe softmax, value mixing, multi-head shapes, `W_O`, complexity, PyTorch contracts, and debugging.
+- Added `self-attention-from-scratch-interview-qna.md` with 22 nonduplicate AI-engineering questions, complete short/build/layman layers, six selective desi hooks, and 14 rapid implementation checks.
+- Added `VISUAL_RESOURCES.md` and seven original accessible SVGs for the week boundary, Q/K/V roles, attention shape flow, scaling/saturation, mask timing, combined masks, and multi-head split/merge.
+
+### Changed
+
+- Rebuilt `self-attention-from-scratch-lab.ipynb` from an unbatched NumPy toy into a 26-cell/16-code-cell deterministic PyTorch lab with batch masks, failure demonstrations, fully masked rows, SDPA/MHA parity, dropout behavior, complexity measurements, IDs, saved outputs, and two plots.
+- Replaced unsupported model dimensions and misleading claims about semantic guarantees, probabilities, scaling, and head roles with sourced, testable statements.
+- Converted the Week 04 README from an active audit plan into the learner-facing canonical artifact/runtime/completion guide.
+- Updated root navigation and master, coverage, progress, inventory, source, QA, and changelog controls to the completed Week 04 checkpoint.
+
+### Donor disposition
+
+- Reconciled the Q/K/V, scaled-attention, value-mixing, and multi-head value from `Transformers_Self_Attention_Part2.md` into corrected Week 04 artifacts.
+- Retained the donor unchanged at the repository root because its generation and KV-cache material belongs to Week 05. It remains protected by Git history and safety tag `pre-curriculum-reorg-20260721`.
+
+### Validation
+
+- Clean-executed all 16 code cells in `F:\CODES\AI_Complete\ai-env`; counts are sequential, outputs contain zero errors, 16/16 final checks pass, and deterministic signature is `29.0732881936`.
+- Verified manual score/value calculations; scaling variances; mask-before-softmax failure modes; all-masked-row policy; no future/padding-key leakage; split/merge round trip; and explicit padded-query cleanup.
+- Exact-weight maximum differences: functional SDPA output `2.220e-16`; `nn.MultiheadAttention` output `2.220e-16`; per-head weights `1.110e-16`.
+- Parsed and native-size rendered all seven SVGs, then corrected oversized markers, unintended path fills, and a text overlap found during visual inspection. Both notebook plots were extracted and inspected.
+- Verified one H1 per notes/guide, 22/22 answer structures, unique notebook IDs, no code-side installs/downloads/file writes, and zero broken repository-local links.
+
+### Resume point
+
+- Pause after the committed Week 04 checkpoint. On “continue,” begin with the Week 05 re-audit and control-file reread; do not start Week 06 or later content.
+
 ## 2026-07-22 21:35:10 +05:30 — Week 03 text representations completion
 
 ### Added

@@ -93,13 +93,13 @@ The original-path table above remains the immutable audit baseline. Current path
 | Canonical root neural notes | `02-neural-networks-from-scratch/neural-networks-from-scratch-notes.md` | Moved and link-normalized. |
 | Canonical root neural interview guide | `02-neural-networks-from-scratch/neural-networks-from-scratch-interview-qna.md` | Moved. |
 | `neural_networks_from_scratch.ipynb` | `02-neural-networks-from-scratch/neural-networks-from-scratch-lab.ipynb` | Moved; critical corrections pending. |
-| `self_attention_from_scratch.ipynb` | `04-self-attention-from-scratch/self-attention-from-scratch-lab.ipynb` | Moved; QA pending. |
+| `self_attention_from_scratch.ipynb` | `04-self-attention-from-scratch/self-attention-from-scratch-lab.ipynb` | Rebuilt and clean-executed in Week 04. |
 | `HTML/transformers-end-to-end-*` | `05-transformers-end-to-end/transformers-end-to-end-*` | Moved from misleading folder; cross-link repaired. |
 | `what changed since 2017/*` | `06-modern-transformer-upgrades/` | Three canonical files moved; notebook links repaired. |
 | `Training first model/*` | `07-training-first-model/` | Three canonical files moved; notebook links repaired. |
 | Root legacy neural note and six PNGs | Retired from the working tree after Week 02 reconciliation | Useful motivation, numeric example, implementation flow, interview practice, and resources were incorporated in canonical Week 02 artifacts; misleading/unsupported material was excluded. Originals remain recoverable from tag `pre-curriculum-reorg-20260721`. |
 | `Transformers_Text_to_Attention.md`, `from_text_to_attention.ipynb` | Retired from the working tree after Week 03 reconciliation | Useful text-unit, BPE, embedding, geometry, and position material was retained in corrected canonical form; unsafe code and inaccurate claims were excluded. Originals remain recoverable from the safety tag. |
-| `Transformers_Self_Attention_Part2.md` | Unchanged at repository root | Its Q/K/V, multi-head, generation, and cache material belongs to Weeks 04–05 and remains pending reconciliation there. |
+| `Transformers_Self_Attention_Part2.md` | Retained at repository root | Corrected Q/K/V, masking, scaling, and multi-head value now lives in Week 04; generation/cache material remains for Week 05 reconciliation. |
 
 The empty legacy source folders created by moving canonical files were removed after verifying they contained no files. Pre-existing empty `.agents/` and `docs/` directories were left untouched.
 
@@ -122,6 +122,16 @@ The empty legacy source folders created by moving canonical files were removed a
 | `03-text-representations-to-attention/VISUAL_RESOURCES.md` and `assets/` | Added canonical visual set | Six original accessible SVGs plus two unmodified, checksum-verified Creative Commons visuals; all local links resolve. |
 | `Transformers_Text_to_Attention.md` and `from_text_to_attention.ipynb` | Removed after reconciliation | Unique high-value concepts retained or replaced; three syntax errors, saved `NameError`, installs/downloads, unsafe allocations, and incorrect claims excluded. |
 | `Transformers_Self_Attention_Part2.md` | Retained at root | Deliberately deferred to the Week 04–05 reconciliation; unchanged in Week 03. |
+
+## Week 04 additions and donor carry-forward
+
+| Current path or group | State | Validation |
+|---|---|---|
+| `04-self-attention-from-scratch/self-attention-from-scratch-notes.md` | Added canonical notes | Q/K/V through `W_O`, including scaling, masks, empty rows, complexity, PyTorch contracts, and strict Week 05 boundary. |
+| `04-self-attention-from-scratch/self-attention-from-scratch-interview-qna.md` | Added canonical interview guide | 22 nonduplicate questions; all short, build, and layman layers present; six selective desi hooks and 14 rapid-fire checks. |
+| `04-self-attention-from-scratch/self-attention-from-scratch-lab.ipynb` | Rebuilt canonical lab | 26 cells/16 code, sequential saved counts, two plots, zero errors, 16 final passes, deterministic signature `29.0732881936`. |
+| `04-self-attention-from-scratch/VISUAL_RESOURCES.md` and `assets/` | Added canonical visual set | Seven original accessible SVGs; XML/accessibility checks and native-size rendering/inspection passed. |
+| `Transformers_Self_Attention_Part2.md` | Retained at root | Week 04 material reconciled and corrected; donor remains because its generation/KV-cache material is owned by Week 05. |
 
 ## Phase 1 generated control files
 

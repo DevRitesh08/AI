@@ -1,0 +1,34 @@
+# Week 04 Visual Resources
+
+[Previous: Text representations](../03-text-representations-to-attention/README.md) · [Curriculum home](../README.md) · [Module guide](README.md) · [Notes](self-attention-from-scratch-notes.md) · [Lab](self-attention-from-scratch-lab.ipynb) · [Interview guide](self-attention-from-scratch-interview-qna.md) · [Next: Transformers end to end](../05-transformers-end-to-end/README.md)
+
+Week 04 uses seven original semantic SVG diagrams and two deterministic notebook plots. The diagrams were recreated locally because the strongest web explainers did not provide a clear reusable-image license for the exact visuals needed here. Their mathematical content is grounded in the original Transformer paper and official PyTorch documentation; popular visual notes are linked for optional study rather than copied.
+
+| Visual | Concept explained | Local file / source | Intended placement | License or recreation status | Selection reason |
+|---|---|---|---|---|---|
+| Week boundary | Week 03 input contract, Week 04 ownership, and Week 05 handoff | [`assets/week04-boundary.svg`](assets/week04-boundary.svg) | Notes §1 and §14 | Original | Prevents attention-sublayer knowledge from being conflated with a full Transformer or generation system. |
+| Q/K/V projections | One input tensor, three learned projection roles, and analogy limitation | [`assets/qkv-role-projections.svg`](assets/qkv-role-projections.svg) | Notes §2 | Original | Keeps the mnemonic useful without pretending dimensions contain literal human-readable questions. |
+| Attention shape flow | Q/K compatibility, scaling, masking, softmax axis, V mixing, and all intermediate shapes | [`assets/attention-shape-flow.svg`](assets/attention-shape-flow.svg) | Notes §3 | Original; mechanism follows Vaswani et al. (2017) | Makes row/column meaning and contracted axes visible in one pass. |
+| Scaling and saturation | Dot-product variance growth, square-root scaling, and softmax sharpness | [`assets/scaling-and-softmax.svg`](assets/scaling-and-softmax.svg) | Notes §4 | Original; variance argument follows Vaswani et al. (2017) | Replaces the inaccurate “pure numerical stability/prevents vanishing gradients” shortcut. |
+| Mask-before-softmax | Correct masking and two common wrong orders | [`assets/mask-before-softmax.svg`](assets/mask-before-softmax.svg) | Notes §5 | Original | Turns a frequent production/interview bug into a checkable numeric example. |
+| Causal + padding grid | Query rows, source columns, key padding, causality, and their conjunction | [`assets/causal-padding-mask-grid.svg`](assets/causal-padding-mask-grid.svg) | Notes §5 | Original | Separates two restrictions that are often both called simply “the mask.” |
+| Multi-head split/merge | `[B,T,D] ↔ [B,H,T,D_h]`, parallel heads, concatenation, and `W_O` | [`assets/multi-head-split-merge.svg`](assets/multi-head-split-merge.svg) | Notes §8 | Original | Makes the error-prone transpose/reshape contract explicit without claiming fixed roles for heads. |
+| Scaling experiment | Measured raw/scaled score variance and softmax peak weight across head widths | Generated inside [`self-attention-from-scratch-lab.ipynb`](self-attention-from-scratch-lab.ipynb) | Lab | Notebook-generated original plot | Tests the derivation instead of only repeating it. |
+| Mask heatmaps | Unmasked, padding-only, and causal-plus-padding attention weights | Generated inside [`self-attention-from-scratch-lab.ipynb`](self-attention-from-scratch-lab.ipynb) | Lab | Notebook-generated original plot | Makes blocked columns/future cells and row normalization directly inspectable. |
+
+## Research-linked visual companions
+
+- [3Blue1Brown — Attention in transformers, step by step](https://www.3blue1brown.com/lessons/attention/) offers animated geometric intuition.
+- [The Illustrated Transformer](https://jalammar.github.io/illustrated-transformer/) provides a widely used visual walkthrough.
+- [The Annotated Transformer](https://nlp.seas.harvard.edu/annotated-transformer/) connects the paper to an implementation.
+
+No image from these pages is copied into the repository. They are optional companions; local technical claims and mask/API contracts are checked against [Attention Is All You Need](https://papers.nips.cc/paper_files/paper/2017/hash/3f5ee243547dee91fbd053c1c4a845aa-Abstract.html), [PyTorch SDPA](https://docs.pytorch.org/docs/2.6/generated/torch.nn.functional.scaled_dot_product_attention.html), and [PyTorch 2.6 `nn.MultiheadAttention`](https://docs.pytorch.org/docs/2.6/generated/torch.nn.MultiheadAttention.html).
+
+## Visual QA contract
+
+- Every SVG is `1200×700`, has the same `viewBox`, and contains `<title>`, `<desc>`, `role="img"`, and `aria-labelledby`.
+- Shapes and color meanings are repeated in surrounding prose; no lesson depends on color alone.
+- XML parsing, native-size raster rendering, and visual inspection must pass before the module is marked complete.
+- Notebook plots must be generated by the clean saved run, use labelled axes/titles/legends, and support a specific assertion or failure diagnosis.
+
+[Previous: Text representations](../03-text-representations-to-attention/README.md) · [Curriculum home](../README.md) · [Module guide](README.md) · [Notes](self-attention-from-scratch-notes.md) · [Lab](self-attention-from-scratch-lab.ipynb) · [Interview guide](self-attention-from-scratch-interview-qna.md) · [Next: Transformers end to end](../05-transformers-end-to-end/README.md)
