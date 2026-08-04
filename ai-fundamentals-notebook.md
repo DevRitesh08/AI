@@ -1448,7 +1448,3 @@ Step 11: Foundation models: train once, adapt to thousands of tasks.
 |  Safety: hallucination, jailbreaking, alignment remain open problems     |
 +--------------------------------------------------------------------------+
 ```
-
----
-
-*A note on how this notebook was put together: it's a merged, rewritten, and expanded version of four source documents — one intuition-first fundamentals guide, one engineering-oriented history and roadmap module, one companion notes document, and one interview-Q&A guide. All formulas, tables, and historical claims trace back to that source material; the Desi Intuition boxes and Part 9's engineering-discipline section pull ideas that existed across the sources into one consolidated place. Treat the guide as revision material, not a substitute for actually building something and watching it break in production once.*
